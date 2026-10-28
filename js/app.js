@@ -50,7 +50,10 @@ function testeRoute(startId, zielId) {
   return ergebnis;
 }
 
-// Beim Laden der Seite: Daten prüfen und ein paar Testrouten ausgeben.
+// Beim Laden der Seite: Hinweistext entfernen (JavaScript läuft ja),
+// Daten prüfen und ein paar Testrouten ausgeben.
+const ausgabeKasten = document.getElementById("ausgabe");
+if (ausgabeKasten) ausgabeKasten.textContent = "";
 pruefeDaten(GEBAEUDE);
 ausgeben("=== Testrouten (Dijkstra) ===");
 testeRoute("E0", "R004");    // Eingang → Physiksaal: 90 m
