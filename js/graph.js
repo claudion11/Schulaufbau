@@ -10,6 +10,26 @@ function findeKnoten(daten, id) {
   return daten.knoten.find(function (k) { return k.id === id; });
 }
 
+// Gibt die Länge der Kante zwischen zwei Knoten zurück (egal in welcher
+// Richtung sie in data.js eingetragen ist).
+function kantenLaenge(daten, idA, idB) {
+  const kante = daten.kanten.find(function (k) {
+    return (k.von === idA && k.nach === idB) || (k.von === idB && k.nach === idA);
+  });
+  return kante.laenge;
+}
+
+// Gibt das Stockwerk-Objekt zu einer Nummer zurück, z. B. { nummer: 1, name: "1. Stock", ... }
+function findeStockwerk(daten, nummer) {
+  return daten.stockwerke.find(function (s) { return s.nummer === nummer; });
+}
+
+// So wird ein Knoten in der Suche und der Anleitung angezeigt.
+// Räume mit Nummer ("R001 · Sekretariat"), alles andere nur mit Namen.
+function anzeigeName(knoten) {
+  return knoten.typ === "raum" ? knoten.id + " · " + knoten.name : knoten.name;
+}
+
 // Baut aus der Kantenliste eine "Nachbarliste" (Adjazenzliste).
 // Ergebnis sieht so aus:
 //   {
@@ -44,6 +64,10 @@ function pruefeDaten(daten) {
   const gesehen = {};
 
   daten.knoten.forEach(function (k) {
+    if (!findeStockwerk(daten, k.stockwerk)) {
+      console.warn("Knoten " + k.id + " hat ein unbekanntes Stockwerk:", k.stockwerk);
+      ok = false;
+    }
     if (gesehen[k.id]) {
       console.warn("Doppelte Knoten-id:", k.id);
       ok = false;

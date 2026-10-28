@@ -6,6 +6,7 @@
 //   - jeder Raum wird ein Rechteck mit Nummer und Name
 //   - Treppe, Aufzug, Eingang werden ein Kreis mit Buchstabe
 //   - die Route wird als farbige Linie darüber gezeichnet
+//   - an Treppe/Aufzug steht, in welches Stockwerk es weitergeht
 // 1 Einheit im SVG = 1 Meter (wie die x/y-Koordinaten in data.js).
 // =====================================================================
 
@@ -44,8 +45,10 @@ function zeichnePlan(svg, daten, stockwerk, weg) {
   if (knotenHier.length === 0) return;
 
   // --- 1) Sichtbereich (viewBox) so wählen, dass alle Knoten passen ---
-  const xs = knotenHier.map(function (k) { return k.x; });
-  const ys = knotenHier.map(function (k) { return k.y; });
+  // Wir nehmen ALLE Stockwerke, damit jeder Plan gleich groß ist und
+  // die Treppe beim Umschalten an derselben Stelle bleibt.
+  const xs = daten.knoten.map(function (k) { return k.x; });
+  const ys = daten.knoten.map(function (k) { return k.y; });
   const minX = Math.min.apply(null, xs) - RAUM_BREITE / 2 - RAND;
   const minY = Math.min.apply(null, ys) - RAUM_HOEHE / 2 - RAND;
   const maxX = Math.max.apply(null, xs) + RAUM_BREITE / 2 + RAND;
@@ -103,6 +106,19 @@ function zeichnePlan(svg, daten, stockwerk, weg) {
     }
     // Flurkreuzungen (typ "flur") zeichnen wir nicht – sie sind Teil der Gänge.
   });
+
+  // --- 5) Hinweis an Treppe/Aufzug, wenn die Route das Stockwerk wechselt ---
+  if (weg) {
+    for (let i = 0; i < weg.length - 1; i++) {
+      const a = findeKnoten(daten, weg[i]);
+      const b = findeKnoten(daten, weg[i + 1]);
+      if (a.stockwerk === stockwerk && b.stockwerk !== stockwerk) {
+        const pfeil = b.stockwerk > a.stockwerk ? "↑ " : "↓ ";
+        svg.appendChild(svgElement("text", { x: a.x, y: a.y - 4.2, class: "wechsel" },
+          pfeil + findeStockwerk(daten, b.stockwerk).kurz));
+      }
+    }
+  }
 }
 
 // Kürzt lange Namen, damit sie ins Rechteck passen.

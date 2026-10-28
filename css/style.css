@@ -17,6 +17,8 @@
   --start: #2b8a3e;
   --ziel: #c92a2a;
   --fehler-bg: #fff0f0;
+  --auf-akzent: #ffffff;
+  --schatten: rgba(27, 35, 48, 0.12);
   --schrift: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --schrift-nr: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
@@ -35,6 +37,8 @@
     --start: #51cf66;
     --ziel: #ff6b6b;
     --fehler-bg: #3a1c1c;
+  --auf-akzent: #1b1208;
+  --schatten: rgba(0, 0, 0, 0.5);
     color-scheme: dark;
   }
 }
@@ -51,6 +55,8 @@
   --start: #51cf66;
   --ziel: #ff6b6b;
   --fehler-bg: #3a1c1c;
+  --auf-akzent: #1b1208;
+  --schatten: rgba(0, 0, 0, 0.5);
   color-scheme: dark;
 }
 
@@ -72,15 +78,17 @@ h1 { margin: 0; font-size: 1.6rem; }
 .untertitel, .hilfe { margin: 0; color: var(--text-leise); font-size: 0.9rem; }
 header { margin-bottom: 16px; }
 
-/* --- Eingabe: auf dem Handy untereinander, ab 600px nebeneinander --- */
+/* --- Eingabe: Raster mit Beschriftung | Feld | Tausch-Knopf --- */
 #suche {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto 1fr auto;
   gap: 8px 12px;
   align-items: center;
 }
 #suche label { font-weight: 600; }
+.feld { position: relative; min-width: 0; }
 #suche input {
+  width: 100%;
   font: inherit;
   font-size: 16px;           /* verhindert Auto-Zoom auf dem iPhone */
   padding: 10px 12px;
@@ -88,9 +96,19 @@ header { margin-bottom: 16px; }
   border-radius: 6px;
   background: var(--flaeche);
   color: var(--text);
-  min-width: 0;
 }
-#suche button {
+#tauschen {
+  grid-row: span 2;          /* steht rechts neben beiden Feldern */
+  font-size: 1.3rem;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--linie);
+  border-radius: 6px;
+  background: var(--flaeche);
+  color: var(--text);
+  cursor: pointer;
+}
+#los {
   grid-column: 1 / -1;
   font: inherit;
   font-weight: 600;
@@ -98,24 +116,89 @@ header { margin-bottom: 16px; }
   border: 0;
   border-radius: 6px;
   background: var(--akzent);
-  color: #fff;
+  color: var(--auf-akzent);
   cursor: pointer;
 }
-#suche input:focus-visible, #suche button:focus-visible {
+button:focus-visible, #suche input:focus-visible {
   outline: 3px solid var(--akzent);
   outline-offset: 2px;
 }
-@media (min-width: 600px) {
-  #suche { grid-template-columns: auto 1fr auto 1fr auto; }
-  #suche button { grid-column: auto; padding: 10px 18px; }
-}
 .hilfe { margin-top: 8px; }
+
+/* --- Vorschlagsliste der Suche --- */
+.vorschlaege {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  background: var(--flaeche);
+  border: 1px solid var(--linie);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px var(--schatten);
+}
+.vorschlaege li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;        /* groß genug zum Antippen */
+  cursor: pointer;
+}
+.vorschlaege li.markiert, .vorschlaege li:hover { background: var(--akzent-hell); }
+.vorschlag-stock, .schritt-stock {
+  flex-shrink: 0;
+  font-size: 0.8rem;
+  color: var(--text-leise);
+}
 
 /* --- Meldung über dem Plan --- */
 .meldung { margin: 16px 0 12px; padding: 10px 12px; border-radius: 6px; min-height: 1.45em; }
 .meldung:empty { display: none; }
 .meldung.ok { background: var(--akzent-hell); }
 .meldung.fehler { background: var(--fehler-bg); color: var(--ziel); }
+
+/* --- Stockwerk-Knöpfe und Legende --- */
+.plan-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+}
+.stockwerke { display: flex; gap: 6px; }
+.stockwerke button {
+  position: relative;
+  font: inherit;
+  font-weight: 600;
+  min-width: 56px;
+  padding: 8px 12px;
+  border: 1px solid var(--linie);
+  border-radius: 6px;
+  background: var(--flaeche);
+  color: var(--text);
+  cursor: pointer;
+}
+.stockwerke button[aria-pressed="true"] {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--hintergrund);
+}
+/* Punkt oben rechts: Route führt durch dieses Stockwerk */
+.stockwerke button.mit-route::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--akzent);
+  border: 2px solid var(--hintergrund);
+}
 
 /* --- Plan --- */
 .plan-rahmen {
@@ -137,10 +220,48 @@ header { margin-bottom: 16px; }
 /* Start grün, Ziel rot umrandet (gilt für Räume und Symbole) */
 .start      { stroke: var(--start); stroke-width: 0.9; }
 .ziel       { stroke: var(--ziel); stroke-width: 0.9; }
+.wechsel    { font: 700 2.6px var(--schrift); fill: var(--akzent); text-anchor: middle; }
 
 /* --- Legende unter der Meldung --- */
-.legende { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 8px; font-size: 0.85rem; color: var(--text-leise); }
+.legende { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; font-size: 0.85rem; color: var(--text-leise); }
 .punkt { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 2px solid; margin-right: 4px; vertical-align: -1px; }
 .punkt.gruen { border-color: var(--start); }
 .punkt.rot { border-color: var(--ziel); }
 .strich { display: inline-block; width: 18px; height: 4px; border-radius: 2px; background: var(--akzent); margin-right: 4px; vertical-align: 2px; }
+
+/* --- Textanleitung --- */
+.anleitung {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: schritt;
+  display: grid;
+  gap: 6px;
+}
+.anleitung li { counter-increment: schritt; }
+.anleitung button {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid var(--linie);
+  border-radius: 6px;
+  background: var(--flaeche);
+  color: var(--text-leise);
+  cursor: pointer;
+}
+.anleitung button::before {
+  content: counter(schritt);
+  flex-shrink: 0;
+  width: 1.6em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-leise);
+}
+.anleitung .schritt-stock { margin-left: auto; }
+/* Schritte auf dem gerade gezeigten Stockwerk sind kräftiger */
+.anleitung li.aktiv button { color: var(--text); border-color: var(--text-leise); }
+.anleitung li.aktiv button::before { color: var(--akzent); }
