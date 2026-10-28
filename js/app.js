@@ -61,9 +61,20 @@ testeRoute("R001", "R003");  // Sekretariat → Bibliothek: 60 m
 testeRoute("R002", "R002");  // Start = Ziel: 0 m
 testeRoute("E0", "R099");    // nicht verbunden → Fehlermeldung
 
-// Knopf "Route berechnen": liest die beiden Felder aus und testet die Route.
+// Wandelt eine Eingabe in eine Knoten-id um. Erlaubt sind die id
+// ("r001") oder der Name ("bibliothek") – Groß/Kleinschreibung egal.
+function eingabeZuId(text) {
+  const t = text.trim().toLowerCase();
+  const knoten = GEBAEUDE.knoten.find(function (k) {
+    return k.id.toLowerCase() === t || k.name.toLowerCase() === t;
+  });
+  return knoten ? knoten.id : text.trim();
+}
+
+// Knopf "Route berechnen": Kasten leeren, Felder auslesen, Route testen.
 document.getElementById("knopf").addEventListener("click", function () {
-  const startId = document.getElementById("start").value.trim().toUpperCase();
-  const zielId = document.getElementById("ziel").value.trim().toUpperCase();
+  document.getElementById("ausgabe").textContent = "";
+  const startId = eingabeZuId(document.getElementById("start").value);
+  const zielId = eingabeZuId(document.getElementById("ziel").value);
   testeRoute(startId, zielId);
 });
