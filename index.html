@@ -8,12 +8,18 @@
 </head>
 <body>
   <h1>Schulnavi</h1>
-  <p>Etappe 1: Hier unten stehen die Testrouten. (Dieselben Ausgaben findest du auch in der Konsole: F12 → „Konsole“.)</p>
+  <p>Etappe 1: Gib zwei Raum-ids ein und klicke auf „Route berechnen“.</p>
+  <p>Mögliche ids: E0, R001, R002, R003, R004, R099, K1, K2, K3, T0, A0</p>
+
+  <p>
+    <label>Start: <input id="start" value="R001" size="6"></label>
+    <label>Ziel: <input id="ziel" value="A0" size="6"></label>
+    <button id="knopf">Route berechnen</button>
+  </p>
+
   <pre id="ausgabe">Wenn hier nichts außer diesem Satz steht, wurde JavaScript nicht geladen.
 Liegen index.html und der Ordner js/ im selben Ordner?
-
 </pre>
-  <p>Eigene Route testen, z.&nbsp;B.: <code>testeRoute("R001", "A0")</code></p>
 
   <!-- Reihenfolge wichtig: erst die Daten, dann die Hilfsfunktionen,
        dann der Algorithmus, zuletzt die App, die alles benutzt. -->

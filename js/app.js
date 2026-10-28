@@ -60,3 +60,10 @@ testeRoute("E0", "R004");    // Eingang → Physiksaal: 90 m
 testeRoute("R001", "R003");  // Sekretariat → Bibliothek: 60 m
 testeRoute("R002", "R002");  // Start = Ziel: 0 m
 testeRoute("E0", "R099");    // nicht verbunden → Fehlermeldung
+
+// Knopf "Route berechnen": liest die beiden Felder aus und testet die Route.
+document.getElementById("knopf").addEventListener("click", function () {
+  const startId = document.getElementById("start").value.trim().toUpperCase();
+  const zielId = document.getElementById("ziel").value.trim().toUpperCase();
+  testeRoute(startId, zielId);
+});
