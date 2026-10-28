@@ -1,0 +1,7 @@
+/* Etappe 1: nur das Nötigste. Das echte Layout kommt in Etappe 2/3. */
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  padding: 16px;
+  line-height: 1.5;
+}
