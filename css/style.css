@@ -1,13 +1,146 @@
-/* Etappe 1: nur das Nötigste. Das echte Layout kommt in Etappe 2/3. */
-body {
-  font-family: system-ui, sans-serif;
-  margin: 0;
-  padding: 16px;
-  line-height: 1.5;
+/* =====================================================================
+   style.css – Aussehen der Webapp (zuerst fürs Handy gedacht)
+   Alle Farben stehen als Variablen oben. Hell- und Dunkelmodus.
+   ===================================================================== */
+
+/* Layout: eine Spalte, oben Eingabe, darunter der Plan in voller Breite */
+:root {
+  --hintergrund: #f6f7f9;
+  --flaeche: #ffffff;
+  --text: #1b2330;
+  --text-leise: #5b6676;
+  --linie: #d5dae2;
+  --gang: #e3e7ee;
+  --raum: #ffffff;
+  --akzent: #e8590c;          /* Routenfarbe (Signal-Orange) */
+  --akzent-hell: #fff0e6;
+  --start: #2b8a3e;
+  --ziel: #c92a2a;
+  --fehler-bg: #fff0f0;
+  --schrift: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --schrift-nr: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
-#ausgabe {
-  background: #f3f3f3;
-  padding: 12px;
-  white-space: pre-wrap; /* lange Zeilen umbrechen (Handy) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --hintergrund: #12161c;
+    --flaeche: #1b2129;
+    --text: #e6eaf0;
+    --text-leise: #9aa5b4;
+    --linie: #333c48;
+    --gang: #2a323d;
+    --raum: #1f2630;
+    --akzent: #ff8a3d;
+    --akzent-hell: #3a2618;
+    --start: #51cf66;
+    --ziel: #ff6b6b;
+    --fehler-bg: #3a1c1c;
+    color-scheme: dark;
+  }
 }
+:root[data-theme="dark"] {
+  --hintergrund: #12161c;
+  --flaeche: #1b2129;
+  --text: #e6eaf0;
+  --text-leise: #9aa5b4;
+  --linie: #333c48;
+  --gang: #2a323d;
+  --raum: #1f2630;
+  --akzent: #ff8a3d;
+  --akzent-hell: #3a2618;
+  --start: #51cf66;
+  --ziel: #ff6b6b;
+  --fehler-bg: #3a1c1c;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0 auto;
+  max-width: 760px;
+  padding-block: 16px 32px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  font-family: var(--schrift);
+  line-height: 1.45;
+  background: var(--hintergrund);
+  color: var(--text);
+}
+
+h1 { margin: 0; font-size: 1.6rem; }
+.untertitel, .hilfe { margin: 0; color: var(--text-leise); font-size: 0.9rem; }
+header { margin-bottom: 16px; }
+
+/* --- Eingabe: auf dem Handy untereinander, ab 600px nebeneinander --- */
+#suche {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 12px;
+  align-items: center;
+}
+#suche label { font-weight: 600; }
+#suche input {
+  font: inherit;
+  font-size: 16px;           /* verhindert Auto-Zoom auf dem iPhone */
+  padding: 10px 12px;
+  border: 1px solid var(--linie);
+  border-radius: 6px;
+  background: var(--flaeche);
+  color: var(--text);
+  min-width: 0;
+}
+#suche button {
+  grid-column: 1 / -1;
+  font: inherit;
+  font-weight: 600;
+  padding: 12px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--akzent);
+  color: #fff;
+  cursor: pointer;
+}
+#suche input:focus-visible, #suche button:focus-visible {
+  outline: 3px solid var(--akzent);
+  outline-offset: 2px;
+}
+@media (min-width: 600px) {
+  #suche { grid-template-columns: auto 1fr auto 1fr auto; }
+  #suche button { grid-column: auto; padding: 10px 18px; }
+}
+.hilfe { margin-top: 8px; }
+
+/* --- Meldung über dem Plan --- */
+.meldung { margin: 16px 0 12px; padding: 10px 12px; border-radius: 6px; min-height: 1.45em; }
+.meldung:empty { display: none; }
+.meldung.ok { background: var(--akzent-hell); }
+.meldung.fehler { background: var(--fehler-bg); color: var(--ziel); }
+
+/* --- Plan --- */
+.plan-rahmen {
+  background: var(--flaeche);
+  border: 1px solid var(--linie);
+  border-radius: 8px;
+  overflow-x: auto;
+}
+#plan { display: block; width: 100%; min-width: 320px; height: auto; }
+
+/* SVG-Teile (Größen in Metern) */
+.gang       { stroke: var(--gang); stroke-width: 4; stroke-linecap: round; }
+.route      { stroke: var(--akzent); stroke-width: 1.4; stroke-linecap: round; }
+.raum       { fill: var(--raum); stroke: var(--text-leise); stroke-width: 0.25; }
+.raum-nr    { font: 700 3px var(--schrift-nr); fill: var(--text); text-anchor: middle; }
+.raum-name  { font: 2.3px var(--schrift); fill: var(--text-leise); text-anchor: middle; }
+.symbol     { fill: var(--flaeche); stroke: var(--text); stroke-width: 0.3; }
+.symbol-text { font: 700 3px var(--schrift); fill: var(--text); text-anchor: middle; }
+/* Start grün, Ziel rot umrandet (gilt für Räume und Symbole) */
+.start      { stroke: var(--start); stroke-width: 0.9; }
+.ziel       { stroke: var(--ziel); stroke-width: 0.9; }
+
+/* --- Legende unter der Meldung --- */
+.legende { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 8px; font-size: 0.85rem; color: var(--text-leise); }
+.punkt { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 2px solid; margin-right: 4px; vertical-align: -1px; }
+.punkt.gruen { border-color: var(--start); }
+.punkt.rot { border-color: var(--ziel); }
+.strich { display: inline-block; width: 18px; height: 4px; border-radius: 2px; background: var(--akzent); margin-right: 4px; vertical-align: 2px; }

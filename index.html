@@ -2,30 +2,38 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Schulnavi – Oskar-von-Miller-Gymnasium</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Schulnavi OvM</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <h1>Schulnavi</h1>
-  <p>Etappe 1: Gib Start und Ziel ein (id oder Name) und klicke auf „Route berechnen“.</p>
-  <p>Mögliche Eingaben: E0 (Haupteingang), R001 (Sekretariat), R002 (Lehrerzimmer), R003 (Bibliothek), R004 (Physiksaal), T0 (Treppe Ost), A0 (Aufzug), R099 (Abstellraum, ohne Weg)</p>
+  <header>
+    <h1>Schulnavi</h1>
+    <p class="untertitel">Oskar-von-Miller-Gymnasium · Testdaten Erdgeschoss</p>
+  </header>
 
-  <p>
-    <label>Start: <input id="start" value="R001" size="6"></label>
-    <label>Ziel: <input id="ziel" value="A0" size="6"></label>
-    <button id="knopf">Route berechnen</button>
-  </p>
+  <form id="suche">
+    <label for="start">Start</label>
+    <input id="start" value="E0" autocomplete="off">
+    <label for="ziel">Ziel</label>
+    <input id="ziel" value="R004" autocomplete="off">
+    <button type="submit">Route berechnen</button>
+  </form>
+  <p class="hilfe">Raumnummer oder Name, z.&nbsp;B. E0, R001, Bibliothek, Aufzug, R099 (ohne Weg)</p>
 
-  <pre id="ausgabe">Wenn hier nichts außer diesem Satz steht, wurde JavaScript nicht geladen.
-Liegen index.html und der Ordner js/ im selben Ordner?
-</pre>
+  <p id="meldung" class="meldung"></p>
+  <p class="legende"><span class="punkt gruen"></span>Start <span class="punkt rot"></span>Ziel <span class="strich"></span>Route</p>
+
+  <div class="plan-rahmen">
+    <svg id="plan" role="img" aria-label="Grundriss mit Route"></svg>
+  </div>
 
   <!-- Reihenfolge wichtig: erst die Daten, dann die Hilfsfunktionen,
-       dann der Algorithmus, zuletzt die App, die alles benutzt. -->
+       dann Algorithmus und Zeichnen, zuletzt die App, die alles benutzt. -->
   <script src="js/data.js"></script>
   <script src="js/graph.js"></script>
   <script src="js/dijkstra.js"></script>
+  <script src="js/plan.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

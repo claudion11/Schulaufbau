@@ -1,65 +1,11 @@
 // =====================================================================
 // app.js – Steuert die Webapp
 // ---------------------------------------------------------------------
-// Etappe 1: Noch keine Oberfläche. Die Ergebnisse erscheinen in der
-// Konsole (F12) UND zusätzlich als Text auf der Seite.
+// Etappe 2: Eingabe von Start und Ziel, Route auf dem SVG-Plan.
 // =====================================================================
 
-// Schreibt eine Zeile in die Konsole und auf die Seite (Kasten "ausgabe").
-function ausgeben(text, istFehler) {
-  if (istFehler) {
-    console.error(text);
-  } else {
-    console.log(text);
-  }
-  const kasten = document.getElementById("ausgabe");
-  if (kasten) {
-    kasten.textContent += (istFehler ? "FEHLER: " : "") + text + "\n\n";
-  }
-}
-
-// Berechnet eine Route und schreibt das Ergebnis in die Konsole.
-// Du kannst diese Funktion auch selbst in der Konsole aufrufen:
-//   testeRoute("E0", "R004")
-function testeRoute(startId, zielId) {
-  const start = findeKnoten(GEBAEUDE, startId);
-  const ziel = findeKnoten(GEBAEUDE, zielId);
-
-  if (!start || !ziel) {
-    ausgeben("Unbekannter Raum: " + (!start ? startId : zielId), true);
-    return;
-  }
-
-  const ergebnis = dijkstra(GEBAEUDE, startId, zielId);
-
-  if (ergebnis === null) {
-    ausgeben("Kein Weg gefunden von " + start.name + " nach " + ziel.name +
-      ". Diese Räume sind nicht miteinander verbunden.", true);
-    return;
-  }
-
-  // ids in lesbare Namen umwandeln
-  const namen = ergebnis.weg.map(function (id) {
-    return findeKnoten(GEBAEUDE, id).name;
-  });
-
-  ausgeben(
-    "Route " + start.name + " → " + ziel.name + ": " + ergebnis.laenge + " m" +
-    " (" + ergebnis.besucht + " Knoten besucht)\n   " + namen.join(" → ")
-  );
-  return ergebnis;
-}
-
-// Beim Laden der Seite: Hinweistext entfernen (JavaScript läuft ja),
-// Daten prüfen und ein paar Testrouten ausgeben.
-const ausgabeKasten = document.getElementById("ausgabe");
-if (ausgabeKasten) ausgabeKasten.textContent = "";
-pruefeDaten(GEBAEUDE);
-ausgeben("=== Testrouten (Dijkstra) ===");
-testeRoute("E0", "R004");    // Eingang → Physiksaal: 90 m
-testeRoute("R001", "R003");  // Sekretariat → Bibliothek: 60 m
-testeRoute("R002", "R002");  // Start = Ziel: 0 m
-testeRoute("E0", "R099");    // nicht verbunden → Fehlermeldung
+const planSvg = document.getElementById("plan");
+const meldung = document.getElementById("meldung");
 
 // Wandelt eine Eingabe in eine Knoten-id um. Erlaubt sind die id
 // ("r001") oder der Name ("bibliothek") – Groß/Kleinschreibung egal.
@@ -71,10 +17,54 @@ function eingabeZuId(text) {
   return knoten ? knoten.id : text.trim();
 }
 
-// Knopf "Route berechnen": Kasten leeren, Felder auslesen, Route testen.
-document.getElementById("knopf").addEventListener("click", function () {
-  document.getElementById("ausgabe").textContent = "";
+// Zeigt einen Text im Meldungsfeld. art: "ok" oder "fehler"
+function zeigeMeldung(text, art) {
+  meldung.textContent = text;
+  meldung.className = "meldung " + art;
+}
+
+// Liest die Eingabefelder, berechnet die Route und zeichnet sie.
+function berechneRoute() {
   const startId = eingabeZuId(document.getElementById("start").value);
   const zielId = eingabeZuId(document.getElementById("ziel").value);
-  testeRoute(startId, zielId);
+  const start = findeKnoten(GEBAEUDE, startId);
+  const ziel = findeKnoten(GEBAEUDE, zielId);
+
+  if (!start || !ziel) {
+    zeigeMeldung("Den Raum „" + (!start ? startId : zielId) +
+      "“ gibt es nicht. Prüfe die Schreibweise (z. B. R001 oder Bibliothek).", "fehler");
+    zeichnePlan(planSvg, GEBAEUDE, 0, null);
+    return;
+  }
+
+  const ergebnis = dijkstra(GEBAEUDE, startId, zielId);
+
+  if (ergebnis === null) {
+    zeigeMeldung("Von " + start.name + " nach " + ziel.name +
+      " gibt es keinen Weg. Die beiden Orte sind im Plan nicht verbunden.", "fehler");
+    zeichnePlan(planSvg, GEBAEUDE, start.stockwerk, null);
+    return;
+  }
+
+  // ids in Namen umwandeln, Flurkreuzungen weglassen (für die Kurzinfo)
+  const stationen = ergebnis.weg
+    .map(function (id) { return findeKnoten(GEBAEUDE, id); })
+    .filter(function (k) { return k.typ !== "flur"; })
+    .map(function (k) { return k.name; });
+
+  zeigeMeldung(ergebnis.laenge + " m  ·  " + stationen.join(" → "), "ok");
+  zeichnePlan(planSvg, GEBAEUDE, start.stockwerk, ergebnis.weg);
+
+  // Zum Vergleich (später mit A*) auch in die Konsole
+  console.log("Dijkstra:", ergebnis);
+}
+
+// Formular abschicken (Knopf oder Enter-Taste) → Route berechnen
+document.getElementById("suche").addEventListener("submit", function (e) {
+  e.preventDefault(); // Seite nicht neu laden
+  berechneRoute();
 });
+
+// Beim Start: Daten prüfen und gleich eine Beispielroute zeigen
+pruefeDaten(GEBAEUDE);
+berechneRoute();
