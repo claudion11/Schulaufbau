@@ -1,8 +1,22 @@
 // =====================================================================
 // app.js – Steuert die Webapp
 // ---------------------------------------------------------------------
-// Etappe 1: Noch keine Oberfläche, nur Ausgaben in der Konsole (F12).
+// Etappe 1: Noch keine Oberfläche. Die Ergebnisse erscheinen in der
+// Konsole (F12) UND zusätzlich als Text auf der Seite.
 // =====================================================================
+
+// Schreibt eine Zeile in die Konsole und auf die Seite (Kasten "ausgabe").
+function ausgeben(text, istFehler) {
+  if (istFehler) {
+    console.error(text);
+  } else {
+    console.log(text);
+  }
+  const kasten = document.getElementById("ausgabe");
+  if (kasten) {
+    kasten.textContent += (istFehler ? "FEHLER: " : "") + text + "\n\n";
+  }
+}
 
 // Berechnet eine Route und schreibt das Ergebnis in die Konsole.
 // Du kannst diese Funktion auch selbst in der Konsole aufrufen:
@@ -12,15 +26,15 @@ function testeRoute(startId, zielId) {
   const ziel = findeKnoten(GEBAEUDE, zielId);
 
   if (!start || !ziel) {
-    console.error("Unbekannter Raum: " + (!start ? startId : zielId));
+    ausgeben("Unbekannter Raum: " + (!start ? startId : zielId), true);
     return;
   }
 
   const ergebnis = dijkstra(GEBAEUDE, startId, zielId);
 
   if (ergebnis === null) {
-    console.error("Kein Weg gefunden von " + start.name + " nach " + ziel.name +
-      ". Diese Räume sind nicht miteinander verbunden.");
+    ausgeben("Kein Weg gefunden von " + start.name + " nach " + ziel.name +
+      ". Diese Räume sind nicht miteinander verbunden.", true);
     return;
   }
 
@@ -29,7 +43,7 @@ function testeRoute(startId, zielId) {
     return findeKnoten(GEBAEUDE, id).name;
   });
 
-  console.log(
+  ausgeben(
     "Route " + start.name + " → " + ziel.name + ": " + ergebnis.laenge + " m" +
     " (" + ergebnis.besucht + " Knoten besucht)\n   " + namen.join(" → ")
   );
@@ -38,7 +52,7 @@ function testeRoute(startId, zielId) {
 
 // Beim Laden der Seite: Daten prüfen und ein paar Testrouten ausgeben.
 pruefeDaten(GEBAEUDE);
-console.log("=== Testrouten (Dijkstra) ===");
+ausgeben("=== Testrouten (Dijkstra) ===");
 testeRoute("E0", "R004");    // Eingang → Physiksaal: 90 m
 testeRoute("R001", "R003");  // Sekretariat → Bibliothek: 60 m
 testeRoute("R002", "R002");  // Start = Ziel: 0 m

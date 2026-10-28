@@ -5,3 +5,9 @@ body {
   padding: 16px;
   line-height: 1.5;
 }
+
+#ausgabe {
+  background: #f3f3f3;
+  padding: 12px;
+  white-space: pre-wrap; /* lange Zeilen umbrechen (Handy) */
+}
