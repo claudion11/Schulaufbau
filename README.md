@@ -10,7 +10,9 @@ ohne Server, ohne Datenbank, ohne Build-Schritt.
 ```
 index.html        Die Seite (lädt alle Skripte in fester Reihenfolge)
 css/style.css     Aussehen / Handy-Layout
-js/data.js        NUR Daten: Stockwerke, Knoten, Kanten
+js/data.js        NUR Daten: Stockwerke, Knoten, Kanten (echtes EG, Entwurf)
+js/testdaten.js   Erfundene Testdaten (EG + 1. Stock) zum Ausprobieren
+plaene/           Grundriss-Bilder (Hintergrund des Plans)
 js/graph.js       Hilfsfunktionen: Nachbarliste, Datenprüfung
 js/dijkstra.js    Dijkstra-Algorithmus
 js/astar.js       A*-Algorithmus (Luftlinie als Heuristik)
@@ -26,3 +28,16 @@ js/app.js         Verbindet alles mit der Oberfläche
 2. SVG-Anzeige des Grundrisses mit Route ✅
 3. Suche mit Autovervollständigung + Stockwerke + Textanleitung ✅
 4. A* (umschaltbar) + Barrierefrei-Option ✅
+
+## Daten
+
+`js/data.js` enthält einen **Entwurf des Erdgeschosses**, abgelesen aus dem
+Grundriss der Architekten (Quelle: braun-architekten.de, Bild in `plaene/`).
+
+- Der Plan hat keine Raumnummern: die ids (W1, O3, CH1 …) sind Platzhalter.
+- Maßstab geschätzt über die Raumflächen: 12,5 Bildpixel = 1 m.
+- Mit „Graph zeigen“ siehst du alle Knoten und Kanten über dem Bild und
+  kannst durch Antippen x/y-Koordinaten für neue Knoten ablesen.
+
+**Bildrechte:** Der Grundriss stammt von der Website der Architekten.
+Für ein öffentliches Repo vorher um Erlaubnis fragen oder das Repo privat halten.

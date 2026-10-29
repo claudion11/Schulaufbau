@@ -12,6 +12,8 @@ const stockwerkLeiste = document.getElementById("stockwerke");
 const anleitungListe = document.getElementById("anleitung");
 const vergleich = document.getElementById("vergleich");
 const barrierefreiFeld = document.getElementById("barrierefrei");
+const graphFeld = document.getElementById("graph-zeigen");
+const koordinaten = document.getElementById("koordinaten");
 
 // Die beiden Algorithmen. Beide haben dieselben Parameter und dieselbe
 // Rückgabe – deshalb kann man sie einfach austauschen.
@@ -61,7 +63,7 @@ function zeichneStockwerkKnoepfe() {
 // Schaltet auf ein Stockwerk um und zeichnet alles neu.
 function zeigeStockwerk(nummer) {
   aktuellesStockwerk = nummer;
-  zeichnePlan(planSvg, GEBAEUDE, nummer, aktuellerWeg);
+  zeichnePlan(planSvg, GEBAEUDE, nummer, aktuellerWeg, { graph: graphFeld.checked });
   zeichneStockwerkKnoepfe();
 
   // Schritte des aktuellen Stockwerks hervorheben
@@ -177,6 +179,35 @@ document.querySelectorAll('input[name="algo"]').forEach(function (feld) {
 });
 barrierefreiFeld.addEventListener("change", berechneRoute);
 
+// "Graph zeigen": Knoten und Kanten einblenden (zum Prüfen der Daten)
+graphFeld.addEventListener("change", function () {
+  koordinaten.hidden = !graphFeld.checked;
+  zeigeStockwerk(aktuellesStockwerk);
+});
+
+// Antippen des Plans bei "Graph zeigen": x/y in Metern anzeigen.
+// So findest du die Koordinaten für neue Knoten in data.js.
+planSvg.addEventListener("click", function (e) {
+  if (!graphFeld.checked) return;
+
+  // Bildschirm-Pixel in SVG-Koordinaten (= Meter) umrechnen
+  const punkt = planSvg.createSVGPoint();
+  punkt.x = e.clientX;
+  punkt.y = e.clientY;
+  const p = punkt.matrixTransform(planSvg.getScreenCTM().inverse());
+
+  // Nächsten Knoten auf diesem Stockwerk suchen
+  let naechster = null;
+  GEBAEUDE.knoten.forEach(function (k) {
+    if (k.stockwerk !== aktuellesStockwerk) return;
+    if (!naechster || luftlinie(k, p) < luftlinie(naechster, p)) naechster = k;
+  });
+
+  koordinaten.textContent = "x: " + p.x.toFixed(1) + ", y: " + p.y.toFixed(1) +
+    (naechster ? "  ·  nächster Knoten: " + naechster.id + " (" +
+      luftlinie(naechster, p).toFixed(1) + " m entfernt)" : "");
+});
+
 // Knopf ⇅: Start und Ziel tauschen
 document.getElementById("tauschen").addEventListener("click", function () {
   const s = { value: startFeld.value, id: startFeld.dataset.id };
@@ -191,6 +222,9 @@ document.getElementById("tauschen").addEventListener("click", function () {
 pruefeDaten(GEBAEUDE);
 richteSucheEin(GEBAEUDE, startFeld, document.getElementById("start-liste"));
 richteSucheEin(GEBAEUDE, zielFeld, document.getElementById("ziel-liste"));
-setzeEingabe(startFeld, findeKnoten(GEBAEUDE, "E0"));
-setzeEingabe(zielFeld, findeKnoten(GEBAEUDE, "R103"));
+// Beispielroute: der erste Eingang und der letzte Raum aus data.js
+const ersterEingang = GEBAEUDE.knoten.find(function (k) { return k.typ === "eingang"; });
+const raeume = GEBAEUDE.knoten.filter(function (k) { return k.typ === "raum"; });
+setzeEingabe(startFeld, ersterEingang || GEBAEUDE.knoten[0]);
+setzeEingabe(zielFeld, raeume[raeume.length - 1] || GEBAEUDE.knoten[1]);
 berechneRoute();

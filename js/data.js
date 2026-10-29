@@ -1,104 +1,215 @@
 // =====================================================================
-// data.js – Gebäudedaten (NUR Daten, keine Logik!)
+// data.js – Gebäudedaten Oskar-von-Miller-Gymnasium (NUR Daten!)
 // ---------------------------------------------------------------------
 // Das Gebäude ist ein GRAPH:
 //   - knoten: Orte (Räume, Flurkreuzungen, Treppen, Aufzüge, Eingänge)
 //   - kanten: begehbare Verbindungen zwischen zwei Knoten, Länge in Metern
 //
-// Koordinaten x/y: Position auf dem Grundriss (Einheit: Meter).
-//   x wächst nach rechts, y wächst nach UNTEN (wie später im SVG).
+// Koordinaten x/y in METERN, gemessen ab der linken oberen Ecke des
+// Grundriss-Bildes. x wächst nach rechts, y nach UNTEN.
+// Tipp: Haken bei "Graph zeigen" setzen und in den Plan tippen –
+// dann zeigt die App die x/y-Werte der angetippten Stelle an.
 //
 // Erlaubte Typen: "raum", "flur", "treppe", "aufzug", "eingang"
 //
 // Stockwerke: "nummer" wird bei den Knoten benutzt (0 = EG, 1 = 1. Stock ...),
 // "name" erscheint in der Anleitung, "kurz" auf den Stockwerk-Knöpfen.
-//
-// Treppen/Aufzüge: Für jedes Stockwerk gibt es einen eigenen Knoten
-// (z. B. "T0" im EG, "T1" im 1. OG). Eine Kante zwischen ihnen
-// verbindet die Stockwerke.
+// "bild" ist der Grundriss als Hintergrund; bildBreite/bildHoehe = Größe
+// des Bildes in Metern (Bildbreite in Pixeln geteilt durch Pixel pro Meter).
 //
 // Barrierefrei: Ist die Option an, sind alle Knoten vom Typ "treppe"
-// gesperrt. Gibt es woanders Stufen (z. B. 2 Stufen vor einem Raum),
-// schreibe bei der Kante  stufen: true  dazu – dann ist auch sie gesperrt.
+// gesperrt. Gibt es woanders Stufen, schreibe bei der Kante
+// stufen: true  dazu – dann ist auch sie gesperrt.
 //
 // Für A* wichtig: Eine Kante darf nie KÜRZER sein als die Luftlinie
 // zwischen ihren beiden Knoten (sonst warnt die Konsole).
 //
-// ACHTUNG: Das hier sind TESTDATEN (erfunden), nicht der echte Plan.
+// ---------------------------------------------------------------------
+// STAND: ENTWURF, aus dem Architektenplan abgelesen (braun-architekten.de)
+//   - Der Plan hat KEINE Raumnummern. Die ids (W1, O3, CH1 ...) sind
+//     ausgedacht. Bitte durch die echten Raumnummern ersetzen!
+//   - Maßstab geschätzt über die Raumflächen im Plan: 12,5 px = 1 m.
+//   - Längen = Luftlinie (aufgerundet). Echte Wege sind etwas länger.
+//   - Unsicher und im Gebäude zu prüfen: alles mit "(vermutet)",
+//     die Tür zwischen Mensa und Aula, Lage der Eingänge und WCs.
+//   - Treppen führen noch nirgends hin: Die Obergeschosse fehlen.
 // =====================================================================
 
 const GEBAEUDE = {
   stockwerke: [
-    { nummer: 0, name: "Erdgeschoss", kurz: "EG" },
-    { nummer: 1, name: "1. Stock",    kurz: "1. OG" }
+    { nummer: 0, name: "Erdgeschoss", kurz: "EG",
+      bild: "plaene/grundriss_eg.jpg", bildBreite: 145.3, bildHoehe: 160 }
   ],
 
   knoten: [
-    // --- Flurkreuzungen (der Hauptflur verläuft waagrecht bei y = 20) ---
-    { id: "K1", name: "Flur West",  typ: "flur", stockwerk: 0, x: 10, y: 20 },
-    { id: "K2", name: "Flur Mitte", typ: "flur", stockwerk: 0, x: 40, y: 20 },
-    { id: "K3", name: "Flur Ost",   typ: "flur", stockwerk: 0, x: 70, y: 20 },
 
-    // --- Eingang ---
-    { id: "E0", name: "Haupteingang", typ: "eingang", stockwerk: 0, x: 10, y: 35 },
+    // --- Westflügel ---
+    { id: "F_NW",   name: "Eingangshalle Nordwest", typ: "flur", stockwerk: 0, x: 32.0, y: 37.6 },
+    { id: "F_W1",   name: "Flur West 1", typ: "flur", stockwerk: 0, x: 29.6, y: 48.0 },
+    { id: "F_W2",   name: "Flur West 2", typ: "flur", stockwerk: 0, x: 29.8, y: 57.6 },
+    { id: "F_W3",   name: "Flur West 3", typ: "flur", stockwerk: 0, x: 30.6, y: 67.2 },
+    { id: "F_W4",   name: "Flur West 4", typ: "flur", stockwerk: 0, x: 32.4, y: 76.8 },
+    { id: "F_W5",   name: "Flur West 5", typ: "flur", stockwerk: 0, x: 34.8, y: 86.4 },
+    { id: "F_W6",   name: "Flur West 6", typ: "flur", stockwerk: 0, x: 37.2, y: 95.2 },
+    { id: "F_W7",   name: "Flur West 7", typ: "flur", stockwerk: 0, x: 40.4, y: 104.0 },
+    { id: "E_W",    name: "Eingang West (Siegfriedstraße)", typ: "eingang", stockwerk: 0, x: 25.4, y: 43.6 },
+    { id: "E_W2",   name: "Seiteneingang West", typ: "eingang", stockwerk: 0, x: 30.8, y: 84.8 },
+    { id: "H_NW",   name: "Ausgang Hof Nordwest", typ: "eingang", stockwerk: 0, x: 40.8, y: 43.6 },
+    { id: "T_NW",   name: "Treppe Nordwest", typ: "treppe", stockwerk: 0, x: 36.4, y: 42.8 },
+    { id: "MU1",    name: "Musiksaal (96 m²)", typ: "raum", stockwerk: 0, x: 28.0, y: 29.6 },
+    { id: "MU2",    name: "Musik-/Mehrzweckraum (129 m²)", typ: "raum", stockwerk: 0, x: 42.0, y: 29.6 },
+    { id: "MUNR",   name: "Musik-Nebenraum", typ: "raum", stockwerk: 0, x: 24.4, y: 36.8 },
+    { id: "R79",    name: "Raum 79 m² (Nordwest)", typ: "raum", stockwerk: 0, x: 41.6, y: 37.2 },
+    { id: "W1",     name: "Klassenzimmer West 1 (60 m²)", typ: "raum", stockwerk: 0, x: 34.8, y: 50.4 },
+    { id: "WC_W",   name: "WC Schülerinnen", typ: "raum", stockwerk: 0, x: 34.4, y: 57.8 },
+    { id: "W2",     name: "Klassenzimmer West 2 (68 m²)", typ: "raum", stockwerk: 0, x: 35.6, y: 64.0 },
+    { id: "W3",     name: "Klassenzimmer West 3 (68 m²)", typ: "raum", stockwerk: 0, x: 37.6, y: 74.0 },
+    { id: "W4",     name: "Klassenzimmer West 4 (64 m²)", typ: "raum", stockwerk: 0, x: 40.0, y: 84.0 },
+    { id: "W5",     name: "Klassenzimmer West 5 (62 m²)", typ: "raum", stockwerk: 0, x: 42.8, y: 93.2 },
+    { id: "W6",     name: "Klassenzimmer West 6 (52 m²)", typ: "raum", stockwerk: 0, x: 45.2, y: 101.6 },
+    { id: "WC_B",   name: "WC barrierefrei", typ: "raum", stockwerk: 0, x: 47.2, y: 105.0 },
 
-    // --- Räume ---
-    { id: "R001", name: "Sekretariat",  typ: "raum", stockwerk: 0, x: 10, y: 5 },
-    { id: "R002", name: "Lehrerzimmer", typ: "raum", stockwerk: 0, x: 40, y: 5 },
-    { id: "R003", name: "Bibliothek",   typ: "raum", stockwerk: 0, x: 40, y: 35 },
-    { id: "R004", name: "Physiksaal",   typ: "raum", stockwerk: 0, x: 70, y: 5 },
+    // --- Südwesten ---
+    { id: "F_SW",   name: "Treppenhalle Südwest", typ: "flur", stockwerk: 0, x: 47.2, y: 112.0 },
+    { id: "F_SW2",  name: "Flur zur Mensa", typ: "flur", stockwerk: 0, x: 57.6, y: 118.4 },
+    { id: "F_SW3",  name: "Flur Südwest", typ: "flur", stockwerk: 0, x: 53.6, y: 126.4 },
+    { id: "F_S1",   name: "Flur Süd", typ: "flur", stockwerk: 0, x: 59.6, y: 136.4 },
+    { id: "F_T",    name: "Halle am Turm", typ: "flur", stockwerk: 0, x: 64.0, y: 134.4 },
+    { id: "T_SW",   name: "Treppe Südwest", typ: "treppe", stockwerk: 0, x: 49.2, y: 115.2 },
+    { id: "A_W",    name: "Aufzug West (vermutet)", typ: "aufzug", stockwerk: 0, x: 46.8, y: 110.0 },
+    { id: "T_T",    name: "Treppe im Turm", typ: "treppe", stockwerk: 0, x: 68.4, y: 140.0 },
+    { id: "E_T",    name: "Eingang Turm (Süd)", typ: "eingang", stockwerk: 0, x: 69.0, y: 146.0 },
+    { id: "DZ_THV", name: "Dienstzimmer Hausverwalter", typ: "raum", stockwerk: 0, x: 38.8, y: 116.4 },
+    { id: "WC_L",   name: "WC Lehrer", typ: "raum", stockwerk: 0, x: 54.4, y: 120.4 },
+    { id: "EH",     name: "Erste-Hilfe-Raum", typ: "raum", stockwerk: 0, x: 53.2, y: 139.2 },
+    { id: "ES1",    name: "Elternsprechzimmer 1", typ: "raum", stockwerk: 0, x: 55.4, y: 141.8 },
+    { id: "ES2",    name: "Elternsprechzimmer 2", typ: "raum", stockwerk: 0, x: 57.2, y: 145.0 },
 
-    // --- Treppe und Aufzug (führen in den 1. Stock) ---
-    { id: "T0", name: "Treppe Ost", typ: "treppe", stockwerk: 0, x: 80, y: 20 },
-    { id: "A0", name: "Aufzug",     typ: "aufzug", stockwerk: 0, x: 70, y: 35 },
+    // --- Süden ---
+    { id: "MENSA",  name: "Mensa / Aula (Westteil)", typ: "raum", stockwerk: 0, x: 74.4, y: 123.6 },
+    { id: "AULA",   name: "Aula / Mensa (Ostteil)", typ: "raum", stockwerk: 0, x: 98.4, y: 110.8 },
 
-    // --- Absichtlich NICHT verbunden, um die Fehlermeldung zu testen ---
-    { id: "R099", name: "Abstellraum (Test: kein Weg)", typ: "raum", stockwerk: 0, x: 90, y: 5 },
+    // --- Osten ---
+    { id: "F_SO",   name: "Halle Südost", typ: "flur", stockwerk: 0, x: 110.4, y: 106.4 },
+    { id: "F_O1",   name: "Flur Ost 1", typ: "flur", stockwerk: 0, x: 109.8, y: 98.0 },
+    { id: "F_O2",   name: "Halle Ost (Zugang barrierefrei)", typ: "flur", stockwerk: 0, x: 108.0, y: 90.4 },
+    { id: "F_O3",   name: "Flur Ost 3", typ: "flur", stockwerk: 0, x: 107.6, y: 80.8 },
+    { id: "F_O4",   name: "Flur Ost 4", typ: "flur", stockwerk: 0, x: 106.4, y: 70.4 },
+    { id: "F_O5",   name: "Flur Ost 5", typ: "flur", stockwerk: 0, x: 105.6, y: 60.8 },
+    { id: "F_O6",   name: "Flur Ost 6", typ: "flur", stockwerk: 0, x: 104.8, y: 51.2 },
+    { id: "F_O7",   name: "Flur Ost 7", typ: "flur", stockwerk: 0, x: 104.4, y: 41.6 },
+    { id: "T_SO",   name: "Treppe Südost (rund)", typ: "treppe", stockwerk: 0, x: 112.4, y: 114.0 },
+    { id: "E_SO",   name: "Eingang Südost", typ: "eingang", stockwerk: 0, x: 118.2, y: 116.4 },
+    { id: "T_O",    name: "Treppe Ost", typ: "treppe", stockwerk: 0, x: 104.4, y: 90.8 },
+    { id: "E_B",    name: "Zugang barrierefrei", typ: "eingang", stockwerk: 0, x: 102.6, y: 94.8 },
+    { id: "A_O",    name: "Aufzug Ost (vermutet)", typ: "aufzug", stockwerk: 0, x: 105.8, y: 96.8 },
+    { id: "WC_LI",  name: "WC Lehrerinnen", typ: "raum", stockwerk: 0, x: 115.2, y: 109.8 },
+    { id: "KIOSK",  name: "Küche Pausenverkauf", typ: "raum", stockwerk: 0, x: 106.0, y: 101.2 },
+    { id: "AM_DZ",  name: "Dienstzimmer (Ost)", typ: "raum", stockwerk: 0, x: 113.6, y: 84.0 },
+    { id: "O1",     name: "Klassenzimmer Ost 1 (53 m²)", typ: "raum", stockwerk: 0, x: 111.6, y: 41.6 },
+    { id: "O2",     name: "Klassenzimmer Ost 2 (62 m²)", typ: "raum", stockwerk: 0, x: 111.8, y: 50.0 },
+    { id: "O3",     name: "Klassenzimmer Ost 3 (55 m²)", typ: "raum", stockwerk: 0, x: 112.2, y: 59.6 },
+    { id: "O4",     name: "Klassenzimmer Ost 4 (55 m²)", typ: "raum", stockwerk: 0, x: 112.6, y: 67.6 },
+    { id: "O5",     name: "Klassenzimmer Ost 5 (69 m²)", typ: "raum", stockwerk: 0, x: 113.0, y: 76.4 },
 
-    // ================= 1. STOCK =================
-    // Treppe und Aufzug liegen genau über denen im EG (gleiche x/y).
-    { id: "T1", name: "Treppe Ost", typ: "treppe", stockwerk: 1, x: 80, y: 20 },
-    { id: "A1", name: "Aufzug",     typ: "aufzug", stockwerk: 1, x: 70, y: 35 },
-
-    { id: "K4", name: "Flur West 1. Stock",  typ: "flur", stockwerk: 1, x: 20, y: 20 },
-    { id: "K5", name: "Flur Mitte 1. Stock", typ: "flur", stockwerk: 1, x: 45, y: 20 },
-    { id: "K6", name: "Flur Ost 1. Stock",   typ: "flur", stockwerk: 1, x: 70, y: 20 },
-
-    { id: "R101", name: "Chemiesaal",      typ: "raum", stockwerk: 1, x: 20, y: 5 },
-    { id: "R102", name: "Kunstraum",       typ: "raum", stockwerk: 1, x: 45, y: 35 },
-    { id: "R103", name: "Informatikraum",  typ: "raum", stockwerk: 1, x: 70, y: 5 },
-    { id: "R104", name: "Musikraum",       typ: "raum", stockwerk: 1, x: 45, y: 5 }
+    // --- Norden ---
+    { id: "F_NO",   name: "Halle Nordost", typ: "flur", stockwerk: 0, x: 106.4, y: 29.2 },
+    { id: "F_N1",   name: "Flur Nord 1", typ: "flur", stockwerk: 0, x: 96.0, y: 27.6 },
+    { id: "F_N2",   name: "Flur Nord 2", typ: "flur", stockwerk: 0, x: 87.6, y: 27.8 },
+    { id: "T_NO",   name: "Treppe Nordost", typ: "treppe", stockwerk: 0, x: 109.2, y: 32.8 },
+    { id: "T_N",    name: "Treppe Nord", typ: "treppe", stockwerk: 0, x: 87.0, y: 30.0 },
+    { id: "WC_S",   name: "WC Schüler", typ: "raum", stockwerk: 0, x: 116.4, y: 37.6 },
+    { id: "CH1",    name: "Chemie-Lehrsaal 1 (72 m²)", typ: "raum", stockwerk: 0, x: 96.4, y: 22.8 },
+    { id: "CHN1",   name: "Chemie-Nebenraum 1 (50 m²)", typ: "raum", stockwerk: 0, x: 105.6, y: 22.8 },
+    { id: "CH2",    name: "Chemie-Lehrsaal 2 (71 m²)", typ: "raum", stockwerk: 0, x: 114.8, y: 22.8 },
+    { id: "KU",     name: "Kunstsaal / Mehrzweckraum", typ: "raum", stockwerk: 0, x: 92.8, y: 32.8 },
+    { id: "CHN2",   name: "Chemie-Nebenraum 2 (33 m²)", typ: "raum", stockwerk: 0, x: 101.2, y: 32.8 },
+    { id: "WERK",   name: "Werkstatt", typ: "raum", stockwerk: 0, x: 87.6, y: 25.0 }
   ],
 
-  // Kanten gelten in BEIDE Richtungen (man kann hin und zurück gehen).
+  // Kanten gelten in BEIDE Richtungen.
   kanten: [
-    // Hauptflur
-    { von: "K1", nach: "K2", laenge: 30 },
-    { von: "K2", nach: "K3", laenge: 30 },
 
-    // Räume, Eingang, Treppe, Aufzug an den Flur anschließen
-    { von: "E0",   nach: "K1", laenge: 15 },
-    { von: "R001", nach: "K1", laenge: 15 },
-    { von: "R002", nach: "K2", laenge: 15 },
-    { von: "R003", nach: "K2", laenge: 15 },
-    { von: "R004", nach: "K3", laenge: 15 },
-    { von: "T0",   nach: "K3", laenge: 10 },
-    { von: "A0",   nach: "K3", laenge: 15 },
+    // Westflügel
+    { von: "F_NW", nach: "E_W", laenge: 9 },
+    { von: "F_NW", nach: "H_NW", laenge: 11 },
+    { von: "F_NW", nach: "T_NW", laenge: 7 },
+    { von: "F_NW", nach: "MU1", laenge: 9 },
+    { von: "F_NW", nach: "MU2", laenge: 13 },
+    { von: "F_NW", nach: "MUNR", laenge: 8 },
+    { von: "F_NW", nach: "R79", laenge: 10 },
+    { von: "F_NW", nach: "F_W1", laenge: 11 },
+    { von: "F_W1", nach: "W1", laenge: 6 },
+    { von: "F_W1", nach: "F_W2", laenge: 10 },
+    { von: "F_W2", nach: "WC_W", laenge: 5 },
+    { von: "F_W2", nach: "F_W3", laenge: 10 },
+    { von: "F_W3", nach: "W2", laenge: 6 },
+    { von: "F_W3", nach: "F_W4", laenge: 10 },
+    { von: "F_W4", nach: "W3", laenge: 6 },
+    { von: "F_W4", nach: "F_W5", laenge: 10 },
+    { von: "F_W5", nach: "W4", laenge: 6 },
+    { von: "F_W5", nach: "E_W2", laenge: 5 },
+    { von: "F_W5", nach: "F_W6", laenge: 10 },
+    { von: "F_W6", nach: "W5", laenge: 6 },
+    { von: "F_W6", nach: "F_W7", laenge: 10 },
+    { von: "F_W7", nach: "W6", laenge: 6 },
+    { von: "F_W7", nach: "WC_B", laenge: 7 },
+    { von: "F_W7", nach: "F_SW", laenge: 11 },
 
-    // 1. Stock
-    { von: "K4",   nach: "K5", laenge: 25 },
-    { von: "K5",   nach: "K6", laenge: 25 },
-    { von: "R101", nach: "K4", laenge: 15 },
-    { von: "R102", nach: "K5", laenge: 15 },
-    { von: "R103", nach: "K6", laenge: 15 },
-    { von: "T1",   nach: "K6", laenge: 10 },
-    { von: "A1",   nach: "K6", laenge: 15 },
-    // Test für "Barrierefrei": vor dem Musikraum sind Stufen
-    { von: "R104", nach: "K5", laenge: 15, stufen: true },
+    // Südwesten, Mensa und Turm
+    { von: "F_SW", nach: "T_SW", laenge: 4 },
+    { von: "F_SW", nach: "A_W", laenge: 3 },
+    { von: "F_SW", nach: "DZ_THV", laenge: 10 },
+    { von: "F_SW", nach: "F_SW2", laenge: 13 },
+    { von: "F_SW", nach: "F_SW3", laenge: 16 },
+    { von: "F_SW2", nach: "WC_L", laenge: 4 },
+    { von: "F_SW2", nach: "MENSA", laenge: 18 },
+    { von: "F_SW3", nach: "F_S1", laenge: 12 },
+    { von: "F_S1", nach: "EH", laenge: 7 },
+    { von: "F_S1", nach: "ES1", laenge: 7 },
+    { von: "F_S1", nach: "ES2", laenge: 9 },
+    { von: "F_S1", nach: "F_T", laenge: 5 },
+    { von: "F_T", nach: "T_T", laenge: 8 },
+    { von: "F_T", nach: "E_T", laenge: 13 },
+    { von: "F_T", nach: "MENSA", laenge: 15 },
+    // unsicher: gibt es hier eine offene Tür zwischen Mensa und Aula?
+    { von: "MENSA", nach: "AULA", laenge: 28 },
+    { von: "AULA", nach: "F_SO", laenge: 13 },
 
-    // Zwischen den Stockwerken. Die "Länge" ist hier gefühlt: Eine Treppe
-    // ist anstrengender als 3 m Flur, beim Aufzug kommt Wartezeit dazu.
-    { von: "T0", nach: "T1", laenge: 12 },
-    { von: "A0", nach: "A1", laenge: 20 }
+    // Osten
+    { von: "F_SO", nach: "T_SO", laenge: 8 },
+    { von: "F_SO", nach: "E_SO", laenge: 13 },
+    { von: "F_SO", nach: "WC_LI", laenge: 6 },
+    { von: "F_SO", nach: "F_O1", laenge: 9 },
+    { von: "F_O1", nach: "KIOSK", laenge: 5 },
+    { von: "F_O1", nach: "F_O2", laenge: 8 },
+    { von: "F_O2", nach: "T_O", laenge: 4 },
+    { von: "F_O2", nach: "E_B", laenge: 7 },
+    { von: "F_O2", nach: "A_O", laenge: 7 },
+    { von: "F_O2", nach: "F_O3", laenge: 10 },
+    { von: "F_O3", nach: "AM_DZ", laenge: 7 },
+    { von: "F_O3", nach: "O5", laenge: 7 },
+    { von: "F_O3", nach: "F_O4", laenge: 11 },
+    { von: "F_O4", nach: "O4", laenge: 7 },
+    { von: "F_O4", nach: "F_O5", laenge: 10 },
+    { von: "F_O5", nach: "O3", laenge: 7 },
+    { von: "F_O5", nach: "F_O6", laenge: 10 },
+    { von: "F_O6", nach: "O2", laenge: 8 },
+    { von: "F_O6", nach: "F_O7", laenge: 10 },
+    { von: "F_O7", nach: "O1", laenge: 8 },
+    { von: "F_O7", nach: "F_NO", laenge: 13 },
+
+    // Norden
+    { von: "F_NO", nach: "WC_S", laenge: 14 },
+    { von: "F_NO", nach: "T_NO", laenge: 5 },
+    { von: "F_NO", nach: "CH2", laenge: 11 },
+    { von: "F_NO", nach: "CHN1", laenge: 7 },
+    { von: "F_NO", nach: "F_N1", laenge: 11 },
+    { von: "F_N1", nach: "CH1", laenge: 5 },
+    { von: "F_N1", nach: "KU", laenge: 7 },
+    { von: "F_N1", nach: "CHN2", laenge: 8 },
+    { von: "F_N1", nach: "F_N2", laenge: 9 },
+    { von: "F_N2", nach: "T_N", laenge: 3 },
+    { von: "F_N2", nach: "WERK", laenge: 3 }
   ]
 };

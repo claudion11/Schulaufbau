@@ -19,6 +19,8 @@
   --fehler-bg: #fff0f0;
   --auf-akzent: #ffffff;
   --schatten: rgba(27, 35, 48, 0.12);
+  --bild-filter: none;
+  --graph: #1c6fd1;
   --schrift: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --schrift-nr: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
@@ -39,6 +41,8 @@
     --fehler-bg: #3a1c1c;
   --auf-akzent: #1b1208;
   --schatten: rgba(0, 0, 0, 0.5);
+  --bild-filter: invert(0.9) hue-rotate(180deg);  /* Plan im Dunkelmodus abdunkeln */
+  --graph: #6aa8ff;
     color-scheme: dark;
   }
 }
@@ -57,6 +61,8 @@
   --fehler-bg: #3a1c1c;
   --auf-akzent: #1b1208;
   --schatten: rgba(0, 0, 0, 0.5);
+  --bild-filter: invert(0.9) hue-rotate(180deg);  /* Plan im Dunkelmodus abdunkeln */
+  --graph: #6aa8ff;
   color-scheme: dark;
 }
 
@@ -150,7 +156,7 @@ button:focus-visible, .feld input:focus-visible, .schalter input:focus-visible {
 }
 .algo label:has(input:checked) { background: var(--text); color: var(--hintergrund); }
 .algo label:has(input:focus-visible) { outline: 3px solid var(--akzent); outline-offset: -3px; }
-#suche .schalter { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 400; }
+.schalter, #suche .schalter { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 400; }
 .schalter input { width: 20px; height: 20px; accent-color: var(--akzent); }
 
 /* --- Vorschlagsliste der Suche --- */
@@ -263,6 +269,17 @@ button:focus-visible, .feld input:focus-visible, .schalter input:focus-visible {
 .start      { stroke: var(--start); stroke-width: 0.9; }
 .ziel       { stroke: var(--ziel); stroke-width: 0.9; }
 /* Hinweis "↑ 1. OG": mit Rand in Hintergrundfarbe, damit er auch über Linien lesbar ist */
+/* Plan mit Hintergrundbild */
+.plan-bild  { filter: var(--bild-filter); }
+.route-bild { stroke-width: 1.2; }
+.marke      { stroke: var(--flaeche); stroke-width: 0.6; }
+.marke.start { fill: var(--start); }
+.marke.ziel  { fill: var(--ziel); }
+.kante      { stroke: var(--graph); stroke-width: 0.35; }
+.knoten-punkt { fill: var(--graph); }
+.knoten-punkt.raum { fill: var(--start); }
+.knoten-punkt.treppe, .knoten-punkt.aufzug { fill: var(--ziel); }
+.knoten-id  { font: 700 1.6px var(--schrift-nr); fill: var(--text); stroke: var(--flaeche); stroke-width: 0.4; paint-order: stroke; }
 .wechsel    { font: 700 2.6px var(--schrift); fill: var(--akzent); stroke: var(--flaeche); stroke-width: 0.8; paint-order: stroke; }
 
 /* --- Legende unter der Meldung --- */
@@ -308,3 +325,7 @@ button:focus-visible, .feld input:focus-visible, .schalter input:focus-visible {
 /* Schritte auf dem gerade gezeigten Stockwerk sind kräftiger */
 .anleitung li.aktiv button { color: var(--text); border-color: var(--text-leise); }
 .anleitung li.aktiv button::before { color: var(--akzent); }
+
+/* --- Werkzeug unter dem Plan: Graph zeigen + Koordinaten --- */
+.werkzeug { display: grid; gap: 6px; margin-top: 10px; font-size: 0.9rem; color: var(--text-leise); }
+.koordinaten { margin: 0; font-family: var(--schrift-nr); font-size: 0.85rem; color: var(--text); }
