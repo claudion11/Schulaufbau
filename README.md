@@ -16,6 +16,7 @@ js/dijkstra.js    Dijkstra-Algorithmus
 js/astar.js       A*-Algorithmus            (Etappe 4)
 js/plan.js        SVG-Grundriss + Route
 js/suche.js       Suche mit Autovervollständigung
+js/anleitung.js   Textbeschreibung der Route
 js/app.js         Verbindet alles mit der Oberfläche
 ```
 
@@ -23,5 +24,5 @@ js/app.js         Verbindet alles mit der Oberfläche
 
 1. Daten + Dijkstra, Ausgabe in der Konsole ✅
 2. SVG-Anzeige des Grundrisses mit Route ✅
-3. Suche mit Autovervollständigung + Stockwerke ✅ (Textanleitung auf Wunsch entfernt)
+3. Suche mit Autovervollständigung + Stockwerke + Textanleitung ✅
 4. A* (umschaltbar) + Barrierefrei-Option

@@ -24,7 +24,7 @@ function findeStockwerk(daten, nummer) {
   return daten.stockwerke.find(function (s) { return s.nummer === nummer; });
 }
 
-// So wird ein Knoten in der Suche und in Meldungen angezeigt.
+// So wird ein Knoten in der Suche und der Anleitung angezeigt.
 // Räume mit Nummer ("R001 · Sekretariat"), alles andere nur mit Namen.
 function anzeigeName(knoten) {
   return knoten.typ === "raum" ? knoten.id + " · " + knoten.name : knoten.name;
