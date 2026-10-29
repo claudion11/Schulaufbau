@@ -30,6 +30,25 @@ function anzeigeName(knoten) {
   return knoten.typ === "raum" ? knoten.id + " · " + knoten.name : knoten.name;
 }
 
+// Luftlinie zwischen zwei Knoten in Metern (Satz des Pythagoras).
+// Das Stockwerk wird ignoriert – dadurch ist die Luftlinie nie länger
+// als der echte Weg. Das braucht A* (siehe astar.js).
+function luftlinie(a, b) {
+  const dx = a.x - b.x;
+  const dy = a.y - b.y;
+  return Math.sqrt(dx * dx + dy * dy);
+}
+
+// Darf diese Kante benutzt werden?
+// optionen.barrierefrei = true → keine Treppen und keine Kanten mit Stufen
+function kanteErlaubt(daten, kante, optionen) {
+  if (!optionen || !optionen.barrierefrei) return true;
+  if (kante.stufen) return false;
+  const a = findeKnoten(daten, kante.von);
+  const b = findeKnoten(daten, kante.nach);
+  return a.typ !== "treppe" && b.typ !== "treppe";
+}
+
 // Baut aus der Kantenliste eine "Nachbarliste" (Adjazenzliste).
 // Ergebnis sieht so aus:
 //   {
@@ -39,7 +58,9 @@ function anzeigeName(knoten) {
 //   }
 // So kann der Algorithmus für jeden Knoten schnell nachschauen,
 // wohin man von dort direkt gehen kann.
-function erstelleNachbarliste(daten) {
+// Gesperrte Kanten (siehe kanteErlaubt) werden einfach weggelassen –
+// für den Algorithmus gibt es sie dann gar nicht.
+function erstelleNachbarliste(daten, optionen) {
   const nachbarn = {};
 
   // Jeder Knoten bekommt zuerst eine leere Liste.
@@ -49,6 +70,7 @@ function erstelleNachbarliste(daten) {
 
   // Jede Kante wird in BEIDE Richtungen eingetragen.
   daten.kanten.forEach(function (kante) {
+    if (!kanteErlaubt(daten, kante, optionen)) return;
     nachbarn[kante.von].push({ id: kante.nach, laenge: kante.laenge });
     nachbarn[kante.nach].push({ id: kante.von, laenge: kante.laenge });
   });
@@ -83,6 +105,13 @@ function pruefeDaten(daten) {
     if (!(kante.laenge > 0)) {
       console.warn("Kante Nr. " + i + " hat keine gültige Länge:", kante);
       ok = false;
+    } else if (gesehen[kante.von] && gesehen[kante.nach]) {
+      const luft = luftlinie(findeKnoten(daten, kante.von), findeKnoten(daten, kante.nach));
+      if (kante.laenge < luft - 0.5) {
+        console.warn("Kante Nr. " + i + " ist kürzer als die Luftlinie (" +
+          Math.round(luft) + " m). Dann findet A* evtl. nicht den kürzesten Weg:", kante);
+        ok = false;
+      }
     }
   });
 

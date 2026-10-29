@@ -18,14 +18,15 @@
 //   daten   – das GEBAEUDE-Objekt aus data.js
 //   startId – id des Startknotens, z. B. "R001"
 //   zielId  – id des Zielknotens, z. B. "R004"
+//   optionen – z. B. { barrierefrei: true } (darf auch fehlen)
 //
 // Rückgabe:
 //   { weg: ["R001", "K1", ...], laenge: 75, besucht: 6 }
 //   oder null, wenn es keinen Weg gibt.
 //   "besucht" = wie viele Knoten der Algorithmus fertig bearbeitet hat
-//   (brauchen wir später für den Vergleich mit A*).
-function dijkstra(daten, startId, zielId) {
-  const nachbarn = erstelleNachbarliste(daten);
+//   (für den Vergleich mit A*).
+function dijkstra(daten, startId, zielId, optionen) {
+  const nachbarn = erstelleNachbarliste(daten, optionen);
 
   // entfernung[id] = kürzeste bisher bekannte Entfernung vom Start
   // vorgaenger[id] = von welchem Knoten aus wir dorthin gekommen sind

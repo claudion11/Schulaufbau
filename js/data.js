@@ -17,6 +17,13 @@
 // (z. B. "T0" im EG, "T1" im 1. OG). Eine Kante zwischen ihnen
 // verbindet die Stockwerke.
 //
+// Barrierefrei: Ist die Option an, sind alle Knoten vom Typ "treppe"
+// gesperrt. Gibt es woanders Stufen (z. B. 2 Stufen vor einem Raum),
+// schreibe bei der Kante  stufen: true  dazu – dann ist auch sie gesperrt.
+//
+// Für A* wichtig: Eine Kante darf nie KÜRZER sein als die Luftlinie
+// zwischen ihren beiden Knoten (sonst warnt die Konsole).
+//
 // ACHTUNG: Das hier sind TESTDATEN (erfunden), nicht der echte Plan.
 // =====================================================================
 
@@ -59,7 +66,8 @@ const GEBAEUDE = {
 
     { id: "R101", name: "Chemiesaal",      typ: "raum", stockwerk: 1, x: 20, y: 5 },
     { id: "R102", name: "Kunstraum",       typ: "raum", stockwerk: 1, x: 45, y: 35 },
-    { id: "R103", name: "Informatikraum",  typ: "raum", stockwerk: 1, x: 70, y: 5 }
+    { id: "R103", name: "Informatikraum",  typ: "raum", stockwerk: 1, x: 70, y: 5 },
+    { id: "R104", name: "Musikraum",       typ: "raum", stockwerk: 1, x: 45, y: 5 }
   ],
 
   // Kanten gelten in BEIDE Richtungen (man kann hin und zurück gehen).
@@ -85,6 +93,8 @@ const GEBAEUDE = {
     { von: "R103", nach: "K6", laenge: 15 },
     { von: "T1",   nach: "K6", laenge: 10 },
     { von: "A1",   nach: "K6", laenge: 15 },
+    // Test für "Barrierefrei": vor dem Musikraum sind Stufen
+    { von: "R104", nach: "K5", laenge: 15, stufen: true },
 
     // Zwischen den Stockwerken. Die "Länge" ist hier gefühlt: Eine Treppe
     // ist anstrengender als 3 m Flur, beim Aufzug kommt Wartezeit dazu.

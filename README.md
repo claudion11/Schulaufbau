@@ -13,7 +13,7 @@ css/style.css     Aussehen / Handy-Layout
 js/data.js        NUR Daten: Stockwerke, Knoten, Kanten
 js/graph.js       Hilfsfunktionen: Nachbarliste, Datenprüfung
 js/dijkstra.js    Dijkstra-Algorithmus
-js/astar.js       A*-Algorithmus            (Etappe 4)
+js/astar.js       A*-Algorithmus (Luftlinie als Heuristik)
 js/plan.js        SVG-Grundriss + Route
 js/suche.js       Suche mit Autovervollständigung
 js/anleitung.js   Textbeschreibung der Route
@@ -25,4 +25,4 @@ js/app.js         Verbindet alles mit der Oberfläche
 1. Daten + Dijkstra, Ausgabe in der Konsole ✅
 2. SVG-Anzeige des Grundrisses mit Route ✅
 3. Suche mit Autovervollständigung + Stockwerke + Textanleitung ✅
-4. A* (umschaltbar) + Barrierefrei-Option
+4. A* (umschaltbar) + Barrierefrei-Option ✅

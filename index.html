@@ -28,11 +28,20 @@
       <ul id="ziel-liste" class="vorschlaege" role="listbox" hidden></ul>
     </div>
 
+    <div class="optionen">
+      <div class="algo" role="radiogroup" aria-label="Algorithmus">
+        <label><input type="radio" name="algo" id="algo-dijkstra" value="dijkstra" checked> Dijkstra</label>
+        <label><input type="radio" name="algo" id="algo-astar" value="astar"> A*</label>
+      </div>
+      <label class="schalter"><input type="checkbox" id="barrierefrei"> Barrierefrei (keine Treppen)</label>
+    </div>
+
     <button type="submit" id="los">Route berechnen</button>
   </form>
   <p class="hilfe">Tippe eine Raumnummer oder einen Namen, z.&nbsp;B. „R10“ oder „Chemie“.</p>
 
   <p id="meldung" class="meldung"></p>
+  <p id="vergleich" class="vergleich"></p>
 
   <div class="plan-kopf">
     <div id="stockwerke" class="stockwerke" aria-label="Stockwerk wählen"></div>
@@ -46,11 +55,12 @@
   <ol id="anleitung" class="anleitung"></ol>
 
   <!-- Reihenfolge wichtig: erst die Daten, dann die Hilfsfunktionen,
-       dann Algorithmus, Zeichnen, Suche und Anleitung,
+       dann die Algorithmen, Zeichnen, Suche und Anleitung,
        zuletzt die App, die alles benutzt. -->
   <script src="js/data.js"></script>
   <script src="js/graph.js"></script>
   <script src="js/dijkstra.js"></script>
+  <script src="js/astar.js"></script>
   <script src="js/plan.js"></script>
   <script src="js/suche.js"></script>
   <script src="js/anleitung.js"></script>

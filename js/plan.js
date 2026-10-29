@@ -114,7 +114,7 @@ function zeichnePlan(svg, daten, stockwerk, weg) {
       const b = findeKnoten(daten, weg[i + 1]);
       if (a.stockwerk === stockwerk && b.stockwerk !== stockwerk) {
         const pfeil = b.stockwerk > a.stockwerk ? "↑ " : "↓ ";
-        svg.appendChild(svgElement("text", { x: a.x, y: a.y - 4.2, class: "wechsel" },
+        svg.appendChild(svgElement("text", { x: a.x + 3.8, y: a.y + 1, class: "wechsel" },
           pfeil + findeStockwerk(daten, b.stockwerk).kurz));
       }
     }

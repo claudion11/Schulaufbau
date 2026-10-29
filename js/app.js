@@ -10,6 +10,20 @@ const startFeld = document.getElementById("start");
 const zielFeld = document.getElementById("ziel");
 const stockwerkLeiste = document.getElementById("stockwerke");
 const anleitungListe = document.getElementById("anleitung");
+const vergleich = document.getElementById("vergleich");
+const barrierefreiFeld = document.getElementById("barrierefrei");
+
+// Die beiden Algorithmen. Beide haben dieselben Parameter und dieselbe
+// Rückgabe – deshalb kann man sie einfach austauschen.
+const ALGORITHMEN = {
+  dijkstra: { name: "Dijkstra", funktion: dijkstra },
+  astar:    { name: "A*",       funktion: astar }
+};
+
+// Welcher Algorithmus ist ausgewählt? ("dijkstra" oder "astar")
+function gewaehlterAlgorithmus() {
+  return document.querySelector('input[name="algo"]:checked').value;
+}
 
 // Was gerade angezeigt wird
 let aktuellesStockwerk = 0;
@@ -84,6 +98,7 @@ function berechneRoute() {
 
   aktuellerWeg = null;
   zeigeAnleitung([]);
+  vergleich.innerHTML = "";
 
   if (!startId || !zielId) {
     const feld = !startId ? startFeld : zielFeld;
@@ -100,15 +115,23 @@ function berechneRoute() {
   setzeEingabe(startFeld, start);
   setzeEingabe(zielFeld, ziel);
 
-  const ergebnis = dijkstra(GEBAEUDE, startId, zielId);
+  const optionen = { barrierefrei: barrierefreiFeld.checked };
+  const algo = gewaehlterAlgorithmus();
+  const ergebnis = ALGORITHMEN[algo].funktion(GEBAEUDE, startId, zielId, optionen);
 
   if (ergebnis === null) {
-    zeigeMeldung("Von " + anzeigeName(start) + " nach " + anzeigeName(ziel) +
-      " gibt es keinen Weg. Die beiden Orte sind im Plan nicht verbunden.", "fehler");
+    // Gibt es wenigstens einen Weg MIT Treppen? Dann sagen wir das dazu.
+    const mitTreppen = optionen.barrierefrei && dijkstra(GEBAEUDE, startId, zielId, {});
+    zeigeMeldung(mitTreppen
+      ? "Ohne Treppen und Stufen gibt es keinen Weg von " + anzeigeName(start) + " nach " +
+        anzeigeName(ziel) + ". Schalte „Barrierefrei“ aus, um den Weg mit Treppe zu sehen."
+      : "Von " + anzeigeName(start) + " nach " + anzeigeName(ziel) +
+        " gibt es keinen Weg. Die beiden Orte sind im Plan nicht verbunden.", "fehler");
     zeigeStockwerk(start.stockwerk);
     return;
   }
 
+  zeigeVergleich(startId, zielId, optionen, algo);
   aktuellerWeg = ergebnis.weg;
   // ca. 70 m pro Minute zu Fuß
   const minuten = Math.max(1, Math.round(ergebnis.laenge / 70));
@@ -116,8 +139,30 @@ function berechneRoute() {
   zeigeAnleitung(erstelleAnleitung(GEBAEUDE, ergebnis.weg));
   zeigeStockwerk(start.stockwerk); // automatisch den Plan vom Start zeigen
 
-  // Zum Vergleich (später mit A*) auch in die Konsole
-  console.log("Dijkstra:", ergebnis);
+  console.log(ALGORITHMEN[algo].name + ":", ergebnis);
+}
+
+// Rechnet die Route mit BEIDEN Algorithmen und zeigt, wie viele Knoten
+// jeder untersuchen musste. Beide müssen dieselbe Länge finden!
+function zeigeVergleich(startId, zielId, optionen, algo) {
+  const d = dijkstra(GEBAEUDE, startId, zielId, optionen);
+  const a = astar(GEBAEUDE, startId, zielId, optionen);
+
+  vergleich.innerHTML = "";
+  [["dijkstra", d], ["astar", a]].forEach(function (paar) {
+    const zeile = document.createElement("span");
+    zeile.className = paar[0] === algo ? "gewaehlt" : "";
+    zeile.textContent = ALGORITHMEN[paar[0]].name + ": " + paar[1].besucht + " Knoten untersucht";
+    vergleich.appendChild(zeile);
+  });
+
+  if (d.laenge !== a.laenge) {
+    const warnung = document.createElement("span");
+    warnung.className = "warnung";
+    warnung.textContent = "Achtung: unterschiedliche Längen (" + d.laenge + " m / " + a.laenge +
+      " m). Prüfe in data.js, ob eine Kante kürzer als die Luftlinie ist.";
+    vergleich.appendChild(warnung);
+  }
 }
 
 // Formular abschicken (Knopf oder Enter-Taste) → Route berechnen
@@ -125,6 +170,12 @@ document.getElementById("suche").addEventListener("submit", function (e) {
   e.preventDefault(); // Seite nicht neu laden
   berechneRoute();
 });
+
+// Algorithmus oder "Barrierefrei" geändert → sofort neu berechnen
+document.querySelectorAll('input[name="algo"]').forEach(function (feld) {
+  feld.addEventListener("change", berechneRoute);
+});
+barrierefreiFeld.addEventListener("change", berechneRoute);
 
 // Knopf ⇅: Start und Ziel tauschen
 document.getElementById("tauschen").addEventListener("click", function () {

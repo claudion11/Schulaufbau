@@ -87,7 +87,7 @@ header { margin-bottom: 16px; }
 }
 #suche label { font-weight: 600; }
 .feld { position: relative; min-width: 0; }
-#suche input {
+.feld input {
   width: 100%;
   font: inherit;
   font-size: 16px;           /* verhindert Auto-Zoom auf dem iPhone */
@@ -119,11 +119,39 @@ header { margin-bottom: 16px; }
   color: var(--auf-akzent);
   cursor: pointer;
 }
-button:focus-visible, #suche input:focus-visible {
+button:focus-visible, .feld input:focus-visible, .schalter input:focus-visible {
   outline: 3px solid var(--akzent);
   outline-offset: 2px;
 }
 .hilfe { margin-top: 8px; }
+
+/* --- Optionen: Algorithmus und Barrierefrei --- */
+.optionen {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.algo {
+  display: inline-flex;
+  border: 1px solid var(--linie);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.algo label { position: relative; cursor: pointer; }
+/* Das echte Radio-Feld unsichtbar machen, der Text ist der Knopf */
+.algo input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.algo label {
+  padding: 8px 14px;
+  font-weight: 600;
+  background: var(--flaeche);
+}
+.algo label:has(input:checked) { background: var(--text); color: var(--hintergrund); }
+.algo label:has(input:focus-visible) { outline: 3px solid var(--akzent); outline-offset: -3px; }
+#suche .schalter { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 400; }
+.schalter input { width: 20px; height: 20px; accent-color: var(--akzent); }
 
 /* --- Vorschlagsliste der Suche --- */
 .vorschlaege {
@@ -159,6 +187,20 @@ button:focus-visible, #suche input:focus-visible {
 .meldung:empty { display: none; }
 .meldung.ok { background: var(--akzent-hell); }
 .meldung.fehler { background: var(--fehler-bg); color: var(--ziel); }
+
+/* --- Vergleich Dijkstra / A* --- */
+.vergleich {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: -4px 0 12px;
+  font-size: 0.85rem;
+  color: var(--text-leise);
+  font-variant-numeric: tabular-nums;
+}
+.vergleich:empty { display: none; }
+.vergleich .gewaehlt { color: var(--text); font-weight: 600; }
+.vergleich .warnung { color: var(--ziel); }
 
 /* --- Stockwerk-Knöpfe und Legende --- */
 .plan-kopf {
@@ -220,7 +262,8 @@ button:focus-visible, #suche input:focus-visible {
 /* Start grün, Ziel rot umrandet (gilt für Räume und Symbole) */
 .start      { stroke: var(--start); stroke-width: 0.9; }
 .ziel       { stroke: var(--ziel); stroke-width: 0.9; }
-.wechsel    { font: 700 2.6px var(--schrift); fill: var(--akzent); text-anchor: middle; }
+/* Hinweis "↑ 1. OG": mit Rand in Hintergrundfarbe, damit er auch über Linien lesbar ist */
+.wechsel    { font: 700 2.6px var(--schrift); fill: var(--akzent); stroke: var(--flaeche); stroke-width: 0.8; paint-order: stroke; }
 
 /* --- Legende unter der Meldung --- */
 .legende { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; font-size: 0.85rem; color: var(--text-leise); }
