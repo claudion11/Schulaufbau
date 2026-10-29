@@ -11,7 +11,7 @@
 // Erlaubte Typen: "raum", "flur", "treppe", "aufzug", "eingang"
 //
 // Stockwerke: "nummer" wird bei den Knoten benutzt (0 = EG, 1 = 1. Stock ...),
-// "name" erscheint in der Anleitung, "kurz" auf den Stockwerk-Knöpfen.
+// "name" ist der volle Name, "kurz" steht auf den Stockwerk-Knöpfen.
 //
 // Treppen/Aufzüge: Für jedes Stockwerk gibt es einen eigenen Knoten
 // (z. B. "T0" im EG, "T1" im 1. OG). Eine Kante zwischen ihnen

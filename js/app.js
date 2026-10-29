@@ -1,7 +1,7 @@
 // =====================================================================
 // app.js – Steuert die Webapp
 // ---------------------------------------------------------------------
-// Verbindet Eingabe, Algorithmus, Plan, Stockwerk-Knöpfe und Anleitung.
+// Verbindet Eingabe, Algorithmus, Plan und Stockwerk-Knöpfe.
 // =====================================================================
 
 const planSvg = document.getElementById("plan");
@@ -9,7 +9,6 @@ const meldung = document.getElementById("meldung");
 const startFeld = document.getElementById("start");
 const zielFeld = document.getElementById("ziel");
 const stockwerkLeiste = document.getElementById("stockwerke");
-const anleitungListe = document.getElementById("anleitung");
 
 // Was gerade angezeigt wird
 let aktuellesStockwerk = 0;
@@ -49,32 +48,6 @@ function zeigeStockwerk(nummer) {
   aktuellesStockwerk = nummer;
   zeichnePlan(planSvg, GEBAEUDE, nummer, aktuellerWeg);
   zeichneStockwerkKnoepfe();
-
-  // Schritte des aktuellen Stockwerks hervorheben
-  Array.prototype.forEach.call(anleitungListe.children, function (li) {
-    li.classList.toggle("aktiv", Number(li.dataset.stockwerk) === nummer);
-  });
-}
-
-// Schreibt die Textanleitung. Antippen eines Schritts zeigt sein Stockwerk.
-function zeigeAnleitung(schritte) {
-  anleitungListe.innerHTML = "";
-  schritte.forEach(function (schritt) {
-    const li = document.createElement("li");
-    li.dataset.stockwerk = schritt.stockwerk;
-
-    const knopf = document.createElement("button");
-    knopf.type = "button";
-    knopf.textContent = schritt.text;
-    const stock = document.createElement("span");
-    stock.className = "schritt-stock";
-    stock.textContent = findeStockwerk(GEBAEUDE, schritt.stockwerk).kurz;
-    knopf.appendChild(stock);
-    knopf.addEventListener("click", function () { zeigeStockwerk(schritt.stockwerk); });
-
-    li.appendChild(knopf);
-    anleitungListe.appendChild(li);
-  });
 }
 
 // Liest die Eingabefelder, berechnet die Route und zeigt alles an.
@@ -83,7 +56,6 @@ function berechneRoute() {
   const zielId = idAusEingabe(GEBAEUDE, zielFeld);
 
   aktuellerWeg = null;
-  zeigeAnleitung([]);
 
   if (!startId || !zielId) {
     const feld = !startId ? startFeld : zielFeld;
@@ -113,7 +85,6 @@ function berechneRoute() {
   // ca. 70 m pro Minute zu Fuß
   const minuten = Math.max(1, Math.round(ergebnis.laenge / 70));
   zeigeMeldung(ergebnis.laenge + " m · ca. " + minuten + " Min. zu Fuß", "ok");
-  zeigeAnleitung(erstelleAnleitung(GEBAEUDE, ergebnis.weg));
   zeigeStockwerk(start.stockwerk); // automatisch den Plan vom Start zeigen
 
   // Zum Vergleich (später mit A*) auch in die Konsole

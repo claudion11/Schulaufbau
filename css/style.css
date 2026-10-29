@@ -148,7 +148,7 @@ button:focus-visible, #suche input:focus-visible {
   cursor: pointer;
 }
 .vorschlaege li.markiert, .vorschlaege li:hover { background: var(--akzent-hell); }
-.vorschlag-stock, .schritt-stock {
+.vorschlag-stock {
   flex-shrink: 0;
   font-size: 0.8rem;
   color: var(--text-leise);
@@ -229,39 +229,3 @@ button:focus-visible, #suche input:focus-visible {
 .punkt.rot { border-color: var(--ziel); }
 .strich { display: inline-block; width: 18px; height: 4px; border-radius: 2px; background: var(--akzent); margin-right: 4px; vertical-align: 2px; }
 
-/* --- Textanleitung --- */
-.anleitung {
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: schritt;
-  display: grid;
-  gap: 6px;
-}
-.anleitung li { counter-increment: schritt; }
-.anleitung button {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  width: 100%;
-  text-align: left;
-  font: inherit;
-  padding: 10px 12px;
-  border: 1px solid var(--linie);
-  border-radius: 6px;
-  background: var(--flaeche);
-  color: var(--text-leise);
-  cursor: pointer;
-}
-.anleitung button::before {
-  content: counter(schritt);
-  flex-shrink: 0;
-  width: 1.6em;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-leise);
-}
-.anleitung .schritt-stock { margin-left: auto; }
-/* Schritte auf dem gerade gezeigten Stockwerk sind kräftiger */
-.anleitung li.aktiv button { color: var(--text); border-color: var(--text-leise); }
-.anleitung li.aktiv button::before { color: var(--akzent); }
