@@ -34,8 +34,9 @@
 //     (Westhälfte) und MINT-Tower. Der Ostteil gehört zum Max-Gymnasium.
 //   - Unsicher und im Gebäude zu prüfen: alles mit "(vermutet)",
 //     Lage der Eingänge und WCs, Stufen am Ausgang zum Hof.
-//   - 2. OG: nur der Westflügel, abgelesen vom Flucht- und Rettungsplan
-//     (Foto, entzerrt auf den EG-Plan). Raumnummern von dort:
+//   - 2. OG: nur der Westflügel, abgelesen vom Flucht- und Rettungsplan.
+//     Grundriss = EG-Plan mit Beschriftungen vom 2. OG (die Wände liegen
+//     übereinander; kleine Abweichungen möglich). Raumnummern vom Fluchtplan:
 //     "OG2_OVM_15" -> "215" (so stehen sie auch im Stundenplan).
 //   - 1. OG fehlt noch: Die Treppe Nordwest führt deshalb direkt vom EG
 //     ins 2. OG. Aufzüge im 2. OG sind auf dem Foto nicht zu sehen.
@@ -103,26 +104,26 @@ const GEBAEUDE = {
     { id: "MINT_TO", name: "MINT-Tower Treppenhaus Ost", typ: "treppe", stockwerk: 0, x: 74.8, y: 34.0 },
 
     // ================= 2. STOCK (nur Westflügel) =================
-    { id: "F2_NW",  name: "Halle 2. OG Nordwest", typ: "flur", stockwerk: 2, x: 32.0, y: 38.5 },
-    { id: "T3",     name: "Treppe Nordwest", typ: "treppe", stockwerk: 2, x: 34.5, y: 45.5 },
-    { id: "F2_1",   name: "Flur 2. OG West 1", typ: "flur", stockwerk: 2, x: 29.1, y: 48.0 },
-    { id: "F2_2",   name: "Flur 2. OG West 2", typ: "flur", stockwerk: 2, x: 29.7, y: 57.0 },
-    { id: "F2_3",   name: "Flur 2. OG West 3", typ: "flur", stockwerk: 2, x: 30.6, y: 66.8 },
-    { id: "F2_4",   name: "Flur 2. OG West 4", typ: "flur", stockwerk: 2, x: 31.7, y: 75.8 },
-    { id: "F2_5",   name: "Flur 2. OG West 5", typ: "flur", stockwerk: 2, x: 33.1, y: 84.7 },
-    { id: "F2_6",   name: "Flur 2. OG West 6", typ: "flur", stockwerk: 2, x: 34.7, y: 93.7 },
-    { id: "F2_7",   name: "Flur 2. OG West 7", typ: "flur", stockwerk: 2, x: 36.5, y: 103.0 },
-    { id: "215",    name: "Kunst-Fachlehrsaal 1", typ: "raum", stockwerk: 2, x: 28.5, y: 29.1 },
-    { id: "216",    name: "Kunst-Fachlehrsaal 2", typ: "raum", stockwerk: 2, x: 42.6, y: 30.2 },
-    { id: "217",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 42.0, y: 40.2 },
-    { id: "214.1",  name: "Kunst-Nebenraum", typ: "raum", stockwerk: 2, x: 24.8, y: 39.4 },
-    { id: "218",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 34.3, y: 52.4 },
-    { id: "WC2_H",  name: "WC Herren (2. OG)", typ: "raum", stockwerk: 2, x: 34.1, y: 59.1 },
-    { id: "221",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 35.1, y: 67.7 },
-    { id: "222",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 36.3, y: 78.3 },
-    { id: "223",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 37.4, y: 88.0 },
-    { id: "224",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 38.8, y: 96.9 },
-    { id: "225",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 41.5, y: 106.6 }
+    { id: "F2_NW",  name: "Halle 2. OG Nordwest", typ: "flur", stockwerk: 2, x: 32.0, y: 37.6 },
+    { id: "T3",     name: "Treppe Nordwest", typ: "treppe", stockwerk: 2, x: 36.4, y: 42.8 },
+    { id: "F2_1",   name: "Flur 2. OG West 1", typ: "flur", stockwerk: 2, x: 29.6, y: 48.0 },
+    { id: "F2_2",   name: "Flur 2. OG West 2", typ: "flur", stockwerk: 2, x: 29.8, y: 57.6 },
+    { id: "F2_3",   name: "Flur 2. OG West 3", typ: "flur", stockwerk: 2, x: 30.6, y: 67.2 },
+    { id: "F2_4",   name: "Flur 2. OG West 4", typ: "flur", stockwerk: 2, x: 32.4, y: 76.8 },
+    { id: "F2_5",   name: "Flur 2. OG West 5", typ: "flur", stockwerk: 2, x: 34.8, y: 86.4 },
+    { id: "F2_6",   name: "Flur 2. OG West 6", typ: "flur", stockwerk: 2, x: 37.2, y: 95.2 },
+    { id: "F2_7",   name: "Flur 2. OG West 7", typ: "flur", stockwerk: 2, x: 40.4, y: 104.0 },
+    { id: "215",    name: "Kunst-Fachlehrsaal 1", typ: "raum", stockwerk: 2, x: 28.0, y: 29.6 },
+    { id: "216",    name: "Kunst-Fachlehrsaal 2", typ: "raum", stockwerk: 2, x: 42.0, y: 29.6 },
+    { id: "217",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 41.6, y: 37.2 },
+    { id: "214.1",  name: "Kunst-Nebenraum", typ: "raum", stockwerk: 2, x: 24.4, y: 36.8 },
+    { id: "218",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 34.8, y: 50.4 },
+    { id: "WC2_H",  name: "WC Herren (2. OG)", typ: "raum", stockwerk: 2, x: 34.4, y: 57.8 },
+    { id: "221",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 35.6, y: 64.0 },
+    { id: "222",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 37.6, y: 74.0 },
+    { id: "223",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 40.0, y: 84.0 },
+    { id: "224",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 42.8, y: 93.2 },
+    { id: "225",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 45.2, y: 101.6 }
   ],
 
   // Kanten gelten in BEIDE Richtungen.
@@ -179,17 +180,17 @@ const GEBAEUDE = {
     { von: "MINT", nach: "MINT_TO", laenge: 10 },
 
     // 2. Stock (Westflügel)
-    { von: "F2_NW", nach: "T3", laenge: 8 },
-    { von: "F2_NW", nach: "215", laenge: 11 },
-    { von: "F2_NW", nach: "216", laenge: 14 },
-    { von: "F2_NW", nach: "217", laenge: 11 },
+    { von: "F2_NW", nach: "T3", laenge: 7 },
+    { von: "F2_NW", nach: "215", laenge: 9 },
+    { von: "F2_NW", nach: "216", laenge: 13 },
+    { von: "F2_NW", nach: "217", laenge: 10 },
     { von: "F2_NW", nach: "214.1", laenge: 8 },
-    { von: "F2_NW", nach: "F2_1", laenge: 10 },
-    { von: "F2_1", nach: "218", laenge: 7 },
+    { von: "F2_NW", nach: "F2_1", laenge: 11 },
+    { von: "F2_1", nach: "218", laenge: 6 },
     { von: "F2_1", nach: "F2_2", laenge: 10 },
     { von: "F2_2", nach: "WC2_H", laenge: 5 },
     { von: "F2_2", nach: "F2_3", laenge: 10 },
-    { von: "F2_3", nach: "221", laenge: 5 },
+    { von: "F2_3", nach: "221", laenge: 6 },
     { von: "F2_3", nach: "F2_4", laenge: 10 },
     { von: "F2_4", nach: "222", laenge: 6 },
     { von: "F2_4", nach: "F2_5", laenge: 10 },
@@ -197,7 +198,7 @@ const GEBAEUDE = {
     { von: "F2_5", nach: "F2_6", laenge: 10 },
     { von: "F2_6", nach: "224", laenge: 6 },
     { von: "F2_6", nach: "F2_7", laenge: 10 },
-    { von: "F2_7", nach: "225", laenge: 7 },
+    { von: "F2_7", nach: "225", laenge: 6 },
 
     // Treppe Nordwest: EG <-> 2. OG (zwei Stockwerke, deshalb "gefühlt" 24 m).
     // Sobald das 1. OG eingetragen ist: hier einen Knoten im 1. OG dazwischen setzen.

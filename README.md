@@ -34,9 +34,9 @@ js/app.js         Verbindet alles mit der Oberfläche
 `js/data.js` enthält einen **Entwurf** aus zwei Quellen:
 
 - **EG**: Grundriss der Architekten (braun-architekten.de, `plaene/grundriss_eg.jpg`)
-- **2. OG, Westflügel**: Foto vom Flucht- und Rettungsplan, entzerrt und
-  deckungsgleich auf den EG-Plan gelegt (`plaene/grundriss_og2.jpg`).
-  Raumnummern von dort: „OG2_OVM_15“ → „215“.
+- **2. OG, Westflügel**: Räume und Nummern vom Flucht- und Rettungsplan
+  („OG2_OVM_15“ → „215“). Als Grundriss dient der EG-Plan mit neuen
+  Beschriftungen (`plaene/grundriss_og2.jpg`), weil die Wände übereinander liegen.
 - Nur der OvM-Teil (Westflügel, Mensa-Westhälfte, MINT-Tower);
   der Ostteil gehört zum Max-Gymnasium und ist nicht enthalten.
 - Das 1. OG fehlt noch; die Treppe Nordwest führt vorerst direkt EG → 2. OG.
