@@ -31,8 +31,13 @@ js/app.js         Verbindet alles mit der Oberfläche
 
 ## Daten
 
-`js/data.js` enthält einen **Entwurf des Erdgeschosses**, abgelesen aus dem
-Grundriss der Architekten (Quelle: braun-architekten.de, Bild in `plaene/`).
+`js/data.js` enthält einen **Entwurf** aus zwei Quellen:
+
+- **EG**: Grundriss der Architekten (braun-architekten.de, `plaene/grundriss_eg.jpg`)
+- **2. OG, Westflügel**: Foto vom Flucht- und Rettungsplan, entzerrt und
+  deckungsgleich auf den EG-Plan gelegt (`plaene/grundriss_og2.jpg`).
+  Raumnummern von dort: „OG2_OVM_15“ → „215“.
+- Das 1. OG fehlt noch; die Treppe Nordwest führt vorerst direkt EG → 2. OG.
 
 - Der Plan hat keine Raumnummern: die ids (W1, O3, CH1 …) sind Platzhalter.
 - Maßstab geschätzt über die Raumflächen: 12,5 Bildpixel = 1 m.
