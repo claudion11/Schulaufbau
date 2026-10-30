@@ -61,7 +61,7 @@ const GEBAEUDE = {
     { id: "F_W5",   name: "Flur West 5", typ: "flur", stockwerk: 0, x: 34.8, y: 86.4 },
     { id: "F_W6",   name: "Flur West 6", typ: "flur", stockwerk: 0, x: 37.2, y: 95.2 },
     { id: "F_W7",   name: "Flur West 7", typ: "flur", stockwerk: 0, x: 40.4, y: 104.0 },
-    { id: "E_W",    name: "Eingang West (Siegfriedstraße)", typ: "eingang", stockwerk: 0, x: 25.4, y: 43.6 },
+    { id: "E_HAUPT", name: "Haupteingang", typ: "eingang", stockwerk: 0, x: 39.4, y: 121.0 },
     { id: "E_W2",   name: "Seiteneingang West", typ: "eingang", stockwerk: 0, x: 30.8, y: 84.8 },
     { id: "H_NW",   name: "Ausgang Hof Nordwest", typ: "eingang", stockwerk: 0, x: 40.8, y: 43.6 },
     { id: "T_NW",   name: "Treppe Nordwest", typ: "treppe", stockwerk: 0, x: 36.4, y: 42.8 },
@@ -130,7 +130,6 @@ const GEBAEUDE = {
   kanten: [
 
     // Westflügel
-    { von: "F_NW", nach: "E_W", laenge: 9 },
     { von: "F_NW", nach: "H_NW", laenge: 11 },
     { von: "F_NW", nach: "T_NW", laenge: 7 },
     { von: "F_NW", nach: "MU1", laenge: 9 },
@@ -156,6 +155,9 @@ const GEBAEUDE = {
     { von: "F_W7", nach: "F_SW", laenge: 11 },
 
     // Südwesten, Mensa und Turm
+    // Haupteingang: Windfang neben dem Dienstzimmer THV, laut Plan mit
+    // ein paar Stufen (prüfen! Falls ja:  stufen: true  ergänzen)
+    { von: "E_HAUPT", nach: "F_SW", laenge: 12 },
     { von: "F_SW", nach: "T_SW", laenge: 4 },
     { von: "F_SW", nach: "A_W", laenge: 3 },
     { von: "F_SW", nach: "DZ_THV", laenge: 10 },
