@@ -26,12 +26,14 @@
 //
 // ---------------------------------------------------------------------
 // STAND: ENTWURF, aus dem Architektenplan abgelesen (braun-architekten.de)
-//   - Der Plan hat KEINE Raumnummern. Die ids (W1, O3, CH1 ...) sind
+//   - Der Plan hat KEINE Raumnummern. Die ids (W1, MU1, ES1 ...) sind
 //     ausgedacht. Bitte durch die echten Raumnummern ersetzen!
 //   - Maßstab geschätzt über die Raumflächen im Plan: 12,5 px = 1 m.
 //   - Längen = Luftlinie (aufgerundet). Echte Wege sind etwas länger.
+//   - Nur der Teil des Oskar-von-Miller-Gymnasiums: Westflügel, Mensa
+//     (Westhälfte) und MINT-Tower. Der Ostteil gehört zum Max-Gymnasium.
 //   - Unsicher und im Gebäude zu prüfen: alles mit "(vermutet)",
-//     die Tür zwischen Mensa und Aula, Lage der Eingänge und WCs.
+//     Lage der Eingänge und WCs, Stufen am Ausgang zum Hof.
 //   - 2. OG: nur der Westflügel, abgelesen vom Flucht- und Rettungsplan
 //     (Foto, entzerrt auf den EG-Plan). Raumnummern von dort:
 //     "OG2_OVM_15" -> "215" (so stehen sie auch im Stundenplan).
@@ -93,44 +95,12 @@ const GEBAEUDE = {
 
     // --- Süden ---
     { id: "MENSA",  name: "Mensa / Aula (Westteil)", typ: "raum", stockwerk: 0, x: 74.4, y: 123.6 },
-    { id: "AULA",   name: "Aula / Mensa (Ostteil)", typ: "raum", stockwerk: 0, x: 98.4, y: 110.8 },
 
-    // --- Osten ---
-    { id: "F_SO",   name: "Halle Südost", typ: "flur", stockwerk: 0, x: 110.4, y: 106.4 },
-    { id: "F_O1",   name: "Flur Ost 1", typ: "flur", stockwerk: 0, x: 109.8, y: 98.0 },
-    { id: "F_O2",   name: "Halle Ost (Zugang barrierefrei)", typ: "flur", stockwerk: 0, x: 108.0, y: 90.4 },
-    { id: "F_O3",   name: "Flur Ost 3", typ: "flur", stockwerk: 0, x: 107.6, y: 80.8 },
-    { id: "F_O4",   name: "Flur Ost 4", typ: "flur", stockwerk: 0, x: 106.4, y: 70.4 },
-    { id: "F_O5",   name: "Flur Ost 5", typ: "flur", stockwerk: 0, x: 105.6, y: 60.8 },
-    { id: "F_O6",   name: "Flur Ost 6", typ: "flur", stockwerk: 0, x: 104.8, y: 51.2 },
-    { id: "F_O7",   name: "Flur Ost 7", typ: "flur", stockwerk: 0, x: 104.4, y: 41.6 },
-    { id: "T_SO",   name: "Treppe Südost (rund)", typ: "treppe", stockwerk: 0, x: 112.4, y: 114.0 },
-    { id: "E_SO",   name: "Eingang Südost", typ: "eingang", stockwerk: 0, x: 118.2, y: 116.4 },
-    { id: "T_O",    name: "Treppe Ost", typ: "treppe", stockwerk: 0, x: 104.4, y: 90.8 },
-    { id: "E_B",    name: "Zugang barrierefrei", typ: "eingang", stockwerk: 0, x: 102.6, y: 94.8 },
-    { id: "A_O",    name: "Aufzug Ost (vermutet)", typ: "aufzug", stockwerk: 0, x: 105.8, y: 96.8 },
-    { id: "WC_LI",  name: "WC Lehrerinnen", typ: "raum", stockwerk: 0, x: 115.2, y: 109.8 },
-    { id: "KIOSK",  name: "Küche Pausenverkauf", typ: "raum", stockwerk: 0, x: 106.0, y: 101.2 },
-    { id: "AM_DZ",  name: "Dienstzimmer (Ost)", typ: "raum", stockwerk: 0, x: 113.6, y: 84.0 },
-    { id: "O1",     name: "Klassenzimmer Ost 1 (53 m²)", typ: "raum", stockwerk: 0, x: 111.6, y: 41.6 },
-    { id: "O2",     name: "Klassenzimmer Ost 2 (62 m²)", typ: "raum", stockwerk: 0, x: 111.8, y: 50.0 },
-    { id: "O3",     name: "Klassenzimmer Ost 3 (55 m²)", typ: "raum", stockwerk: 0, x: 112.2, y: 59.6 },
-    { id: "O4",     name: "Klassenzimmer Ost 4 (55 m²)", typ: "raum", stockwerk: 0, x: 112.6, y: 67.6 },
-    { id: "O5",     name: "Klassenzimmer Ost 5 (69 m²)", typ: "raum", stockwerk: 0, x: 113.0, y: 76.4 },
-
-    // --- Norden ---
-    { id: "F_NO",   name: "Halle Nordost", typ: "flur", stockwerk: 0, x: 106.4, y: 29.2 },
-    { id: "F_N1",   name: "Flur Nord 1", typ: "flur", stockwerk: 0, x: 96.0, y: 27.6 },
-    { id: "F_N2",   name: "Flur Nord 2", typ: "flur", stockwerk: 0, x: 87.6, y: 27.8 },
-    { id: "T_NO",   name: "Treppe Nordost", typ: "treppe", stockwerk: 0, x: 109.2, y: 32.8 },
-    { id: "T_N",    name: "Treppe Nord", typ: "treppe", stockwerk: 0, x: 87.0, y: 30.0 },
-    { id: "WC_S",   name: "WC Schüler", typ: "raum", stockwerk: 0, x: 116.4, y: 37.6 },
-    { id: "CH1",    name: "Chemie-Lehrsaal 1 (72 m²)", typ: "raum", stockwerk: 0, x: 96.4, y: 22.8 },
-    { id: "CHN1",   name: "Chemie-Nebenraum 1 (50 m²)", typ: "raum", stockwerk: 0, x: 105.6, y: 22.8 },
-    { id: "CH2",    name: "Chemie-Lehrsaal 2 (71 m²)", typ: "raum", stockwerk: 0, x: 114.8, y: 22.8 },
-    { id: "KU",     name: "Kunstsaal / Mehrzweckraum", typ: "raum", stockwerk: 0, x: 92.8, y: 32.8 },
-    { id: "CHN2",   name: "Chemie-Nebenraum 2 (33 m²)", typ: "raum", stockwerk: 0, x: 101.2, y: 32.8 },
-    { id: "WERK",   name: "Werkstatt", typ: "raum", stockwerk: 0, x: 87.6, y: 25.0 },
+    // --- MINT-Tower (Neubau im Hof; im EG nur die zwei Treppenhäuser) ---
+    { id: "MINT",    name: "MINT-Tower (Eingang Lichthof)", typ: "eingang", stockwerk: 0, x: 68.0, y: 40.4 },
+    { id: "MINT_TW", name: "MINT-Tower Treppenhaus West", typ: "treppe", stockwerk: 0, x: 57.8, y: 34.0 },
+    { id: "MINT_A",  name: "MINT-Tower Aufzug", typ: "aufzug", stockwerk: 0, x: 60.6, y: 33.4 },
+    { id: "MINT_TO", name: "MINT-Tower Treppenhaus Ost", typ: "treppe", stockwerk: 0, x: 74.8, y: 34.0 },
 
     // ================= 2. STOCK (nur Westflügel) =================
     { id: "F2_NW",  name: "Halle 2. OG Nordwest", typ: "flur", stockwerk: 2, x: 32.0, y: 38.5 },
@@ -200,45 +170,13 @@ const GEBAEUDE = {
     { von: "F_T", nach: "T_T", laenge: 8 },
     { von: "F_T", nach: "E_T", laenge: 13 },
     { von: "F_T", nach: "MENSA", laenge: 15 },
-    // unsicher: gibt es hier eine offene Tür zwischen Mensa und Aula?
-    { von: "MENSA", nach: "AULA", laenge: 28 },
-    { von: "AULA", nach: "F_SO", laenge: 13 },
 
-    // Osten
-    { von: "F_SO", nach: "T_SO", laenge: 8 },
-    { von: "F_SO", nach: "E_SO", laenge: 13 },
-    { von: "F_SO", nach: "WC_LI", laenge: 6 },
-    { von: "F_SO", nach: "F_O1", laenge: 9 },
-    { von: "F_O1", nach: "KIOSK", laenge: 5 },
-    { von: "F_O1", nach: "F_O2", laenge: 8 },
-    { von: "F_O2", nach: "T_O", laenge: 4 },
-    { von: "F_O2", nach: "E_B", laenge: 7 },
-    { von: "F_O2", nach: "A_O", laenge: 7 },
-    { von: "F_O2", nach: "F_O3", laenge: 10 },
-    { von: "F_O3", nach: "AM_DZ", laenge: 7 },
-    { von: "F_O3", nach: "O5", laenge: 7 },
-    { von: "F_O3", nach: "F_O4", laenge: 11 },
-    { von: "F_O4", nach: "O4", laenge: 7 },
-    { von: "F_O4", nach: "F_O5", laenge: 10 },
-    { von: "F_O5", nach: "O3", laenge: 7 },
-    { von: "F_O5", nach: "F_O6", laenge: 10 },
-    { von: "F_O6", nach: "O2", laenge: 8 },
-    { von: "F_O6", nach: "F_O7", laenge: 10 },
-    { von: "F_O7", nach: "O1", laenge: 8 },
-    { von: "F_O7", nach: "F_NO", laenge: 13 },
-
-    // Norden
-    { von: "F_NO", nach: "WC_S", laenge: 14 },
-    { von: "F_NO", nach: "T_NO", laenge: 5 },
-    { von: "F_NO", nach: "CH2", laenge: 11 },
-    { von: "F_NO", nach: "CHN1", laenge: 7 },
-    { von: "F_NO", nach: "F_N1", laenge: 11 },
-    { von: "F_N1", nach: "CH1", laenge: 5 },
-    { von: "F_N1", nach: "KU", laenge: 7 },
-    { von: "F_N1", nach: "CHN2", laenge: 8 },
-    { von: "F_N1", nach: "F_N2", laenge: 9 },
-    { von: "F_N2", nach: "T_N", laenge: 3 },
-    { von: "F_N2", nach: "WERK", laenge: 3 },
+    // MINT-Tower: über den Pausenhof vom Ausgang Hof Nordwest
+    // (prüfen: Gibt es am Ausgang zum Hof Stufen? Dann  stufen: true  ergänzen)
+    { von: "H_NW", nach: "MINT", laenge: 28 },
+    { von: "MINT", nach: "MINT_TW", laenge: 13 },
+    { von: "MINT", nach: "MINT_A", laenge: 11 },
+    { von: "MINT", nach: "MINT_TO", laenge: 10 },
 
     // 2. Stock (Westflügel)
     { von: "F2_NW", nach: "T3", laenge: 8 },

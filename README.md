@@ -37,9 +37,11 @@ js/app.js         Verbindet alles mit der Oberfläche
 - **2. OG, Westflügel**: Foto vom Flucht- und Rettungsplan, entzerrt und
   deckungsgleich auf den EG-Plan gelegt (`plaene/grundriss_og2.jpg`).
   Raumnummern von dort: „OG2_OVM_15“ → „215“.
+- Nur der OvM-Teil (Westflügel, Mensa-Westhälfte, MINT-Tower);
+  der Ostteil gehört zum Max-Gymnasium und ist nicht enthalten.
 - Das 1. OG fehlt noch; die Treppe Nordwest führt vorerst direkt EG → 2. OG.
 
-- Der Plan hat keine Raumnummern: die ids (W1, O3, CH1 …) sind Platzhalter.
+- Der EG-Plan hat keine Raumnummern: die ids (W1, MU1, ES1 …) sind Platzhalter.
 - Maßstab geschätzt über die Raumflächen: 12,5 Bildpixel = 1 m.
 - Mit „Graph zeigen“ siehst du alle Knoten und Kanten über dem Bild und
   kannst durch Antippen x/y-Koordinaten für neue Knoten ablesen.
