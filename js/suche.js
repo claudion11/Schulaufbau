@@ -87,9 +87,23 @@ function richteSucheEin(daten, input, liste) {
       stock.textContent = findeStockwerk(daten, k.stockwerk).kurz;
       li.appendChild(stock);
 
-      // pointerdown verhindern, damit das Feld den Fokus behält
-      li.addEventListener("pointerdown", function (e) { e.preventDefault(); });
+      // Maus: mousedown verhindern, damit das Feld den Fokus behält,
+      // dann beim Klick auswählen.
+      li.addEventListener("mousedown", function (e) { e.preventDefault(); });
       li.addEventListener("click", function () { waehle(k); });
+
+      // Finger (Handy): direkt beim Loslassen auswählen. preventDefault
+      // verhindert den "Geister-Klick", der sonst danach auf dem Element
+      // UNTER der (dann geschlossenen) Liste landen würde.
+      // Wurde der Finger bewegt (Wischen), wählen wir nichts aus.
+      let gewischt = false;
+      li.addEventListener("touchstart", function () { gewischt = false; }, { passive: true });
+      li.addEventListener("touchmove", function () { gewischt = true; }, { passive: true });
+      li.addEventListener("touchend", function (e) {
+        if (gewischt) return;
+        e.preventDefault();
+        waehle(k);
+      });
       liste.appendChild(li);
     });
     liste.hidden = false;
@@ -125,5 +139,11 @@ function richteSucheEin(daten, input, liste) {
     }
   });
 
-  input.addEventListener("blur", schliesse);
+  // Beim Verlassen des Felds schließen – mit kurzer Verzögerung, damit ein
+  // Antippen der Liste auf jedem Gerät noch ankommt.
+  input.addEventListener("blur", function () {
+    setTimeout(function () {
+      if (document.activeElement !== input) schliesse();
+    }, 200);
+  });
 }
