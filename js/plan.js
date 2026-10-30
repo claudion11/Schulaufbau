@@ -3,15 +3,15 @@
 // ---------------------------------------------------------------------
 // Zwei Arten, je nachdem, was in data.js beim Stockwerk steht:
 //
-//   MIT Bild (bild: "plaene/...jpg"):
-//     Das Grundriss-Bild liegt im Hintergrund, darüber die Route.
+//   MIT Grundriss (plan: "eg" -> Datei plaene/grundriss_eg.js):
+//     Der Grundriss (Vektorgrafik) liegt im Hintergrund, darüber die Route.
 //
-//   OHNE Bild (z. B. testdaten.js):
+//   OHNE Grundriss (z. B. testdaten.js):
 //     Der Plan wird aus den Daten gezeichnet: Kanten als graue Gänge,
 //     Räume als Rechtecke, Treppe/Aufzug/Eingang als Kreis mit Buchstabe.
 //
 // optionen.graph = true zeigt zusätzlich alle Knoten und Kanten mit ids.
-// Damit kannst du prüfen, ob deine Daten zum Bild passen.
+// Damit kannst du prüfen, ob deine Daten zum Grundriss passen.
 //
 // Markierungen und Beschriftungen kommen in eine Gruppe mit der Klasse
 // "fest". zoom.js hält sie beim Zoomen gleich groß auf dem Bildschirm.
@@ -48,7 +48,7 @@ function svgElement(name, attribute, text) {
 function zeichnePlan(svg, daten, stockwerk, weg, optionen) {
   const zeigeGraph = optionen && optionen.graph;
   const info = findeStockwerk(daten, stockwerk);
-  const mitBild = Boolean(info && info.bild);
+  const mitBild = Boolean(info && info.plan); // mit Grundriss im Hintergrund?
 
   // Alten Inhalt löschen
   while (svg.firstChild) svg.removeChild(svg.firstChild);
@@ -59,13 +59,13 @@ function zeichnePlan(svg, daten, stockwerk, weg, optionen) {
   if (knotenHier.length === 0) return;
 
   // --- 1) Sichtbereich (viewBox) ---
-  // Mit Bild: genau der Bereich des Bildes.
+  // Mit Grundriss: genau der Bereich aus data.js (planX, planY ...).
   // Ohne Bild: so, dass alle Knoten ALLER Stockwerke passen – dann ist
   // jeder Plan gleich groß und die Treppe bleibt beim Umschalten an
   // derselben Stelle.
   if (mitBild) {
-    svg.setAttribute("viewBox", (info.bildX || 0) + " " + (info.bildY || 0) + " " +
-      info.bildBreite + " " + info.bildHoehe);
+    svg.setAttribute("viewBox", info.planX + " " + info.planY + " " +
+      info.planBreite + " " + info.planHoehe);
   } else {
     const xs = daten.knoten.map(function (k) { return k.x; });
     const ys = daten.knoten.map(function (k) { return k.y; });
@@ -76,13 +76,10 @@ function zeichnePlan(svg, daten, stockwerk, weg, optionen) {
     svg.setAttribute("viewBox", minX + " " + minY + " " + (maxX - minX) + " " + (maxY - minY));
   }
 
-  // --- 2) Hintergrund: Grundriss-Bild (falls vorhanden) ---
+  // --- 2) Hintergrund: Grundriss (falls vorhanden) ---
   if (mitBild) {
-    svg.appendChild(svgElement("image", {
-      href: info.bild, x: info.bildX || 0, y: info.bildY || 0,
-      width: info.bildBreite, height: info.bildHoehe,
-      preserveAspectRatio: "none", class: "plan-bild"
-    }));
+    const grundriss = grundrissGruppe(info);
+    if (grundriss) svg.appendChild(grundriss);
   }
 
   // --- 3) Kanten: ohne Bild als graue Gänge, mit Bild nur bei "Graph zeigen" ---
@@ -114,6 +111,15 @@ function zeichnePlan(svg, daten, stockwerk, weg, optionen) {
   // Start und Ziel bekommen eine zusätzliche CSS-Klasse ("start"/"ziel").
   const startId = weg ? weg[0] : null;
   const zielId = weg ? weg[weg.length - 1] : null;
+
+  // Raumnummern in den Plan schreiben (wenn beschriften: true in data.js)
+  if (mitBild && info.beschriften) {
+    knotenHier.forEach(function (k) {
+      if (k.typ !== "raum") return;
+      festeGruppe(svg, k.x, k.y).appendChild(
+        svgElement("text", { x: 0, y: 1.1, class: "raum-label" }, k.kurz || k.id));
+    });
+  }
 
   knotenHier.forEach(function (k) {
     let markierung = "";
@@ -181,6 +187,35 @@ function zeichneKnotenAufBild(svg, k, markierung, zeigeGraph) {
   if (zeigeGraph) {
     gruppe.appendChild(svgElement("text", { x: 1.4, y: -1, class: "knoten-id" }, k.id));
   }
+}
+
+// Holt den Grundriss aus plaene/grundriss_....js und macht daraus eine
+// SVG-Gruppe an der richtigen Stelle (in Metern). Weil der Grundriss aus
+// Vektor-Pfaden besteht, bleibt er beim Zoomen scharf.
+// Das Umwandeln dauert etwas, deshalb machen wir es pro Plan nur einmal
+// und merken uns das Ergebnis (planSpeicher).
+const planSpeicher = {};
+
+function grundrissGruppe(info) {
+  if (!window.PLAENE || !PLAENE[info.plan]) {
+    console.warn("Grundriss fehlt: plaene/grundriss_" + info.plan + ".js ist nicht geladen.");
+    return null;
+  }
+  if (!planSpeicher[info.plan]) {
+    const p = PLAENE[info.plan];
+    // Text -> SVG-Elemente (der DOMParser versteht SVG-Text)
+    const doc = new DOMParser().parseFromString(
+      '<svg xmlns="' + SVG_NS + '">' + p.inhalt + "</svg>", "image/svg+xml");
+    const gruppe = svgElement("g", { class: "grundriss" });
+    Array.from(doc.documentElement.childNodes).forEach(function (kind) {
+      gruppe.appendChild(document.importNode(kind, true));
+    });
+    // Pixel des Grundrisses -> Meter: verschieben und skalieren
+    gruppe.setAttribute("transform", "translate(" + info.planX + " " + info.planY + ") scale(" +
+      (info.planBreite / p.breite) + " " + (info.planHoehe / p.hoehe) + ")");
+    planSpeicher[info.plan] = gruppe;
+  }
+  return planSpeicher[info.plan];
 }
 
 // Legt eine Gruppe an der Stelle x/y an. Ihr Inhalt wird relativ zu x/y

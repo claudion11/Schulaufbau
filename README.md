@@ -12,7 +12,7 @@ index.html        Die Seite (lädt alle Skripte in fester Reihenfolge)
 css/style.css     Aussehen / Handy-Layout
 js/data.js        NUR Daten: Stockwerke, Knoten, Kanten (echtes EG, Entwurf)
 js/testdaten.js   Erfundene Testdaten (EG + 1. Stock) zum Ausprobieren
-plaene/           Grundrisse als Vektor-SVG (bleiben beim Zoomen scharf)
+plaene/           Grundrisse als Vektorgrafik in .js-Dateien (bleiben beim Zoomen scharf)
 js/graph.js       Hilfsfunktionen: Nachbarliste, Datenprüfung
 js/dijkstra.js    Dijkstra-Algorithmus
 js/astar.js       A*-Algorithmus (Luftlinie als Heuristik)
@@ -48,15 +48,15 @@ möglichen Zielen Dijkstra, bei nur einem A*.
 `js/data.js` enthält einen **Entwurf** aus zwei Quellen:
 
 - **EG**: Grundriss der Architekten (braun-architekten.de), mit `potrace`
-  in eine Vektorgrafik umgewandelt (`plaene/grundriss_eg.svg`); der Teil
+  in eine Vektorgrafik umgewandelt (`plaene/grundriss_eg.js`); der Teil
   des Max-Gymnasiums ist blass.
 - **2. OG, Westflügel**: Räume und Nummern vom Flucht- und Rettungsplan
   („OG2_OVM_15“ → „215“). Als Grundriss dient der EG-Plan mit neuen
-  Beschriftungen (`plaene/grundriss_og2.svg`), weil die Wände übereinander liegen.
+  Beschriftungen (`plaene/grundriss_og2.js`), weil die Wände übereinander liegen.
 - Nur der OvM-Teil (Westflügel, Mensa-Westhälfte, MINT-Tower);
   der Ostteil gehört zum Max-Gymnasium und ist nicht enthalten.
 - **3. OG, Westflügel**: Räume 319–326 vom Fluchtplan („OG3_OVM_22“ → „322“),
-  mit Aufzug und Turmtreppe am Südende (`plaene/grundriss_og3.svg`).
+  mit Aufzug und Turmtreppe am Südende (`plaene/grundriss_og3.js`).
 - Das 1. OG fehlt noch; Treppen und Aufzug führen vorerst direkt vom EG nach oben.
 
 - Der EG-Plan hat keine Raumnummern: die ids (W1, MU1, ES1 …) sind Platzhalter.

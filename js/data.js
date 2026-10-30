@@ -14,10 +14,12 @@
 //
 // Stockwerke: "nummer" wird bei den Knoten benutzt (0 = EG, 1 = 1. Stock ...),
 // "name" erscheint in der Anleitung, "kurz" auf den Stockwerk-Knöpfen.
-// "bild" ist der Grundriss als Hintergrund (am besten als .svg, dann bleibt
-// er beim Zoomen scharf). bildX/bildY = linke obere Ecke des Bildes in
-// Metern, bildBreite/bildHoehe = Größe des Bildes in Metern.
-// Der Plan zeigt genau diesen Bereich.
+// "plan" ist der Name des Grundrisses aus dem Ordner plaene/ (z. B. "eg"
+// für plaene/grundriss_eg.js). planX/planY = linke obere Ecke in Metern,
+// planBreite/planHoehe = Größe in Metern. Die App zeigt genau diesen Bereich.
+// beschriften: true -> die App schreibt die Raumnummern in den Plan
+// (für Stockwerke, deren Grundriss keine eigene Beschriftung hat).
+// "kurz" bei einem Knoten = kurze Beschriftung im Plan (sonst die id).
 //
 // Kategorien ("Nächstes WC"): Knoten mit  kategorie: "wc"  gehören dazu.
 // Die App sucht dann automatisch das nächstgelegene davon. Weitere
@@ -66,11 +68,11 @@ const GEBAEUDE = {
 
   stockwerke: [
     { nummer: 0, name: "Erdgeschoss", kurz: "EG",
-      bild: "plaene/grundriss_eg.svg", bildX: 18, bildY: 18, bildBreite: 74, bildHoehe: 132 },
+      plan: "eg", planX: 18, planY: 18, planBreite: 74, planHoehe: 132 },
     { nummer: 2, name: "2. Stock", kurz: "2. OG",
-      bild: "plaene/grundriss_og2.svg", bildX: 18, bildY: 18, bildBreite: 74, bildHoehe: 132 },
+      plan: "og2", planX: 18, planY: 18, planBreite: 74, planHoehe: 132, beschriften: true },
     { nummer: 3, name: "3. Stock", kurz: "3. OG",
-      bild: "plaene/grundriss_og3.svg", bildX: 18, bildY: 18, bildBreite: 74, bildHoehe: 132 }
+      plan: "og3", planX: 18, planY: 18, planBreite: 74, planHoehe: 132, beschriften: true }
   ],
 
   knoten: [
@@ -142,7 +144,7 @@ const GEBAEUDE = {
     { id: "217",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 41.6, y: 37.2 },
     { id: "214.1",  name: "Kunst-Nebenraum", typ: "raum", stockwerk: 2, x: 24.4, y: 36.8 },
     { id: "218",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 34.8, y: 50.4 },
-    { id: "WC2_H",  name: "WC Herren (2. OG)", typ: "raum", kategorie: "wc", stockwerk: 2, x: 34.4, y: 57.8 },
+    { id: "WC2_H",  name: "WC Herren (2. OG)", kurz: "WC H", typ: "raum", kategorie: "wc", stockwerk: 2, x: 34.4, y: 57.8 },
     { id: "221",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 35.6, y: 64.0 },
     { id: "222",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 37.6, y: 74.0 },
     { id: "223",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 40.0, y: 84.0 },
@@ -163,7 +165,7 @@ const GEBAEUDE = {
     { id: "309",   name: "Turm (Treppenhaus)", typ: "treppe", stockwerk: 3, x: 49.2, y: 115.2 },
     { id: "A_3",   name: "Aufzug (am Turm)", typ: "aufzug", stockwerk: 3, x: 46.8, y: 110.0 },
     { id: "319",   name: "Klassen- und Kursraum", typ: "raum", stockwerk: 3, x: 34.8, y: 50.4 },
-    { id: "WC3_D", name: "WC Damen (3. OG)", typ: "raum", kategorie: "wc", stockwerk: 3, x: 34.4, y: 57.8 },
+    { id: "WC3_D", name: "WC Damen (3. OG)", kurz: "WC D", typ: "raum", kategorie: "wc", stockwerk: 3, x: 34.4, y: 57.8 },
     { id: "322",   name: "Klassen- und Kursraum", typ: "raum", stockwerk: 3, x: 35.6, y: 64.0 },
     { id: "323",   name: "Klassen- und Kursraum", typ: "raum", stockwerk: 3, x: 37.6, y: 74.0 },
     { id: "324",   name: "Klassen- und Kursraum", typ: "raum", stockwerk: 3, x: 40.0, y: 84.0 },
