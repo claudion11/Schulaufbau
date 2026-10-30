@@ -49,10 +49,12 @@
 //     "OG2_OVM_15" -> "215" (so stehen sie auch im Stundenplan).
 //   - 3. OG: Westflügel vom Fluchtplan ("OG3_OVM_22" -> "322"). Dort ist
 //     neben dem Turm ein Aufzug eingezeichnet – damit ist der Aufzug im EG
-//     bestätigt. Annahme (prüfen!): Die Turmtreppe ist die Treppe Südwest
-//     am Haupteingang.
+//     bestätigt. Der Aufzug hält in jedem Stockwerk. Die Treppe im Turm
+//     ist eine EIGENE Treppe (nicht die am Haupteingang); wo sie unten
+//     ankommt, wissen wir noch nicht.
 //   - 1. OG fehlt noch: Treppen und Aufzug führen deshalb direkt vom EG
-//     ins 2./3. OG. Im 2. OG fehlt der Süden (Aufzug, Turm).
+//     ins 2./3. OG. Im 2. OG fehlt der Süden; den Aufzug-Halt dort haben
+//     wir wie in EG und 3. OG ans Südende des Flurs gesetzt.
 // =====================================================================
 
 const GEBAEUDE = {
@@ -105,7 +107,7 @@ const GEBAEUDE = {
     { id: "F_SW3",  name: "Flur Südwest", typ: "flur", stockwerk: 0, x: 53.6, y: 126.4 },
     { id: "F_S1",   name: "Flur Süd", typ: "flur", stockwerk: 0, x: 59.6, y: 136.4 },
     { id: "F_T",    name: "Halle am Turm", typ: "flur", stockwerk: 0, x: 64.0, y: 134.4 },
-    { id: "T_SW",   name: "Treppe im Turm (Südwest)", typ: "treppe", stockwerk: 0, x: 49.2, y: 115.2 },
+    { id: "T_SW",   name: "Treppe Südwest (am Haupteingang)", typ: "treppe", stockwerk: 0, x: 49.2, y: 115.2 },
     { id: "A_W",    name: "Aufzug (am Turm)", typ: "aufzug", stockwerk: 0, x: 46.8, y: 110.0 },
     { id: "T_T",    name: "Treppe im Turm", typ: "treppe", stockwerk: 0, x: 68.4, y: 140.0 },
     { id: "E_T",    name: "Eingang Turm (Süd)", typ: "eingang", stockwerk: 0, x: 69.0, y: 146.0 },
@@ -145,10 +147,10 @@ const GEBAEUDE = {
     { id: "222",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 37.6, y: 74.0 },
     { id: "223",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 40.0, y: 84.0 },
     { id: "224",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 42.8, y: 93.2 },
+    { id: "A_2",    name: "Aufzug (am Turm)", typ: "aufzug", stockwerk: 2, x: 46.8, y: 110.0 },
     { id: "225",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 45.2, y: 101.6 },
 
     // ================= 3. STOCK (nur Westflügel) =================
-    // Raum 323: Nummer auf dem Foto schlecht lesbar (prüfen!)
     { id: "T3_3",  name: "Treppe Nordwest", typ: "treppe", stockwerk: 3, x: 36.4, y: 42.8 },
     { id: "F3_1",  name: "Flur 3. OG West 1", typ: "flur", stockwerk: 3, x: 29.6, y: 48.0 },
     { id: "F3_2",  name: "Flur 3. OG West 2", typ: "flur", stockwerk: 3, x: 29.8, y: 57.6 },
@@ -248,6 +250,7 @@ const GEBAEUDE = {
     { von: "F2_6", nach: "224", laenge: 6 },
     { von: "F2_6", nach: "F2_7", laenge: 10 },
     { von: "F2_7", nach: "225", laenge: 6 },
+    { von: "F2_7", nach: "A_2", laenge: 9 },
 
     // Treppe Nordwest: EG <-> 2. OG (zwei Stockwerke, deshalb "gefühlt" 24 m).
     // Sobald das 1. OG eingetragen ist: hier einen Knoten im 1. OG dazwischen setzen.
@@ -273,12 +276,14 @@ const GEBAEUDE = {
     { von: "F3_T", nach: "A_3", laenge: 3 },
     { von: "F3_7", nach: "A_3", laenge: 9 },
 
-    // Zwischen den Stockwerken (das 1. OG fehlt noch, deshalb direkt):
-    // Treppe Nordwest 2. OG <-> 3. OG, Turmtreppe EG <-> 3. OG (3 Stockwerke),
-    // Aufzug EG <-> 3. OG: gefühlte Länge mit Wartezeit (und oft braucht man
-    // einen Schlüssel) – so nimmt man normal die Treppe, barrierefrei den Aufzug
+    // Zwischen den Stockwerken:
+    // Treppe Nordwest 2. OG <-> 3. OG
     { von: "T3", nach: "T3_3", laenge: 12 },
-    { von: "T_SW", nach: "309", laenge: 36 },
-    { von: "A_W", nach: "A_3", laenge: 50 }
+    // Aufzug: hält in jedem Stockwerk. Gefühlte Länge mit Wartezeit (und oft
+    // braucht man einen Schlüssel) – so nimmt man normalerweise die Treppe,
+    // barrierefrei den Aufzug. Das 1. OG fehlt noch: Sobald es da ist, einen
+    // Knoten "A_1" dazwischen setzen (A_W - A_1 - A_2).
+    { von: "A_W", nach: "A_2", laenge: 40 },
+    { von: "A_2", nach: "A_3", laenge: 15 }
   ]
 };
