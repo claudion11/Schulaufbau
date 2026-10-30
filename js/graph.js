@@ -78,6 +78,22 @@ function erstelleNachbarliste(daten, optionen) {
   return nachbarn;
 }
 
+// Ist diese Kante kürzer als die Luftlinie zwischen ihren Knoten?
+// (0,5 m Spielraum für Rundungen.) Dann ist die Luftlinie keine sichere
+// Schätzung mehr, und A* könnte einen zu langen Weg liefern.
+function kuerzerAlsLuftlinie(daten, kante) {
+  const luft = luftlinie(findeKnoten(daten, kante.von), findeKnoten(daten, kante.nach));
+  return kante.laenge < luft - 0.5;
+}
+
+// Darf A* mit der Luftlinie benutzt werden? Ja, wenn KEINE Kante
+// kürzer als die Luftlinie ist. (Wird für den Modus "Auto" gebraucht.)
+function luftlinieIstSicher(daten) {
+  return daten.kanten.every(function (kante) {
+    return !kuerzerAlsLuftlinie(daten, kante);
+  });
+}
+
 // Prüft die Daten auf typische Tippfehler und gibt Warnungen in der
 // Konsole aus. Sehr nützlich, wenn du später die echten Daten einträgst!
 // Gibt true zurück, wenn alles in Ordnung ist.
@@ -105,13 +121,10 @@ function pruefeDaten(daten) {
     if (!(kante.laenge > 0)) {
       console.warn("Kante Nr. " + i + " hat keine gültige Länge:", kante);
       ok = false;
-    } else if (gesehen[kante.von] && gesehen[kante.nach]) {
-      const luft = luftlinie(findeKnoten(daten, kante.von), findeKnoten(daten, kante.nach));
-      if (kante.laenge < luft - 0.5) {
-        console.warn("Kante Nr. " + i + " ist kürzer als die Luftlinie (" +
-          Math.round(luft) + " m). Dann findet A* evtl. nicht den kürzesten Weg:", kante);
-        ok = false;
-      }
+    } else if (gesehen[kante.von] && gesehen[kante.nach] && kuerzerAlsLuftlinie(daten, kante)) {
+      console.warn("Kante Nr. " + i + " ist kürzer als die Luftlinie. " +
+        "Dann findet A* evtl. nicht den kürzesten Weg (Auto nimmt deshalb Dijkstra):", kante);
+      ok = false;
     }
   });
 

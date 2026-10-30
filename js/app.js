@@ -22,9 +22,25 @@ const ALGORITHMEN = {
   astar:    { name: "A*",       funktion: astar }
 };
 
-// Welcher Algorithmus ist ausgewählt? ("dijkstra" oder "astar")
+// Modus "Auto": Das Navi entscheidet selbst.
+//   A* ist schneller und findet denselben Weg – aber nur, wenn die
+//   Luftlinie nie länger ist als der echte Weg. Ist in data.js eine Kante
+//   kürzer als die Luftlinie (z. B. Tippfehler), nehmen wir Dijkstra,
+//   der braucht keine Schätzung und ist immer richtig.
+// Die Daten ändern sich nicht, also reicht es, das einmal zu prüfen.
+const AUTO_WAHL = luftlinieIstSicher(GEBAEUDE) ? "astar" : "dijkstra";
+const AUTO_GRUND = AUTO_WAHL === "astar"
+  ? "Luftlinie passt zu allen Kanten, A* ist schneller"
+  : "eine Kante ist kürzer als die Luftlinie, A* wäre unsicher";
+
+// Ist "Auto" angeklickt?
+function istAuto() {
+  return document.querySelector('input[name="algo"]:checked').value === "auto";
+}
+
+// Welcher Algorithmus rechnet? ("dijkstra" oder "astar")
 function gewaehlterAlgorithmus() {
-  return document.querySelector('input[name="algo"]:checked').value;
+  return istAuto() ? AUTO_WAHL : document.querySelector('input[name="algo"]:checked').value;
 }
 
 // Was gerade angezeigt wird
@@ -196,6 +212,12 @@ function zeigeVergleich(startId, zielId, optionen, algo) {
     zeile.textContent = ALGORITHMEN[paar[0]].name + ": " + paar[1].besucht + " Knoten untersucht";
     vergleich.appendChild(zeile);
   });
+
+  if (istAuto()) {
+    const info = document.createElement("span");
+    info.textContent = "Auto: " + ALGORITHMEN[algo].name + " gewählt (" + AUTO_GRUND + ")";
+    vergleich.appendChild(info);
+  }
 
   if (d.laenge !== a.laenge) {
     const warnung = document.createElement("span");
