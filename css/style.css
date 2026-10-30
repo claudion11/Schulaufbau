@@ -133,7 +133,9 @@ button:focus-visible, .feld input:focus-visible, .schalter input:focus-visible {
 
 /* --- Schnellziele ("Nächstes WC") --- */
 .schnellziele { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.schnellziele:empty { display: none; }
+.schnellziele .standort { border-color: var(--linie); font-weight: 400; }
+.schnellziele .standort[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--hintergrund); }
+#plan.standort-modus { cursor: crosshair; outline: 3px solid var(--akzent); outline-offset: -3px; }
 .schnellziele button {
   font: inherit;
   font-weight: 600;
