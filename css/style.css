@@ -250,12 +250,46 @@ button:focus-visible, .feld input:focus-visible, .schalter input:focus-visible {
 
 /* --- Plan --- */
 .plan-rahmen {
+  position: relative;        /* für die Zoom-Knöpfe in der Ecke */
   background: var(--flaeche);
   border: 1px solid var(--linie);
   border-radius: 8px;
-  overflow-x: auto;
+  overflow: hidden;
 }
-#plan { display: block; width: 100%; min-width: 320px; height: auto; }
+#plan {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 78vh;          /* auf dem Handy bleibt Platz zum Scrollen */
+  touch-action: pan-y;       /* ungezoomt: ein Finger scrollt die Seite */
+  cursor: zoom-in;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#plan.gezoomt {
+  touch-action: none;        /* gezoomt: ein Finger verschiebt den Plan */
+  cursor: grab;
+}
+
+/* Zoom-Knöpfe unten rechts im Plan */
+.zoom-knoepfe {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  gap: 6px;
+}
+.zoom-knoepfe button {
+  width: 40px;
+  height: 40px;
+  font: 600 1.3rem/1 var(--schrift);
+  border: 1px solid var(--linie);
+  border-radius: 6px;
+  background: var(--flaeche);
+  color: var(--text);
+  box-shadow: 0 2px 6px var(--schatten);
+  cursor: pointer;
+}
 
 /* SVG-Teile (Größen in Metern) */
 .gang       { stroke: var(--gang); stroke-width: 4; stroke-linecap: round; }
@@ -271,11 +305,11 @@ button:focus-visible, .feld input:focus-visible, .schalter input:focus-visible {
 /* Hinweis "↑ 1. OG": mit Rand in Hintergrundfarbe, damit er auch über Linien lesbar ist */
 /* Plan mit Hintergrundbild */
 .plan-bild  { filter: var(--bild-filter); }
-.route-bild { stroke-width: 1.2; }
+.route-bild { stroke-width: 6px; vector-effect: non-scaling-stroke; }
 .marke      { stroke: var(--flaeche); stroke-width: 0.6; }
 .marke.start { fill: var(--start); }
 .marke.ziel  { fill: var(--ziel); }
-.kante      { stroke: var(--graph); stroke-width: 0.35; }
+.kante      { stroke: var(--graph); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
 .knoten-punkt { fill: var(--graph); }
 .knoten-punkt.raum { fill: var(--start); }
 .knoten-punkt.treppe, .knoten-punkt.aufzug { fill: var(--ziel); }

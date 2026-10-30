@@ -13,6 +13,9 @@
 // optionen.graph = true zeigt zusätzlich alle Knoten und Kanten mit ids.
 // Damit kannst du prüfen, ob deine Daten zum Bild passen.
 //
+// Markierungen und Beschriftungen kommen in eine Gruppe mit der Klasse
+// "fest". zoom.js hält sie beim Zoomen gleich groß auf dem Bildschirm.
+//
 // 1 Einheit im SVG = 1 Meter (wie die x/y-Koordinaten in data.js).
 // =====================================================================
 
@@ -55,25 +58,30 @@ function zeichnePlan(svg, daten, stockwerk, weg, optionen) {
   });
   if (knotenHier.length === 0) return;
 
-  // --- 1) Sichtbereich (viewBox) so wählen, dass alle Knoten passen ---
-  // Wir nehmen ALLE Stockwerke, damit jeder Plan gleich groß ist und
-  // die Treppe beim Umschalten an derselben Stelle bleibt.
-  // Mit Bild brauchen wir weniger Rand (keine Raum-Rechtecke).
-  const randX = mitBild ? RAND : RAUM_BREITE / 2 + RAND;
-  const randY = mitBild ? RAND : RAUM_HOEHE / 2 + RAND;
-  const xs = daten.knoten.map(function (k) { return k.x; });
-  const ys = daten.knoten.map(function (k) { return k.y; });
-  const minX = Math.min.apply(null, xs) - randX;
-  const minY = Math.min.apply(null, ys) - randY;
-  const maxX = Math.max.apply(null, xs) + randX;
-  const maxY = Math.max.apply(null, ys) + randY;
-  svg.setAttribute("viewBox", minX + " " + minY + " " + (maxX - minX) + " " + (maxY - minY));
+  // --- 1) Sichtbereich (viewBox) ---
+  // Mit Bild: genau der Bereich des Bildes.
+  // Ohne Bild: so, dass alle Knoten ALLER Stockwerke passen – dann ist
+  // jeder Plan gleich groß und die Treppe bleibt beim Umschalten an
+  // derselben Stelle.
+  if (mitBild) {
+    svg.setAttribute("viewBox", (info.bildX || 0) + " " + (info.bildY || 0) + " " +
+      info.bildBreite + " " + info.bildHoehe);
+  } else {
+    const xs = daten.knoten.map(function (k) { return k.x; });
+    const ys = daten.knoten.map(function (k) { return k.y; });
+    const minX = Math.min.apply(null, xs) - RAUM_BREITE / 2 - RAND;
+    const minY = Math.min.apply(null, ys) - RAUM_HOEHE / 2 - RAND;
+    const maxX = Math.max.apply(null, xs) + RAUM_BREITE / 2 + RAND;
+    const maxY = Math.max.apply(null, ys) + RAUM_HOEHE / 2 + RAND;
+    svg.setAttribute("viewBox", minX + " " + minY + " " + (maxX - minX) + " " + (maxY - minY));
+  }
 
   // --- 2) Hintergrund: Grundriss-Bild (falls vorhanden) ---
   if (mitBild) {
     svg.appendChild(svgElement("image", {
-      href: info.bild, x: 0, y: 0, width: info.bildBreite, height: info.bildHoehe,
-      class: "plan-bild"
+      href: info.bild, x: info.bildX || 0, y: info.bildY || 0,
+      width: info.bildBreite, height: info.bildHoehe,
+      preserveAspectRatio: "none", class: "plan-bild"
     }));
   }
 
@@ -126,8 +134,15 @@ function zeichnePlan(svg, daten, stockwerk, weg, optionen) {
       const b = findeKnoten(daten, weg[i + 1]);
       if (a.stockwerk === stockwerk && b.stockwerk !== stockwerk) {
         const pfeil = b.stockwerk > a.stockwerk ? "↑ " : "↓ ";
-        svg.appendChild(svgElement("text", { x: a.x + 3.8, y: a.y + 1, class: "wechsel" },
-          pfeil + findeStockwerk(daten, b.stockwerk).kurz));
+        const text = svgElement("text", { x: 3.8, y: 1, class: "wechsel" },
+          pfeil + findeStockwerk(daten, b.stockwerk).kurz);
+        if (mitBild) {
+          festeGruppe(svg, a.x, a.y).appendChild(text);
+        } else {
+          text.setAttribute("x", a.x + 3.8);
+          text.setAttribute("y", a.y + 1);
+          svg.appendChild(text);
+        }
       }
     }
   }
@@ -153,15 +168,29 @@ function zeichneKnotenOhneBild(svg, k, markierung) {
 
 // Plan MIT Bild: Das Bild zeigt schon die Räume. Wir markieren nur
 // Start und Ziel – und bei "Graph zeigen" alle Knoten mit ihrer id.
+// Alles steht in einer "festen" Gruppe um den Knoten herum (Punkt 0/0
+// = Knoten), damit zoom.js es beim Zoomen gleich groß halten kann.
 function zeichneKnotenAufBild(svg, k, markierung, zeigeGraph) {
+  if (!markierung && !zeigeGraph) return;
+  const gruppe = festeGruppe(svg, k.x, k.y);
   if (markierung) {
-    svg.appendChild(svgElement("circle", { cx: k.x, cy: k.y, r: 2.2, class: "marke" + markierung }));
-  } else if (zeigeGraph) {
-    svg.appendChild(svgElement("circle", { cx: k.x, cy: k.y, r: 0.9, class: "knoten-punkt " + k.typ }));
+    gruppe.appendChild(svgElement("circle", { r: 2.2, class: "marke" + markierung }));
+  } else {
+    gruppe.appendChild(svgElement("circle", { r: 0.9, class: "knoten-punkt " + k.typ }));
   }
   if (zeigeGraph) {
-    svg.appendChild(svgElement("text", { x: k.x + 1.4, y: k.y - 1, class: "knoten-id" }, k.id));
+    gruppe.appendChild(svgElement("text", { x: 1.4, y: -1, class: "knoten-id" }, k.id));
   }
+}
+
+// Legt eine Gruppe an der Stelle x/y an. Ihr Inhalt wird relativ zu x/y
+// gezeichnet und von zoom.js beim Zoomen gegen-skaliert.
+function festeGruppe(svg, x, y) {
+  const g = svgElement("g", { class: "fest", transform: "translate(" + x + " " + y + ")" });
+  g.dataset.x = x;
+  g.dataset.y = y;
+  svg.appendChild(g);
+  return g;
 }
 
 // Kürzt lange Namen, damit sie ins Rechteck passen.

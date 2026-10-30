@@ -50,7 +50,13 @@
 
   <div class="plan-rahmen">
     <svg id="plan" role="img" aria-label="Grundriss mit Route"></svg>
+    <div class="zoom-knoepfe">
+      <button type="button" id="zoom-rein" aria-label="Hineinzoomen" title="Hineinzoomen">+</button>
+      <button type="button" id="zoom-raus" aria-label="Herauszoomen" title="Herauszoomen">−</button>
+      <button type="button" id="zoom-ganz" aria-label="Ganzen Plan zeigen" title="Ganzen Plan zeigen">⤢</button>
+    </div>
   </div>
+  <p class="hilfe">Zoomen: zwei Finger oder Mausrad, doppelt tippen, oder + / −. Gezoomt verschiebt ein Finger den Plan.</p>
   <div class="werkzeug">
     <label class="schalter"><input type="checkbox" id="graph-zeigen"> Graph zeigen (Knoten, Kanten, Koordinaten)</label>
     <p id="koordinaten" class="koordinaten" hidden>Tippe in den Plan, um x/y in Metern zu sehen.</p>
@@ -66,6 +72,7 @@
   <script src="js/dijkstra.js"></script>
   <script src="js/astar.js"></script>
   <script src="js/plan.js"></script>
+  <script src="js/zoom.js"></script>
   <script src="js/suche.js"></script>
   <script src="js/anleitung.js"></script>
   <script src="js/app.js"></script>

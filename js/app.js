@@ -55,21 +55,44 @@ function zeichneStockwerkKnoepfe() {
     knopf.textContent = s.kurz;
     knopf.setAttribute("aria-pressed", s.nummer === aktuellesStockwerk ? "true" : "false");
     if (routenStockwerke.indexOf(s.nummer) !== -1) knopf.classList.add("mit-route");
-    knopf.addEventListener("click", function () { zeigeStockwerk(s.nummer); });
+    knopf.addEventListener("click", function () { zeigeStockwerk(s.nummer, true); });
     stockwerkLeiste.appendChild(knopf);
   });
 }
 
 // Schaltet auf ein Stockwerk um und zeichnet alles neu.
-function zeigeStockwerk(nummer) {
+// aufRouteZoomen = true: danach so zoomen, dass man die Route gut sieht.
+function zeigeStockwerk(nummer, aufRouteZoomen) {
   aktuellesStockwerk = nummer;
   zeichnePlan(planSvg, GEBAEUDE, nummer, aktuellerWeg, { graph: graphFeld.checked });
+  zoomNeuerPlan();
+  if (aufRouteZoomen) zoomAufRoute(nummer);
   zeichneStockwerkKnoepfe();
 
   // Schritte des aktuellen Stockwerks hervorheben
   Array.prototype.forEach.call(anleitungListe.children, function (li) {
     li.classList.toggle("aktiv", Number(li.dataset.stockwerk) === nummer);
   });
+}
+
+// Zoomt auf den Teil der Route, der auf diesem Stockwerk liegt.
+// Ohne Route: ganzen Plan zeigen.
+function zoomAufRoute(nummer) {
+  const hier = (aktuellerWeg || [])
+    .map(function (id) { return findeKnoten(GEBAEUDE, id); })
+    .filter(function (k) { return k.stockwerk === nummer; });
+  if (hier.length === 0) {
+    zoomZuruecksetzen();
+    return;
+  }
+  const xs = hier.map(function (k) { return k.x; });
+  const ys = hier.map(function (k) { return k.y; });
+  // Mindestens 30 x 30 m zeigen, damit man bei kurzen Wegen die Umgebung sieht
+  const mx = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2;
+  const my = (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2;
+  const halbB = Math.max(15, (Math.max.apply(null, xs) - Math.min.apply(null, xs)) / 2);
+  const halbH = Math.max(15, (Math.max.apply(null, ys) - Math.min.apply(null, ys)) / 2);
+  zoomAufBereich(mx - halbB, my - halbH, mx + halbB, my + halbH, 8);
 }
 
 // Schreibt die Textanleitung. Antippen eines Schritts zeigt sein Stockwerk.
@@ -86,7 +109,7 @@ function zeigeAnleitung(schritte) {
     stock.className = "schritt-stock";
     stock.textContent = findeStockwerk(GEBAEUDE, schritt.stockwerk).kurz;
     knopf.appendChild(stock);
-    knopf.addEventListener("click", function () { zeigeStockwerk(schritt.stockwerk); });
+    knopf.addEventListener("click", function () { zeigeStockwerk(schritt.stockwerk, true); });
 
     li.appendChild(knopf);
     anleitungListe.appendChild(li);
@@ -108,7 +131,7 @@ function berechneRoute() {
       ? "Bitte gib " + (feld === startFeld ? "einen Start" : "ein Ziel") + " ein."
       : "„" + feld.value.trim() + "“ wurde nicht eindeutig gefunden. Wähle einen Vorschlag aus der Liste.",
       "fehler");
-    zeigeStockwerk(aktuellesStockwerk);
+    zeigeStockwerk(aktuellesStockwerk, true);
     return;
   }
 
@@ -145,7 +168,7 @@ function berechneRoute() {
     if (mitTreppen) text += " Schalte „Barrierefrei“ aus, um den Weg mit Treppe zu sehen.";
 
     zeigeMeldung(text, "fehler");
-    zeigeStockwerk(start.stockwerk);
+    zeigeStockwerk(start.stockwerk, true);
     return;
   }
 
@@ -155,7 +178,7 @@ function berechneRoute() {
   const minuten = Math.max(1, Math.round(ergebnis.laenge / 70));
   zeigeMeldung(ergebnis.laenge + " m · ca. " + minuten + " Min. zu Fuß", "ok");
   zeigeAnleitung(erstelleAnleitung(GEBAEUDE, ergebnis.weg));
-  zeigeStockwerk(start.stockwerk); // automatisch den Plan vom Start zeigen
+  zeigeStockwerk(start.stockwerk, true); // Plan vom Start zeigen, auf Route zoomen
 
   console.log(ALGORITHMEN[algo].name + ":", ergebnis);
 }
@@ -198,19 +221,17 @@ barrierefreiFeld.addEventListener("change", berechneRoute);
 // "Graph zeigen": Knoten und Kanten einblenden (zum Prüfen der Daten)
 graphFeld.addEventListener("change", function () {
   koordinaten.hidden = !graphFeld.checked;
-  zeigeStockwerk(aktuellesStockwerk);
+  zeigeStockwerk(aktuellesStockwerk, false); // Zoom beibehalten
 });
 
 // Antippen des Plans bei "Graph zeigen": x/y in Metern anzeigen.
 // So findest du die Koordinaten für neue Knoten in data.js.
 planSvg.addEventListener("click", function (e) {
   if (!graphFeld.checked) return;
+  if (zoomWarGeste()) return; // war Verschieben/Zoomen, kein Antippen
 
   // Bildschirm-Pixel in SVG-Koordinaten (= Meter) umrechnen
-  const punkt = planSvg.createSVGPoint();
-  punkt.x = e.clientX;
-  punkt.y = e.clientY;
-  const p = punkt.matrixTransform(planSvg.getScreenCTM().inverse());
+  const p = zoomPunkt(e.clientX, e.clientY);
 
   // Nächsten Knoten auf diesem Stockwerk suchen
   let naechster = null;
@@ -234,8 +255,10 @@ document.getElementById("tauschen").addEventListener("click", function () {
   berechneRoute();
 });
 
-// Beim Start: Daten prüfen, Suche einrichten, Beispielroute zeigen
+// Beim Start: Daten prüfen, Zoom und Suche einrichten, Beispielroute zeigen
 pruefeDaten(GEBAEUDE);
+richteZoomEin(planSvg, document.getElementById("zoom-rein"),
+  document.getElementById("zoom-raus"), document.getElementById("zoom-ganz"));
 richteSucheEin(GEBAEUDE, startFeld, document.getElementById("start-liste"));
 richteSucheEin(GEBAEUDE, zielFeld, document.getElementById("ziel-liste"));
 // Beispielroute: der erste Eingang und der letzte Raum aus data.js

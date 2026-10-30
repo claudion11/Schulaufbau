@@ -14,8 +14,10 @@
 //
 // Stockwerke: "nummer" wird bei den Knoten benutzt (0 = EG, 1 = 1. Stock ...),
 // "name" erscheint in der Anleitung, "kurz" auf den Stockwerk-Knöpfen.
-// "bild" ist der Grundriss als Hintergrund; bildBreite/bildHoehe = Größe
-// des Bildes in Metern (Bildbreite in Pixeln geteilt durch Pixel pro Meter).
+// "bild" ist der Grundriss als Hintergrund (am besten als .svg, dann bleibt
+// er beim Zoomen scharf). bildX/bildY = linke obere Ecke des Bildes in
+// Metern, bildBreite/bildHoehe = Größe des Bildes in Metern.
+// Der Plan zeigt genau diesen Bereich.
 //
 // Barrierefrei: Ist die Option an, sind alle Knoten vom Typ "treppe"
 // gesperrt. Gibt es woanders Stufen, schreibe bei der Kante
@@ -28,7 +30,8 @@
 // STAND: ENTWURF, aus dem Architektenplan abgelesen (braun-architekten.de)
 //   - Der Plan hat KEINE Raumnummern. Die ids (W1, MU1, ES1 ...) sind
 //     ausgedacht. Bitte durch die echten Raumnummern ersetzen!
-//   - Maßstab geschätzt über die Raumflächen im Plan: 12,5 px = 1 m.
+//   - Maßstab geschätzt über die Raumflächen im Plan: 12,5 px = 1 m
+//     (bezogen auf das Bild in 1816 px Breite).
 //   - Längen = Luftlinie (aufgerundet). Echte Wege sind etwas länger.
 //   - Nur der Teil des Oskar-von-Miller-Gymnasiums: Westflügel, Mensa
 //     (Westhälfte) und MINT-Tower. Der Ostteil gehört zum Max-Gymnasium.
@@ -45,9 +48,9 @@
 const GEBAEUDE = {
   stockwerke: [
     { nummer: 0, name: "Erdgeschoss", kurz: "EG",
-      bild: "plaene/grundriss_eg.jpg", bildBreite: 145.3, bildHoehe: 160 },
+      bild: "plaene/grundriss_eg.svg", bildX: 18, bildY: 18, bildBreite: 74, bildHoehe: 132 },
     { nummer: 2, name: "2. Stock", kurz: "2. OG",
-      bild: "plaene/grundriss_og2.jpg", bildBreite: 145.3, bildHoehe: 160 }
+      bild: "plaene/grundriss_og2.svg", bildX: 18, bildY: 18, bildBreite: 74, bildHoehe: 132 }
   ],
 
   knoten: [
