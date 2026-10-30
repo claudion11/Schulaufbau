@@ -4,24 +4,29 @@
 // Beim Tippen erscheint unter dem Feld eine Liste passender Orte.
 // Gesucht wird in Raumnummer UND Name ("r10" findet R101, R102, R103;
 // "chem" findet den Chemiesaal). Flurkreuzungen werden nicht angeboten.
+// Im Ziel-Feld gibt es zusätzlich die Kategorien, z. B. "Nächstes WC".
 // Bedienung: antippen/anklicken, oder Pfeiltasten + Enter, Esc schließt.
 // =====================================================================
 
 // Gibt bis zu 8 Knoten zurück, die zum Suchtext passen.
-// Treffer, die mit dem Suchtext ANFANGEN, kommen zuerst.
-function sucheKnoten(daten, text) {
+// Kategorien ("Nächstes WC") kommen zuerst, dann Treffer, die mit dem
+// Suchtext ANFANGEN.
+function sucheKnoten(daten, text, mitKategorien) {
   const t = text.trim().toLowerCase();
   if (t === "") return [];
 
-  const treffer = daten.knoten.filter(function (k) {
+  const kandidaten = (mitKategorien ? kategorieKnoten(daten) : []).concat(daten.knoten);
+  const treffer = kandidaten.filter(function (k) {
     if (k.typ === "flur") return false;
-    return k.id.toLowerCase().indexOf(t) !== -1 || k.name.toLowerCase().indexOf(t) !== -1;
+    const woerter = k.id + " " + k.name + " " + (k.suchwoerter || "");
+    return woerter.toLowerCase().indexOf(t) !== -1;
   });
 
-  function faengtAn(k) {
-    return k.id.toLowerCase().indexOf(t) === 0 || k.name.toLowerCase().indexOf(t) === 0;
+  function punkte(k) {
+    if (k.typ === "kategorie") return 2;
+    return (k.id.toLowerCase().indexOf(t) === 0 || k.name.toLowerCase().indexOf(t) === 0) ? 1 : 0;
   }
-  treffer.sort(function (a, b) { return faengtAn(b) - faengtAn(a); });
+  treffer.sort(function (a, b) { return punkte(b) - punkte(a); });
   return treffer.slice(0, 8);
 }
 
@@ -29,17 +34,18 @@ function sucheKnoten(daten, text) {
 //   1. Wurde etwas aus der Liste gewählt? Dann steht die id in input.dataset.id
 //   2. Sonst: genauer Treffer bei id, Name oder Anzeigename
 //   3. Sonst: wenn die Suche genau EINEN Treffer hat, nimm den
-function idAusEingabe(daten, input) {
+function idAusEingabe(daten, input, mitKategorien) {
   if (input.dataset.id) return input.dataset.id;
 
   const t = input.value.trim().toLowerCase();
-  const genau = daten.knoten.find(function (k) {
+  const kandidaten = (mitKategorien ? kategorieKnoten(daten) : []).concat(daten.knoten);
+  const genau = kandidaten.find(function (k) {
     return k.id.toLowerCase() === t || k.name.toLowerCase() === t ||
       anzeigeName(k).toLowerCase() === t;
   });
   if (genau) return genau.id;
 
-  const treffer = sucheKnoten(daten, input.value);
+  const treffer = sucheKnoten(daten, input.value, mitKategorien);
   return treffer.length === 1 ? treffer[0].id : null;
 }
 
@@ -50,7 +56,8 @@ function setzeEingabe(input, knoten) {
 }
 
 // Macht aus einem <input> und einer leeren <ul> eine Suche mit Vorschlägen.
-function richteSucheEin(daten, input, liste) {
+// mitKategorien = true: auch "Nächstes WC" usw. vorschlagen (nur beim Ziel).
+function richteSucheEin(daten, input, liste, mitKategorien) {
   let treffer = [];
   let markiert = -1; // welcher Vorschlag mit den Pfeiltasten gewählt ist
 
@@ -84,7 +91,7 @@ function richteSucheEin(daten, input, liste) {
 
       const stock = document.createElement("span");
       stock.className = "vorschlag-stock";
-      stock.textContent = findeStockwerk(daten, k.stockwerk).kurz;
+      stock.textContent = k.typ === "kategorie" ? "automatisch" : findeStockwerk(daten, k.stockwerk).kurz;
       li.appendChild(stock);
 
       // Maus: mousedown verhindern, damit das Feld den Fokus behält,
@@ -113,7 +120,7 @@ function richteSucheEin(daten, input, liste) {
   // Bei jedem Tastendruck neu suchen
   input.addEventListener("input", function () {
     delete input.dataset.id; // Text wurde geändert → alte Auswahl gilt nicht mehr
-    treffer = sucheKnoten(daten, input.value);
+    treffer = sucheKnoten(daten, input.value, mitKategorien);
     markiert = treffer.length > 0 ? 0 : -1;
     zeige();
   });

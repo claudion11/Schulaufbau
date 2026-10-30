@@ -131,6 +131,20 @@ button:focus-visible, .feld input:focus-visible, .schalter input:focus-visible {
 }
 .hilfe { margin-top: 8px; }
 
+/* --- Schnellziele ("Nächstes WC") --- */
+.schnellziele { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.schnellziele:empty { display: none; }
+.schnellziele button {
+  font: inherit;
+  font-weight: 600;
+  padding: 8px 14px;
+  border: 1px solid var(--akzent);
+  border-radius: 999px;
+  background: var(--flaeche);
+  color: var(--text);
+  cursor: pointer;
+}
+
 /* --- Optionen: Algorithmus und Barrierefrei --- */
 .optionen {
   grid-column: 1 / -1;

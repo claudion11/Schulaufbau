@@ -88,3 +88,24 @@ function astar(daten, startId, zielId, optionen) {
     });
   }
 }
+
+// A* zum NÄCHSTEN passenden Knoten (z. B. "irgendein WC").
+// A* braucht für seine Schätzung (Luftlinie) EIN festes Ziel. Bei
+// mehreren möglichen Zielen bleibt nur: jedes einzeln suchen und das
+// kürzeste nehmen. "besucht" zählt alle Suchen zusammen – daran sieht
+// man, warum hier Dijkstra besser ist.
+function astarZumNaechsten(daten, startId, passt, optionen) {
+  let bestes = null;
+  let besuchtGesamt = 0;
+  let suchen = 0;
+  daten.knoten.forEach(function (k) {
+    if (!passt(k)) return;
+    const ergebnis = astar(daten, startId, k.id, optionen);
+    suchen++;
+    if (ergebnis === null) return;
+    besuchtGesamt += ergebnis.besucht;
+    if (bestes === null || ergebnis.laenge < bestes.laenge) bestes = ergebnis;
+  });
+  if (bestes === null) return null;
+  return { weg: bestes.weg, laenge: bestes.laenge, besucht: besuchtGesamt, suchen: suchen };
+}

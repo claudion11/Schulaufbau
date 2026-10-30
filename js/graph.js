@@ -24,6 +24,16 @@ function findeStockwerk(daten, nummer) {
   return daten.stockwerke.find(function (s) { return s.nummer === nummer; });
 }
 
+// Die Kategorien aus data.js als "Schein-Knoten" für Suche und Eingabefeld,
+// z. B. { id: "@wc", name: "Nächstes WC", typ: "kategorie", kategorie: "wc" }.
+// Das @ zeigt: Das ist kein echter Ort, sondern "der nächste passende".
+function kategorieKnoten(daten) {
+  return (daten.kategorien || []).map(function (kat) {
+    return { id: "@" + kat.id, name: kat.name, typ: "kategorie", kategorie: kat.id,
+      suchwoerter: kat.suchwoerter || "" };
+  });
+}
+
 // So wird ein Knoten in der Suche und der Anleitung angezeigt.
 // Räume mit Nummer ("R001 · Sekretariat"), alles andere nur mit Namen.
 function anzeigeName(knoten) {

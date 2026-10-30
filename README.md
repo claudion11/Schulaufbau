@@ -30,6 +30,19 @@ js/app.js         Verbindet alles mit der Oberfläche
 3. Suche mit Autovervollständigung + Stockwerke + Textanleitung ✅
 4. A* (umschaltbar) + Barrierefrei-Option ✅
 
+Danach dazugekommen: echte Grundrisse (EG, 2. OG West), scharfes Zoomen,
+Modus „Auto“ (das Navi wählt den Algorithmus) und „Nächstes WC“.
+
+## Nächstes WC – und warum hier Dijkstra gewinnt
+
+Knoten mit `kategorie: "wc"` in `data.js` sind WCs. „Nächstes WC“ sucht das
+nächstgelegene davon (`dijkstraZumNaechsten` in `dijkstra.js`): Dijkstra
+macht Knoten nach Entfernung fertig, das erste WC ist also das nächste.
+A* braucht ein festes Ziel und muss jedes WC einzeln suchen
+(`astarZumNaechsten` in `astar.js`). Über alle Startpunkte untersucht
+Dijkstra dabei 1196 Knoten, A* 5628. Auto nimmt deshalb bei mehreren
+möglichen Zielen Dijkstra, bei nur einem A*.
+
 ## Daten
 
 `js/data.js` enthält einen **Entwurf** aus zwei Quellen:

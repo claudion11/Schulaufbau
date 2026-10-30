@@ -26,6 +26,21 @@
 //   "besucht" = wie viele Knoten der Algorithmus fertig bearbeitet hat
 //   (für den Vergleich mit A*).
 function dijkstra(daten, startId, zielId, optionen) {
+  // Ein festes Ziel ist nur ein Sonderfall von "nächster passender Knoten":
+  // Es passt genau der Knoten mit dieser id.
+  return dijkstraZumNaechsten(daten, startId, function (k) {
+    return k.id === zielId;
+  }, optionen);
+}
+
+// Wie dijkstra(), aber das Ziel ist der NÄCHSTE Knoten, für den
+// passt(knoten) true ergibt – z. B. "irgendein WC".
+//
+// Warum geht das mit Dijkstra so einfach? Dijkstra macht Knoten in der
+// Reihenfolge ihrer Entfernung vom Start "fertig". Der ERSTE passende
+// Knoten, der fertig wird, ist deshalb automatisch der nächstgelegene.
+// Man muss die Suche nur dort anhalten.
+function dijkstraZumNaechsten(daten, startId, passt, optionen) {
   const nachbarn = erstelleNachbarliste(daten, optionen);
 
   // entfernung[id] = kürzeste bisher bekannte Entfernung vom Start
@@ -67,10 +82,10 @@ function dijkstra(daten, startId, zielId, optionen) {
     besucht++;
 
     // 4) Ziel erreicht? Dann sind wir fertig und bauen den Weg zusammen.
-    if (aktuell === zielId) {
+    if (passt(findeKnoten(daten, aktuell))) {
       return {
-        weg: wegZurueckverfolgen(vorgaenger, zielId),
-        laenge: entfernung[zielId],
+        weg: wegZurueckverfolgen(vorgaenger, aktuell),
+        laenge: entfernung[aktuell],
         besucht: besucht
       };
     }

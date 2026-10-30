@@ -19,6 +19,12 @@
 // Metern, bildBreite/bildHoehe = Größe des Bildes in Metern.
 // Der Plan zeigt genau diesen Bereich.
 //
+// Kategorien ("Nächstes WC"): Knoten mit  kategorie: "wc"  gehören dazu.
+// Die App sucht dann automatisch das nächstgelegene davon. Weitere
+// Kategorien (z. B. "ausgang") einfach unten bei "kategorien" ergänzen.
+// barrierefrei: true  bei einem Knoten heißt: rollstuhlgerecht (wird bei
+// der Option "Barrierefrei" bevorzugt, z. B. das barrierefreie WC).
+//
 // Barrierefrei: Ist die Option an, sind alle Knoten vom Typ "treppe"
 // gesperrt. Gibt es woanders Stufen, schreibe bei der Kante
 // stufen: true  dazu – dann ist auch sie gesperrt.
@@ -46,6 +52,12 @@
 // =====================================================================
 
 const GEBAEUDE = {
+  // Schnellziele: "Nächstes ..." – die App sucht den nächstgelegenen Knoten
+  // mit dieser kategorie.
+  kategorien: [
+    { id: "wc", name: "Nächstes WC", suchwoerter: "toilette klo" }
+  ],
+
   stockwerke: [
     { nummer: 0, name: "Erdgeschoss", kurz: "EG",
       bild: "plaene/grundriss_eg.svg", bildX: 18, bildY: 18, bildBreite: 74, bildHoehe: 132 },
@@ -73,13 +85,13 @@ const GEBAEUDE = {
     { id: "MUNR",   name: "Musik-Nebenraum", typ: "raum", stockwerk: 0, x: 24.4, y: 36.8 },
     { id: "R79",    name: "Raum 79 m² (Nordwest)", typ: "raum", stockwerk: 0, x: 41.6, y: 37.2 },
     { id: "W1",     name: "Klassenzimmer West 1 (60 m²)", typ: "raum", stockwerk: 0, x: 34.8, y: 50.4 },
-    { id: "WC_W",   name: "WC Schülerinnen", typ: "raum", stockwerk: 0, x: 34.4, y: 57.8 },
+    { id: "WC_W",   name: "WC Schülerinnen", typ: "raum", kategorie: "wc", stockwerk: 0, x: 34.4, y: 57.8 },
     { id: "W2",     name: "Klassenzimmer West 2 (68 m²)", typ: "raum", stockwerk: 0, x: 35.6, y: 64.0 },
     { id: "W3",     name: "Klassenzimmer West 3 (68 m²)", typ: "raum", stockwerk: 0, x: 37.6, y: 74.0 },
     { id: "W4",     name: "Klassenzimmer West 4 (64 m²)", typ: "raum", stockwerk: 0, x: 40.0, y: 84.0 },
     { id: "W5",     name: "Klassenzimmer West 5 (62 m²)", typ: "raum", stockwerk: 0, x: 42.8, y: 93.2 },
     { id: "W6",     name: "Klassenzimmer West 6 (52 m²)", typ: "raum", stockwerk: 0, x: 45.2, y: 101.6 },
-    { id: "WC_B",   name: "WC barrierefrei", typ: "raum", stockwerk: 0, x: 47.2, y: 105.0 },
+    { id: "WC_B",   name: "WC barrierefrei", typ: "raum", kategorie: "wc", barrierefrei: true, stockwerk: 0, x: 47.2, y: 105.0 },
 
     // --- Südwesten ---
     { id: "F_SW",   name: "Treppenhalle Südwest", typ: "flur", stockwerk: 0, x: 47.2, y: 112.0 },
@@ -92,7 +104,7 @@ const GEBAEUDE = {
     { id: "T_T",    name: "Treppe im Turm", typ: "treppe", stockwerk: 0, x: 68.4, y: 140.0 },
     { id: "E_T",    name: "Eingang Turm (Süd)", typ: "eingang", stockwerk: 0, x: 69.0, y: 146.0 },
     { id: "DZ_THV", name: "Dienstzimmer Hausverwalter", typ: "raum", stockwerk: 0, x: 38.8, y: 116.4 },
-    { id: "WC_L",   name: "WC Lehrer", typ: "raum", stockwerk: 0, x: 54.4, y: 120.4 },
+    { id: "WC_L",   name: "WC Lehrer", typ: "raum", kategorie: "wc", stockwerk: 0, x: 54.4, y: 120.4 },
     { id: "EH",     name: "Erste-Hilfe-Raum", typ: "raum", stockwerk: 0, x: 53.2, y: 139.2 },
     { id: "ES1",    name: "Elternsprechzimmer 1", typ: "raum", stockwerk: 0, x: 55.4, y: 141.8 },
     { id: "ES2",    name: "Elternsprechzimmer 2", typ: "raum", stockwerk: 0, x: 57.2, y: 145.0 },
@@ -122,7 +134,7 @@ const GEBAEUDE = {
     { id: "217",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 41.6, y: 37.2 },
     { id: "214.1",  name: "Kunst-Nebenraum", typ: "raum", stockwerk: 2, x: 24.4, y: 36.8 },
     { id: "218",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 34.8, y: 50.4 },
-    { id: "WC2_H",  name: "WC Herren (2. OG)", typ: "raum", stockwerk: 2, x: 34.4, y: 57.8 },
+    { id: "WC2_H",  name: "WC Herren (2. OG)", typ: "raum", kategorie: "wc", stockwerk: 2, x: 34.4, y: 57.8 },
     { id: "221",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 35.6, y: 64.0 },
     { id: "222",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 37.6, y: 74.0 },
     { id: "223",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 40.0, y: 84.0 },
