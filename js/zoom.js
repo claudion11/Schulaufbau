@@ -65,6 +65,27 @@ function zoomAnwenden() {
 
   // Gezoomt: Ein Finger verschiebt den Plan (statt die Seite zu scrollen)
   zoomSvg.classList.toggle("gezoomt", faktor > 1.01);
+
+  beschriftungenEntzerren();
+}
+
+// Raumnamen, die sich überdecken würden, ausblenden. Der Reihe nach:
+// Ein Name wird nur gezeigt, wenn er keinen schon gezeigten berührt.
+// Beim Reinzoomen rücken die Räume auseinander – dann passen mehr.
+function beschriftungenEntzerren() {
+  const gezeigt = [];
+  zoomSvg.querySelectorAll(".raum-label").forEach(function (text) {
+    text.style.visibility = "visible";
+    const r = text.getBoundingClientRect();
+    const ueberlappt = gezeigt.some(function (g) {
+      return r.left < g.right && r.right > g.left && r.top < g.bottom && r.bottom > g.top;
+    });
+    if (ueberlappt) {
+      text.style.visibility = "hidden";
+    } else {
+      gezeigt.push(r);
+    }
+  });
 }
 
 // Zoomt um "faktor" (2 = doppelt so groß) – der Punkt px/py (in Metern)

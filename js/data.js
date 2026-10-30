@@ -43,6 +43,9 @@
 //   - Längen = Luftlinie (aufgerundet). Echte Wege sind etwas länger.
 //   - Nur der Teil des Oskar-von-Miller-Gymnasiums: Westflügel, Mensa
 //     (Westhälfte) und MINT-Tower. Der Ostteil gehört zum Max-Gymnasium.
+//   - Für Besucher unwichtige Räume (Hausverwalter-Wohnung, Dienstzimmer,
+//     Lehrer-WC) sind weggelassen. Die Schrift im EG-Plan ist entfernt,
+//     die App schreibt die Raumnamen selbst ("kurz" bzw. id).
 //   - Unsicher und im Gebäude zu prüfen: alles mit "(vermutet)",
 //     Lage der Eingänge und WCs.
 //   - 2. OG: nur der Westflügel, abgelesen vom Flucht- und Rettungsplan.
@@ -68,7 +71,7 @@ const GEBAEUDE = {
 
   stockwerke: [
     { nummer: 0, name: "Erdgeschoss", kurz: "EG",
-      plan: "eg", planX: 18, planY: 18, planBreite: 74, planHoehe: 132 },
+      plan: "eg", planX: 18, planY: 18, planBreite: 74, planHoehe: 132, beschriften: true },
     { nummer: 2, name: "2. Stock", kurz: "2. OG",
       plan: "og2", planX: 18, planY: 18, planBreite: 74, planHoehe: 132, beschriften: true },
     { nummer: 3, name: "3. Stock", kurz: "3. OG",
@@ -90,41 +93,38 @@ const GEBAEUDE = {
     { id: "E_W2",   name: "Seiteneingang West", typ: "eingang", stockwerk: 0, x: 30.8, y: 84.8 },
     { id: "H_NW",   name: "Pausenhof-Eingang", typ: "eingang", stockwerk: 0, x: 40.8, y: 43.6 },
     { id: "T_NW",   name: "Treppe Nordwest", typ: "treppe", stockwerk: 0, x: 36.4, y: 42.8 },
-    { id: "MU1",    name: "Musiksaal (96 m²)", typ: "raum", stockwerk: 0, x: 28.0, y: 29.6 },
-    { id: "MU2",    name: "Musik-/Mehrzweckraum (129 m²)", typ: "raum", stockwerk: 0, x: 42.0, y: 29.6 },
-    { id: "MUNR",   name: "Musik-Nebenraum", typ: "raum", stockwerk: 0, x: 24.4, y: 36.8 },
+    { id: "MU1",    name: "Musiksaal (96 m²)", kurz: "Musik 1", typ: "raum", stockwerk: 0, x: 28.0, y: 29.6 },
+    { id: "MU2",    name: "Musik-/Mehrzweckraum (129 m²)", kurz: "Musik 2", typ: "raum", stockwerk: 0, x: 42.0, y: 29.6 },
+    { id: "MUNR",   name: "Musik-Nebenraum", kurz: "Musik NR", typ: "raum", stockwerk: 0, x: 24.4, y: 36.8 },
     { id: "R79",    name: "Raum 79 m² (Nordwest)", typ: "raum", stockwerk: 0, x: 41.6, y: 37.2 },
     { id: "W1",     name: "Klassenzimmer West 1 (60 m²)", typ: "raum", stockwerk: 0, x: 34.8, y: 50.4 },
-    { id: "WC_W",   name: "WC Schülerinnen", typ: "raum", kategorie: "wc", stockwerk: 0, x: 34.4, y: 57.8 },
+    { id: "WC_W",   name: "WC Schülerinnen", kurz: "WC", typ: "raum", kategorie: "wc", stockwerk: 0, x: 34.4, y: 57.8 },
     { id: "W2",     name: "Klassenzimmer West 2 (68 m²)", typ: "raum", stockwerk: 0, x: 35.6, y: 64.0 },
     { id: "W3",     name: "Klassenzimmer West 3 (68 m²)", typ: "raum", stockwerk: 0, x: 37.6, y: 74.0 },
     { id: "W4",     name: "Klassenzimmer West 4 (64 m²)", typ: "raum", stockwerk: 0, x: 40.0, y: 84.0 },
     { id: "W5",     name: "Klassenzimmer West 5 (62 m²)", typ: "raum", stockwerk: 0, x: 42.8, y: 93.2 },
     { id: "W6",     name: "Klassenzimmer West 6 (52 m²)", typ: "raum", stockwerk: 0, x: 45.2, y: 101.6 },
-    { id: "WC_B",   name: "WC barrierefrei", typ: "raum", kategorie: "wc", barrierefrei: true, stockwerk: 0, x: 47.2, y: 105.0 },
+    { id: "WC_B",   name: "WC barrierefrei", kurz: "WC", typ: "raum", kategorie: "wc", barrierefrei: true, stockwerk: 0, x: 47.2, y: 105.0 },
 
     // --- Südwesten ---
     { id: "F_SW",   name: "Treppenhalle Südwest", typ: "flur", stockwerk: 0, x: 47.2, y: 112.0 },
     { id: "F_SW2",  name: "Flur zur Mensa", typ: "flur", stockwerk: 0, x: 57.6, y: 118.4 },
-    { id: "F_SW3",  name: "Flur Südwest", typ: "flur", stockwerk: 0, x: 53.6, y: 126.4 },
     { id: "F_S1",   name: "Flur Süd", typ: "flur", stockwerk: 0, x: 59.6, y: 136.4 },
     { id: "F_T",    name: "Halle am Turm", typ: "flur", stockwerk: 0, x: 64.0, y: 134.4 },
     { id: "T_SW",   name: "Treppe Südwest (am Haupteingang)", typ: "treppe", stockwerk: 0, x: 49.2, y: 115.2 },
     { id: "A_W",    name: "Aufzug (am Turm)", typ: "aufzug", stockwerk: 0, x: 46.8, y: 110.0 },
     { id: "T_T",    name: "Treppe im Turm", typ: "treppe", stockwerk: 0, x: 68.4, y: 140.0 },
     { id: "E_T",    name: "Eingang Turm (Süd)", typ: "eingang", stockwerk: 0, x: 69.0, y: 146.0 },
-    { id: "DZ_THV", name: "Dienstzimmer Hausverwalter", typ: "raum", stockwerk: 0, x: 38.8, y: 116.4 },
-    { id: "WC_L",   name: "WC Lehrer", typ: "raum", kategorie: "wc", stockwerk: 0, x: 54.4, y: 120.4 },
-    { id: "EH",     name: "Erste-Hilfe-Raum", typ: "raum", stockwerk: 0, x: 53.2, y: 139.2 },
-    { id: "ES1",    name: "Elternsprechzimmer 1", typ: "raum", stockwerk: 0, x: 55.4, y: 141.8 },
-    { id: "ES2",    name: "Elternsprechzimmer 2", typ: "raum", stockwerk: 0, x: 57.2, y: 145.0 },
+    { id: "EH",     name: "Erste-Hilfe-Raum", kurz: "Erste Hilfe", typ: "raum", stockwerk: 0, x: 53.2, y: 139.2 },
+    { id: "ES1",    name: "Elternsprechzimmer 1", kurz: "Eltern 1", typ: "raum", stockwerk: 0, x: 55.4, y: 141.8 },
+    { id: "ES2",    name: "Elternsprechzimmer 2", kurz: "Eltern 2", typ: "raum", stockwerk: 0, x: 57.2, y: 145.0 },
 
     // --- Süden ---
-    { id: "MENSA",  name: "Mensa / Aula (Westteil)", typ: "raum", stockwerk: 0, x: 74.4, y: 123.6 },
+    { id: "MENSA",  name: "Mensa / Aula (Westteil)", kurz: "Mensa", typ: "raum", stockwerk: 0, x: 74.4, y: 123.6 },
 
     // --- MINT-Tower (Neubau im Hof; im EG nur die zwei Treppenhäuser) ---
     { id: "E_MINT",  name: "Eingang unter dem MINT-Tower (barrierefrei)", typ: "eingang", stockwerk: 0, x: 68.0, y: 26.0 },
-    { id: "HOF",     name: "Pausenhof (beim MINT-Tower)", typ: "raum", stockwerk: 0, x: 68.0, y: 40.4 },
+    { id: "HOF",     name: "Pausenhof (beim MINT-Tower)", kurz: "Pausenhof", typ: "raum", stockwerk: 0, x: 68.0, y: 40.4 },
     { id: "MINT_TW", name: "MINT-Tower Treppenhaus West", typ: "treppe", stockwerk: 0, x: 57.8, y: 34.0 },
     { id: "MINT_A",  name: "MINT-Tower Aufzug", typ: "aufzug", stockwerk: 0, x: 60.6, y: 33.4 },
     { id: "MINT_TO", name: "MINT-Tower Treppenhaus Ost", typ: "treppe", stockwerk: 0, x: 74.8, y: 34.0 },
@@ -208,12 +208,8 @@ const GEBAEUDE = {
     { von: "F_SW", nach: "T_SW", laenge: 4 },
     { von: "F_SW", nach: "A_W", laenge: 3 },
     { von: "F_W7", nach: "A_W", laenge: 9 },
-    { von: "F_SW", nach: "DZ_THV", laenge: 10 },
     { von: "F_SW", nach: "F_SW2", laenge: 13 },
-    { von: "F_SW", nach: "F_SW3", laenge: 16 },
-    { von: "F_SW2", nach: "WC_L", laenge: 4 },
     { von: "F_SW2", nach: "MENSA", laenge: 18 },
-    { von: "F_SW3", nach: "F_S1", laenge: 12 },
     { von: "F_S1", nach: "EH", laenge: 7 },
     { von: "F_S1", nach: "ES1", laenge: 7 },
     { von: "F_S1", nach: "ES2", laenge: 9 },
