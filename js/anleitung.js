@@ -14,7 +14,8 @@
 // Ab wie viel Grad Richtungsänderung sagen wir "abbiegen"?
 const ABBIEGEN_AB_GRAD = 30;
 
-// Gibt "links", "rechts", "um" oder null (= geradeaus) zurück,
+// Gibt "links", "rechts", "scharf links", "scharf rechts", "um" oder
+// null (= geradeaus) zurück,
 // wenn man von a über b nach c geht.
 function abbiegen(a, b, c) {
   // Richtung vorher (a→b) und nachher (b→c) als Vektoren
@@ -28,7 +29,8 @@ function abbiegen(a, b, c) {
   const winkel = Math.atan2(kreuz, punkt) * 180 / Math.PI;
 
   if (Math.abs(winkel) < ABBIEGEN_AB_GRAD) return null;
-  if (Math.abs(winkel) > 150) return "um";
+  if (Math.abs(winkel) > 175) return "um";              // echte Kehrtwende
+  if (Math.abs(winkel) > 120) return winkel > 0 ? "scharf rechts" : "scharf links";
   return winkel > 0 ? "rechts" : "links";
 }
 

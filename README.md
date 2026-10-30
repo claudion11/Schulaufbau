@@ -55,7 +55,9 @@ möglichen Zielen Dijkstra, bei nur einem A*.
   Beschriftungen (`plaene/grundriss_og2.svg`), weil die Wände übereinander liegen.
 - Nur der OvM-Teil (Westflügel, Mensa-Westhälfte, MINT-Tower);
   der Ostteil gehört zum Max-Gymnasium und ist nicht enthalten.
-- Das 1. OG fehlt noch; die Treppe Nordwest führt vorerst direkt EG → 2. OG.
+- **3. OG, Westflügel**: Räume 319–326 vom Fluchtplan („OG3_OVM_22“ → „322“),
+  mit Aufzug und Turmtreppe am Südende (`plaene/grundriss_og3.svg`).
+- Das 1. OG fehlt noch; Treppen und Aufzug führen vorerst direkt vom EG nach oben.
 
 - Der EG-Plan hat keine Raumnummern: die ids (W1, MU1, ES1 …) sind Platzhalter.
 - Maßstab geschätzt über die Raumflächen: 12,5 Bildpixel = 1 m.

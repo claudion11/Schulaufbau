@@ -47,8 +47,12 @@
 //     Grundriss = EG-Plan mit Beschriftungen vom 2. OG (die Wände liegen
 //     übereinander; kleine Abweichungen möglich). Raumnummern vom Fluchtplan:
 //     "OG2_OVM_15" -> "215" (so stehen sie auch im Stundenplan).
-//   - 1. OG fehlt noch: Die Treppe Nordwest führt deshalb direkt vom EG
-//     ins 2. OG. Aufzüge im 2. OG sind auf dem Foto nicht zu sehen.
+//   - 3. OG: Westflügel vom Fluchtplan ("OG3_OVM_22" -> "322"). Dort ist
+//     neben dem Turm ein Aufzug eingezeichnet – damit ist der Aufzug im EG
+//     bestätigt. Annahme (prüfen!): Die Turmtreppe ist die Treppe Südwest
+//     am Haupteingang.
+//   - 1. OG fehlt noch: Treppen und Aufzug führen deshalb direkt vom EG
+//     ins 2./3. OG. Im 2. OG fehlt der Süden (Aufzug, Turm).
 // =====================================================================
 
 const GEBAEUDE = {
@@ -62,7 +66,9 @@ const GEBAEUDE = {
     { nummer: 0, name: "Erdgeschoss", kurz: "EG",
       bild: "plaene/grundriss_eg.svg", bildX: 18, bildY: 18, bildBreite: 74, bildHoehe: 132 },
     { nummer: 2, name: "2. Stock", kurz: "2. OG",
-      bild: "plaene/grundriss_og2.svg", bildX: 18, bildY: 18, bildBreite: 74, bildHoehe: 132 }
+      bild: "plaene/grundriss_og2.svg", bildX: 18, bildY: 18, bildBreite: 74, bildHoehe: 132 },
+    { nummer: 3, name: "3. Stock", kurz: "3. OG",
+      bild: "plaene/grundriss_og3.svg", bildX: 18, bildY: 18, bildBreite: 74, bildHoehe: 132 }
   ],
 
   knoten: [
@@ -99,8 +105,8 @@ const GEBAEUDE = {
     { id: "F_SW3",  name: "Flur Südwest", typ: "flur", stockwerk: 0, x: 53.6, y: 126.4 },
     { id: "F_S1",   name: "Flur Süd", typ: "flur", stockwerk: 0, x: 59.6, y: 136.4 },
     { id: "F_T",    name: "Halle am Turm", typ: "flur", stockwerk: 0, x: 64.0, y: 134.4 },
-    { id: "T_SW",   name: "Treppe Südwest", typ: "treppe", stockwerk: 0, x: 49.2, y: 115.2 },
-    { id: "A_W",    name: "Aufzug West (vermutet)", typ: "aufzug", stockwerk: 0, x: 46.8, y: 110.0 },
+    { id: "T_SW",   name: "Treppe im Turm (Südwest)", typ: "treppe", stockwerk: 0, x: 49.2, y: 115.2 },
+    { id: "A_W",    name: "Aufzug (am Turm)", typ: "aufzug", stockwerk: 0, x: 46.8, y: 110.0 },
     { id: "T_T",    name: "Treppe im Turm", typ: "treppe", stockwerk: 0, x: 68.4, y: 140.0 },
     { id: "E_T",    name: "Eingang Turm (Süd)", typ: "eingang", stockwerk: 0, x: 69.0, y: 146.0 },
     { id: "DZ_THV", name: "Dienstzimmer Hausverwalter", typ: "raum", stockwerk: 0, x: 38.8, y: 116.4 },
@@ -139,7 +145,28 @@ const GEBAEUDE = {
     { id: "222",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 37.6, y: 74.0 },
     { id: "223",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 40.0, y: 84.0 },
     { id: "224",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 42.8, y: 93.2 },
-    { id: "225",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 45.2, y: 101.6 }
+    { id: "225",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 45.2, y: 101.6 },
+
+    // ================= 3. STOCK (nur Westflügel) =================
+    // Raum 323: Nummer auf dem Foto schlecht lesbar (prüfen!)
+    { id: "T3_3",  name: "Treppe Nordwest", typ: "treppe", stockwerk: 3, x: 36.4, y: 42.8 },
+    { id: "F3_1",  name: "Flur 3. OG West 1", typ: "flur", stockwerk: 3, x: 29.6, y: 48.0 },
+    { id: "F3_2",  name: "Flur 3. OG West 2", typ: "flur", stockwerk: 3, x: 29.8, y: 57.6 },
+    { id: "F3_3",  name: "Flur 3. OG West 3", typ: "flur", stockwerk: 3, x: 30.6, y: 67.2 },
+    { id: "F3_4",  name: "Flur 3. OG West 4", typ: "flur", stockwerk: 3, x: 32.4, y: 76.8 },
+    { id: "F3_5",  name: "Flur 3. OG West 5", typ: "flur", stockwerk: 3, x: 34.8, y: 86.4 },
+    { id: "F3_6",  name: "Flur 3. OG West 6", typ: "flur", stockwerk: 3, x: 37.2, y: 95.2 },
+    { id: "F3_7",  name: "Flur 3. OG West 7", typ: "flur", stockwerk: 3, x: 40.4, y: 104.0 },
+    { id: "F3_T",  name: "Flur 3. OG am Turm", typ: "flur", stockwerk: 3, x: 47.2, y: 112.0 },
+    { id: "309",   name: "Turm (Treppenhaus)", typ: "treppe", stockwerk: 3, x: 49.2, y: 115.2 },
+    { id: "A_3",   name: "Aufzug (am Turm)", typ: "aufzug", stockwerk: 3, x: 46.8, y: 110.0 },
+    { id: "319",   name: "Klassen- und Kursraum", typ: "raum", stockwerk: 3, x: 34.8, y: 50.4 },
+    { id: "WC3_D", name: "WC Damen (3. OG)", typ: "raum", kategorie: "wc", stockwerk: 3, x: 34.4, y: 57.8 },
+    { id: "322",   name: "Klassen- und Kursraum", typ: "raum", stockwerk: 3, x: 35.6, y: 64.0 },
+    { id: "323",   name: "Klassen- und Kursraum", typ: "raum", stockwerk: 3, x: 37.6, y: 74.0 },
+    { id: "324",   name: "Klassen- und Kursraum", typ: "raum", stockwerk: 3, x: 40.0, y: 84.0 },
+    { id: "325",   name: "Klassen- und Kursraum", typ: "raum", stockwerk: 3, x: 42.8, y: 93.2 },
+    { id: "326",   name: "Klassen- und Kursraum", typ: "raum", stockwerk: 3, x: 45.2, y: 101.6 }
   ],
 
   // Kanten gelten in BEIDE Richtungen.
@@ -176,6 +203,7 @@ const GEBAEUDE = {
     { von: "E_HAUPT", nach: "F_SW", laenge: 12, stufen: true },
     { von: "F_SW", nach: "T_SW", laenge: 4 },
     { von: "F_SW", nach: "A_W", laenge: 3 },
+    { von: "F_W7", nach: "A_W", laenge: 9 },
     { von: "F_SW", nach: "DZ_THV", laenge: 10 },
     { von: "F_SW", nach: "F_SW2", laenge: 13 },
     { von: "F_SW", nach: "F_SW3", laenge: 16 },
@@ -223,6 +251,34 @@ const GEBAEUDE = {
 
     // Treppe Nordwest: EG <-> 2. OG (zwei Stockwerke, deshalb "gefühlt" 24 m).
     // Sobald das 1. OG eingetragen ist: hier einen Knoten im 1. OG dazwischen setzen.
-    { von: "T_NW", nach: "T3", laenge: 24 }
+    { von: "T_NW", nach: "T3", laenge: 24 },
+
+    // 3. Stock (Westflügel)
+    { von: "T3_3", nach: "F3_1", laenge: 9 },
+    { von: "F3_1", nach: "319", laenge: 6 },
+    { von: "F3_1", nach: "F3_2", laenge: 10 },
+    { von: "F3_2", nach: "WC3_D", laenge: 5 },
+    { von: "F3_2", nach: "F3_3", laenge: 10 },
+    { von: "F3_3", nach: "322", laenge: 6 },
+    { von: "F3_3", nach: "F3_4", laenge: 10 },
+    { von: "F3_4", nach: "323", laenge: 6 },
+    { von: "F3_4", nach: "F3_5", laenge: 10 },
+    { von: "F3_5", nach: "324", laenge: 6 },
+    { von: "F3_5", nach: "F3_6", laenge: 10 },
+    { von: "F3_6", nach: "325", laenge: 6 },
+    { von: "F3_6", nach: "F3_7", laenge: 10 },
+    { von: "F3_7", nach: "326", laenge: 6 },
+    { von: "F3_7", nach: "F3_T", laenge: 11 },
+    { von: "F3_T", nach: "309", laenge: 4 },
+    { von: "F3_T", nach: "A_3", laenge: 3 },
+    { von: "F3_7", nach: "A_3", laenge: 9 },
+
+    // Zwischen den Stockwerken (das 1. OG fehlt noch, deshalb direkt):
+    // Treppe Nordwest 2. OG <-> 3. OG, Turmtreppe EG <-> 3. OG (3 Stockwerke),
+    // Aufzug EG <-> 3. OG: gefühlte Länge mit Wartezeit (und oft braucht man
+    // einen Schlüssel) – so nimmt man normal die Treppe, barrierefrei den Aufzug
+    { von: "T3", nach: "T3_3", laenge: 12 },
+    { von: "T_SW", nach: "309", laenge: 36 },
+    { von: "A_W", nach: "A_3", laenge: 50 }
   ]
 };
