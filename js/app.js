@@ -124,11 +124,27 @@ function berechneRoute() {
   if (ergebnis === null) {
     // Gibt es wenigstens einen Weg MIT Treppen? Dann sagen wir das dazu.
     const mitTreppen = optionen.barrierefrei && dijkstra(GEBAEUDE, startId, zielId, {});
-    zeigeMeldung(mitTreppen
+    let text = mitTreppen
       ? "Ohne Treppen und Stufen gibt es keinen Weg von " + anzeigeName(start) + " nach " +
-        anzeigeName(ziel) + ". Schalte „Barrierefrei“ aus, um den Weg mit Treppe zu sehen."
+        anzeigeName(ziel) + "."
       : "Von " + anzeigeName(start) + " nach " + anzeigeName(ziel) +
-        " gibt es keinen Weg. Die beiden Orte sind im Plan nicht verbunden.", "fehler");
+        " gibt es keinen Weg. Die beiden Orte sind im Plan nicht verbunden.";
+
+    // Start ist ein Eingang mit Stufen? Dann Eingänge vorschlagen, von denen
+    // aus das Ziel barrierefrei erreichbar ist.
+    if (mitTreppen && start.typ === "eingang") {
+      const andere = GEBAEUDE.knoten.filter(function (k) {
+        return k.typ === "eingang" && k.id !== startId &&
+          dijkstra(GEBAEUDE, k.id, zielId, optionen) !== null;
+      });
+      if (andere.length > 0) {
+        text += " Barrierefrei geht es über: " +
+          andere.map(function (k) { return k.name; }).join(", ") + ".";
+      }
+    }
+    if (mitTreppen) text += " Schalte „Barrierefrei“ aus, um den Weg mit Treppe zu sehen.";
+
+    zeigeMeldung(text, "fehler");
     zeigeStockwerk(start.stockwerk);
     return;
   }

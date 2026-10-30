@@ -33,7 +33,7 @@
 //   - Nur der Teil des Oskar-von-Miller-Gymnasiums: Westflügel, Mensa
 //     (Westhälfte) und MINT-Tower. Der Ostteil gehört zum Max-Gymnasium.
 //   - Unsicher und im Gebäude zu prüfen: alles mit "(vermutet)",
-//     Lage der Eingänge und WCs, Stufen am Ausgang zum Hof.
+//     Lage der Eingänge und WCs.
 //   - 2. OG: nur der Westflügel, abgelesen vom Flucht- und Rettungsplan.
 //     Grundriss = EG-Plan mit Beschriftungen vom 2. OG (die Wände liegen
 //     übereinander; kleine Abweichungen möglich). Raumnummern vom Fluchtplan:
@@ -63,7 +63,7 @@ const GEBAEUDE = {
     { id: "F_W7",   name: "Flur West 7", typ: "flur", stockwerk: 0, x: 40.4, y: 104.0 },
     { id: "E_HAUPT", name: "Haupteingang", typ: "eingang", stockwerk: 0, x: 39.4, y: 121.0 },
     { id: "E_W2",   name: "Seiteneingang West", typ: "eingang", stockwerk: 0, x: 30.8, y: 84.8 },
-    { id: "H_NW",   name: "Ausgang Hof Nordwest", typ: "eingang", stockwerk: 0, x: 40.8, y: 43.6 },
+    { id: "H_NW",   name: "Pausenhof-Eingang", typ: "eingang", stockwerk: 0, x: 40.8, y: 43.6 },
     { id: "T_NW",   name: "Treppe Nordwest", typ: "treppe", stockwerk: 0, x: 36.4, y: 42.8 },
     { id: "MU1",    name: "Musiksaal (96 m²)", typ: "raum", stockwerk: 0, x: 28.0, y: 29.6 },
     { id: "MU2",    name: "Musik-/Mehrzweckraum (129 m²)", typ: "raum", stockwerk: 0, x: 42.0, y: 29.6 },
@@ -98,7 +98,8 @@ const GEBAEUDE = {
     { id: "MENSA",  name: "Mensa / Aula (Westteil)", typ: "raum", stockwerk: 0, x: 74.4, y: 123.6 },
 
     // --- MINT-Tower (Neubau im Hof; im EG nur die zwei Treppenhäuser) ---
-    { id: "MINT",    name: "MINT-Tower (Eingang Lichthof)", typ: "eingang", stockwerk: 0, x: 68.0, y: 40.4 },
+    { id: "E_MINT",  name: "Eingang unter dem MINT-Tower (barrierefrei)", typ: "eingang", stockwerk: 0, x: 68.0, y: 26.0 },
+    { id: "HOF",     name: "Pausenhof (beim MINT-Tower)", typ: "raum", stockwerk: 0, x: 68.0, y: 40.4 },
     { id: "MINT_TW", name: "MINT-Tower Treppenhaus West", typ: "treppe", stockwerk: 0, x: 57.8, y: 34.0 },
     { id: "MINT_A",  name: "MINT-Tower Aufzug", typ: "aufzug", stockwerk: 0, x: 60.6, y: 33.4 },
     { id: "MINT_TO", name: "MINT-Tower Treppenhaus Ost", typ: "treppe", stockwerk: 0, x: 74.8, y: 34.0 },
@@ -146,7 +147,8 @@ const GEBAEUDE = {
     { von: "F_W4", nach: "W3", laenge: 6 },
     { von: "F_W4", nach: "F_W5", laenge: 10 },
     { von: "F_W5", nach: "W4", laenge: 6 },
-    { von: "F_W5", nach: "E_W2", laenge: 5 },
+    // Seiteneingang West: Außentreppe
+    { von: "F_W5", nach: "E_W2", laenge: 5, stufen: true },
     { von: "F_W5", nach: "F_W6", laenge: 10 },
     { von: "F_W6", nach: "W5", laenge: 6 },
     { von: "F_W6", nach: "F_W7", laenge: 10 },
@@ -155,9 +157,8 @@ const GEBAEUDE = {
     { von: "F_W7", nach: "F_SW", laenge: 11 },
 
     // Südwesten, Mensa und Turm
-    // Haupteingang: Windfang neben dem Dienstzimmer THV, laut Plan mit
-    // ein paar Stufen (prüfen! Falls ja:  stufen: true  ergänzen)
-    { von: "E_HAUPT", nach: "F_SW", laenge: 12 },
+    // Haupteingang: Windfang neben dem Dienstzimmer THV, mit Stufen
+    { von: "E_HAUPT", nach: "F_SW", laenge: 12, stufen: true },
     { von: "F_SW", nach: "T_SW", laenge: 4 },
     { von: "F_SW", nach: "A_W", laenge: 3 },
     { von: "F_SW", nach: "DZ_THV", laenge: 10 },
@@ -171,15 +172,18 @@ const GEBAEUDE = {
     { von: "F_S1", nach: "ES2", laenge: 9 },
     { von: "F_S1", nach: "F_T", laenge: 5 },
     { von: "F_T", nach: "T_T", laenge: 8 },
-    { von: "F_T", nach: "E_T", laenge: 13 },
+    // Eingang Turm: Außentreppe
+    { von: "F_T", nach: "E_T", laenge: 13, stufen: true },
     { von: "F_T", nach: "MENSA", laenge: 15 },
 
-    // MINT-Tower: über den Pausenhof vom Ausgang Hof Nordwest
-    // (prüfen: Gibt es am Ausgang zum Hof Stufen? Dann  stufen: true  ergänzen)
-    { von: "H_NW", nach: "MINT", laenge: 28 },
-    { von: "MINT", nach: "MINT_TW", laenge: 13 },
-    { von: "MINT", nach: "MINT_A", laenge: 11 },
-    { von: "MINT", nach: "MINT_TO", laenge: 10 },
+    // Barrierefreier Zugang: von der Karl-Theodor-Straße durch den Eingang
+    // unter dem MINT-Tower in den Pausenhof, dann durch den Pausenhof-Eingang
+    // ins Gebäude. Von dort auch zu den Treppenhäusern des MINT-Towers.
+    { von: "E_MINT", nach: "HOF", laenge: 15 },
+    { von: "H_NW", nach: "HOF", laenge: 28 },
+    { von: "HOF", nach: "MINT_TW", laenge: 13 },
+    { von: "HOF", nach: "MINT_A", laenge: 11 },
+    { von: "HOF", nach: "MINT_TO", laenge: 10 },
 
     // 2. Stock (Westflügel)
     { von: "F2_NW", nach: "T3", laenge: 7 },
