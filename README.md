@@ -66,3 +66,19 @@ möglichen Zielen Dijkstra, bei nur einem A*.
 
 **Bildrechte:** Der Grundriss stammt von der Website der Architekten.
 Für ein öffentliches Repo vorher um Erlaubnis fragen oder das Repo privat halten.
+
+## Flüssige Bedienung (nach dem Skill „apple-design“)
+
+Ideen aus Apples Design-Vorträgen, umgesetzt ohne Bibliothek in `js/zoom.js`
+und `css/style.css`:
+
+- **Feder statt fester Animation:** Zoom-Knöpfe und Auto-Zoom gleiten weich
+  ans Ziel, starten immer beim aktuellen Zustand und lassen sich jederzeit
+  mit dem Finger anhalten.
+- **Schwung:** Weggeschnippt gleitet der Plan weiter und bremst ab.
+- **Gummiband:** Über den Rand gezogen gibt der Plan nach und federt zurück.
+- **Sofortiges Feedback:** Knöpfe reagieren schon beim Drücken, ohne die
+  Verzögerung, mit der Handys auf ein Doppeltippen warten.
+- **Glas-Knöpfe** über dem Plan; bei „Transparenz reduzieren“ oder
+  „Mehr Kontrast“ werden sie undurchsichtig.
+- **„Bewegung reduzieren“** am Gerät: keine Animationen, sofort das Ergebnis.

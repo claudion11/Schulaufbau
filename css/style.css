@@ -19,6 +19,8 @@
   --fehler-bg: #fff0f0;
   --auf-akzent: #ffffff;
   --schatten: rgba(27, 35, 48, 0.12);
+  --glas: rgba(255, 255, 255, 0.72);        /* durchscheinende Knöpfe über dem Plan */
+  --glas-rand: rgba(27, 35, 48, 0.12);
   --plan-hell: #e2e2e2;       /* Grundriss: Raumflächen */
   --plan-mittel: #b4b4b4;     /* Grundriss: Möbel, dünne Linien */
   --plan-dunkel: #3a3a3a;     /* Grundriss: Wände, Schrift */
@@ -43,6 +45,8 @@
     --fehler-bg: #3a1c1c;
   --auf-akzent: #1b1208;
   --schatten: rgba(0, 0, 0, 0.5);
+  --glas: rgba(27, 33, 41, 0.72);
+  --glas-rand: rgba(255, 255, 255, 0.1);
   --plan-hell: #262d36;
   --plan-mittel: #4c5562;
   --plan-dunkel: #c3cbd6;
@@ -65,6 +69,8 @@
   --fehler-bg: #3a1c1c;
   --auf-akzent: #1b1208;
   --schatten: rgba(0, 0, 0, 0.5);
+  --glas: rgba(27, 33, 41, 0.72);
+  --glas-rand: rgba(255, 255, 255, 0.1);
   --plan-hell: #262d36;
   --plan-mittel: #4c5562;
   --plan-dunkel: #c3cbd6;
@@ -86,7 +92,17 @@ body {
   color: var(--text);
 }
 
-h1 { margin: 0; font-size: 1.6rem; }
+/* Große Schrift etwas enger setzen, kleine etwas weiter (wie bei Apple) */
+h1 { margin: 0; font-size: 1.6rem; line-height: 1.1; letter-spacing: -0.02em; }
+.untertitel, .hilfe, .legende, .vorschlag-stock, .schritt-stock { letter-spacing: 0.01em; }
+
+/* Sofortiges Feedback: Knöpfe geben schon beim DRÜCKEN nach, nicht erst
+   beim Loslassen. touch-action: manipulation schaltet die Verzögerung aus,
+   mit der Handys auf ein mögliches Doppeltippen warten. */
+button, input, label, .vorschlaege li { touch-action: manipulation; }
+button { transition: transform 100ms ease-out, background-color 150ms ease-out; }
+button:active { transform: scale(0.97); }
+.vorschlaege li:active { background: var(--akzent-hell); }
 .untertitel, .hilfe { margin: 0; color: var(--text-leise); font-size: 0.9rem; }
 header { margin-bottom: 16px; }
 
@@ -305,11 +321,14 @@ button:focus-visible, .feld input:focus-visible, .schalter input:focus-visible {
   width: 40px;
   height: 40px;
   font: 600 1.3rem/1 var(--schrift);
-  border: 1px solid var(--linie);
-  border-radius: 6px;
-  background: var(--flaeche);
+  border: 1px solid var(--glas-rand);
+  border-radius: 10px;
+  /* Glas: der Plan scheint verschwommen durch, die Knöpfe verdecken ihn nicht */
+  background: var(--glas);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
   color: var(--text);
-  box-shadow: 0 2px 6px var(--schatten);
+  box-shadow: 0 2px 8px var(--schatten);
   cursor: pointer;
 }
 
@@ -389,3 +408,18 @@ button:focus-visible, .feld input:focus-visible, .schalter input:focus-visible {
 /* --- Werkzeug unter dem Plan: Graph zeigen + Koordinaten --- */
 .werkzeug { display: grid; gap: 6px; margin-top: 10px; font-size: 0.9rem; color: var(--text-leise); }
 .koordinaten { margin: 0; font-family: var(--schrift-nr); font-size: 0.85rem; color: var(--text); }
+
+/* --- Rücksicht auf Einstellungen am Gerät --- */
+/* "Bewegung reduzieren": keine Übergänge (zoom.js springt dann auch direkt) */
+@media (prefers-reduced-motion: reduce) {
+  button { transition: none; }
+}
+/* "Transparenz reduzieren" oder "Mehr Kontrast": Knöpfe nicht durchscheinend */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .zoom-knoepfe button {
+    background: var(--flaeche);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: var(--text-leise);
+  }
+}
