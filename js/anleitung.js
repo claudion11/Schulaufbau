@@ -34,9 +34,66 @@ function abbiegen(a, b, c) {
   return winkel > 0 ? "rechts" : "links";
 }
 
+// Ab wie viel Metern Abweichung zählt ein Knick für die Anleitung?
+const GLAETTEN_M = 3;
+
+// Die Wegpunkte machen die Route genau (um Wände herum, durch Türen).
+// Für die Anleitung zählt aber nur die grobe Form – sonst hieße es bei
+// jeder Tür "biege ab". Deshalb behalten wir nur die wichtigen Punkte:
+// Start, Ziel, Stockwerkwechsel und Knicke, die mehr als GLAETTEN_M vom
+// geraden Weg abweichen (Douglas-Peucker-Verfahren).
+// Rückgabe: { punkte: [Knoten ...], meter: [Meter bis zum nächsten Punkt ...] }
+function wichtigePunkte(daten, k) {
+  const behalten = {};
+  behalten[0] = true;
+  behalten[k.length - 1] = true;
+  for (let i = 0; i < k.length - 1; i++) {
+    if (k[i].stockwerk !== k[i + 1].stockwerk) { behalten[i] = true; behalten[i + 1] = true; }
+  }
+
+  // Abstand des Punkts p von der Strecke a-b
+  function abstand(p, a, b) {
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const l2 = dx * dx + dy * dy;
+    const t = l2 === 0 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2));
+    return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+  }
+  // Douglas-Peucker: weitester Punkt von der Geraden – liegt er zu weit
+  // weg, ist er ein echter Knick; dann beide Hälften genauso prüfen.
+  function glaetten(von, bis) {
+    let weitester = -1, max = GLAETTEN_M;
+    for (let i = von + 1; i < bis; i++) {
+      const d = abstand(k[i], k[von], k[bis]);
+      if (d > max) { max = d; weitester = i; }
+    }
+    if (weitester >= 0) {
+      behalten[weitester] = true;
+      glaetten(von, weitester);
+      glaetten(weitester, bis);
+    }
+  }
+  // jedes Stück auf einem Stockwerk einzeln glätten
+  const feste = Object.keys(behalten).map(Number).sort(function (a, b) { return a - b; });
+  for (let j = 0; j < feste.length - 1; j++) {
+    if (k[feste[j]].stockwerk === k[feste[j + 1]].stockwerk) glaetten(feste[j], feste[j + 1]);
+  }
+
+  const indizes = Object.keys(behalten).map(Number).sort(function (a, b) { return a - b; });
+  const meter = [];
+  for (let j = 0; j < indizes.length - 1; j++) {
+    let summe = 0;
+    for (let i = indizes[j]; i < indizes[j + 1]; i++) {
+      if (k[i].stockwerk === k[i + 1].stockwerk) summe += kantenLaenge(daten, k[i].id, k[i + 1].id);
+    }
+    meter.push(summe);
+  }
+  return { punkte: indizes.map(function (i) { return k[i]; }), meter: meter };
+}
+
 // Erstellt die Liste der Schritte: [{ text: "...", stockwerk: 0 }, ...]
 function erstelleAnleitung(daten, weg) {
-  const k = weg.map(function (id) { return findeKnoten(daten, id); });
+  const geglaettet = wichtigePunkte(daten, weg.map(function (id) { return findeKnoten(daten, id); }));
+  const k = geglaettet.punkte;
   const ziel = k[k.length - 1];
   const schritte = [];
 
@@ -70,7 +127,7 @@ function erstelleAnleitung(daten, weg) {
     }
 
     // --- Fall 2: normales Gehen auf einem Stockwerk ---
-    meter += kantenLaenge(daten, a.id, b.id);
+    meter += geglaettet.meter[i];
     const c = k[i + 2];
 
     if (!c) {

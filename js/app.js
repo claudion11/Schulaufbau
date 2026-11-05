@@ -54,9 +54,17 @@ function zeigeMeldung(text, art) {
 }
 
 // Welche Stockwerke kommen in der Route vor?
+// Nur Stockwerke, auf denen man läuft – beim Durchfahren mit dem Aufzug
+// (z. B. EG -> 3. OG hält im 2. OG) zählt das 2. OG nicht.
 function stockwerkeDerRoute() {
   if (!aktuellerWeg) return [];
-  return aktuellerWeg.map(function (id) { return findeKnoten(GEBAEUDE, id).stockwerk; });
+  const k = aktuellerWeg.map(function (id) { return findeKnoten(GEBAEUDE, id); });
+  return k.filter(function (knoten, i) {
+    const vorher = k[i - 1], nachher = k[i + 1];
+    const durchfahren = vorher && nachher &&
+      vorher.stockwerk !== knoten.stockwerk && nachher.stockwerk !== knoten.stockwerk;
+    return !durchfahren;
+  }).map(function (knoten) { return knoten.stockwerk; });
 }
 
 // Zeichnet die Knöpfe "EG", "1. OG", ... und markiert das aktuelle.

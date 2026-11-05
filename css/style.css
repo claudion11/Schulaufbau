@@ -82,7 +82,7 @@
 
 body {
   margin: 0 auto;
-  max-width: 760px;
+  max-width: 1400px;
   padding-block: 16px 32px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
@@ -422,4 +422,40 @@ button:focus-visible, .feld input:focus-visible, .schalter input:focus-visible {
     backdrop-filter: none;
     border-color: var(--text-leise);
   }
+}
+
+/* --- Aufteilung: Handy untereinander, Tablet/PC nebeneinander --- */
+.layout {
+  display: grid;
+  grid-template-areas: "bedienung" "karte" "schritte";
+  max-width: 760px;
+  margin: 0 auto;
+}
+.bedienung { grid-area: bedienung; min-width: 0; }
+.karte     { grid-area: karte; min-width: 0; }
+.schritte  { grid-area: schritte; min-width: 0; }
+
+/* Ab Tablet-Breite (iPad hoch und quer): links Bedienung + Schritte,
+   rechts die Karte. Die Karte bleibt beim Scrollen stehen und füllt die
+   Höhe des Bildschirms. */
+@media (min-width: 760px) {
+  .layout {
+    max-width: none;
+    grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "bedienung karte" "schritte karte";
+    gap: 0 24px;
+    align-items: start;
+  }
+  .karte {
+    position: sticky;
+    top: max(16px, env(safe-area-inset-top, 0px));
+  }
+  .plan-rahmen {
+    height: calc(100vh - 150px);
+    height: calc(100dvh - 150px);   /* dvh: ohne die Leiste von Safari */
+    min-height: 360px;
+  }
+  #plan { width: 100%; height: 100%; max-height: none; }
+  .anleitung { margin-top: 4px; }
 }
