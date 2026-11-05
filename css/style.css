@@ -1,7 +1,425 @@
-/* Etappe 1: nur das Nötigste. Das echte Layout kommt in Etappe 2/3. */
+/* =====================================================================
+   style.css – Aussehen der Webapp (zuerst fürs Handy gedacht)
+   Alle Farben stehen als Variablen oben. Hell- und Dunkelmodus.
+   ===================================================================== */
+
+/* Layout: eine Spalte, oben Eingabe, darunter der Plan in voller Breite */
+:root {
+  --hintergrund: #f6f7f9;
+  --flaeche: #ffffff;
+  --text: #1b2330;
+  --text-leise: #5b6676;
+  --linie: #d5dae2;
+  --gang: #e3e7ee;
+  --raum: #ffffff;
+  --akzent: #e8590c;          /* Routenfarbe (Signal-Orange) */
+  --akzent-hell: #fff0e6;
+  --start: #2b8a3e;
+  --ziel: #c92a2a;
+  --fehler-bg: #fff0f0;
+  --auf-akzent: #ffffff;
+  --schatten: rgba(27, 35, 48, 0.12);
+  --glas: rgba(255, 255, 255, 0.72);        /* durchscheinende Knöpfe über dem Plan */
+  --glas-rand: rgba(27, 35, 48, 0.12);
+  --plan-hell: #e2e2e2;       /* Grundriss: Raumflächen */
+  --plan-mittel: #b4b4b4;     /* Grundriss: Möbel, dünne Linien */
+  --plan-dunkel: #3a3a3a;     /* Grundriss: Wände, Schrift */
+  --graph: #1c6fd1;
+  --schrift: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --schrift-nr: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --hintergrund: #12161c;
+    --flaeche: #1b2129;
+    --text: #e6eaf0;
+    --text-leise: #9aa5b4;
+    --linie: #333c48;
+    --gang: #2a323d;
+    --raum: #1f2630;
+    --akzent: #ff8a3d;
+    --akzent-hell: #3a2618;
+    --start: #51cf66;
+    --ziel: #ff6b6b;
+    --fehler-bg: #3a1c1c;
+  --auf-akzent: #1b1208;
+  --schatten: rgba(0, 0, 0, 0.5);
+  --glas: rgba(27, 33, 41, 0.72);
+  --glas-rand: rgba(255, 255, 255, 0.1);
+  --plan-hell: #262d36;
+  --plan-mittel: #4c5562;
+  --plan-dunkel: #c3cbd6;
+  --graph: #6aa8ff;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --hintergrund: #12161c;
+  --flaeche: #1b2129;
+  --text: #e6eaf0;
+  --text-leise: #9aa5b4;
+  --linie: #333c48;
+  --gang: #2a323d;
+  --raum: #1f2630;
+  --akzent: #ff8a3d;
+  --akzent-hell: #3a2618;
+  --start: #51cf66;
+  --ziel: #ff6b6b;
+  --fehler-bg: #3a1c1c;
+  --auf-akzent: #1b1208;
+  --schatten: rgba(0, 0, 0, 0.5);
+  --glas: rgba(27, 33, 41, 0.72);
+  --glas-rand: rgba(255, 255, 255, 0.1);
+  --plan-hell: #262d36;
+  --plan-mittel: #4c5562;
+  --plan-dunkel: #c3cbd6;
+  --graph: #6aa8ff;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
 body {
-  font-family: system-ui, sans-serif;
+  margin: 0 auto;
+  max-width: 760px;
+  padding-block: 16px 32px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  font-family: var(--schrift);
+  line-height: 1.45;
+  background: var(--hintergrund);
+  color: var(--text);
+}
+
+/* Große Schrift etwas enger setzen, kleine etwas weiter (wie bei Apple) */
+h1 { margin: 0; font-size: 1.6rem; line-height: 1.1; letter-spacing: -0.02em; }
+.untertitel, .hilfe, .legende, .vorschlag-stock, .schritt-stock { letter-spacing: 0.01em; }
+
+/* Sofortiges Feedback: Knöpfe geben schon beim DRÜCKEN nach, nicht erst
+   beim Loslassen. touch-action: manipulation schaltet die Verzögerung aus,
+   mit der Handys auf ein mögliches Doppeltippen warten. */
+button, input, label, .vorschlaege li { touch-action: manipulation; }
+button { transition: transform 100ms ease-out, background-color 150ms ease-out; }
+button:active { transform: scale(0.97); }
+.vorschlaege li:active { background: var(--akzent-hell); }
+.untertitel, .hilfe { margin: 0; color: var(--text-leise); font-size: 0.9rem; }
+header { margin-bottom: 16px; }
+
+/* --- Eingabe: Raster mit Beschriftung | Feld | Tausch-Knopf --- */
+#suche {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 8px 12px;
+  align-items: center;
+}
+#suche label { font-weight: 600; }
+.feld { position: relative; min-width: 0; }
+.feld input {
+  width: 100%;
+  font: inherit;
+  font-size: 16px;           /* verhindert Auto-Zoom auf dem iPhone */
+  padding: 10px 12px;
+  border: 1px solid var(--linie);
+  border-radius: 6px;
+  background: var(--flaeche);
+  color: var(--text);
+}
+#tauschen {
+  grid-row: span 2;          /* steht rechts neben beiden Feldern */
+  font-size: 1.3rem;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--linie);
+  border-radius: 6px;
+  background: var(--flaeche);
+  color: var(--text);
+  cursor: pointer;
+}
+#los {
+  grid-column: 1 / -1;
+  font: inherit;
+  font-weight: 600;
+  padding: 12px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--akzent);
+  color: var(--auf-akzent);
+  cursor: pointer;
+}
+button:focus-visible, .feld input:focus-visible, .schalter input:focus-visible {
+  outline: 3px solid var(--akzent);
+  outline-offset: 2px;
+}
+.hilfe { margin-top: 8px; }
+
+/* --- Schnellziele ("Nächstes WC") --- */
+.schnellziele { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.schnellziele .standort { border-color: var(--linie); font-weight: 400; }
+.schnellziele .standort[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--hintergrund); }
+#plan.standort-modus { cursor: crosshair; outline: 3px solid var(--akzent); outline-offset: -3px; }
+.schnellziele button {
+  font: inherit;
+  font-weight: 600;
+  padding: 8px 14px;
+  border: 1px solid var(--akzent);
+  border-radius: 999px;
+  background: var(--flaeche);
+  color: var(--text);
+  cursor: pointer;
+}
+
+/* --- Optionen: Algorithmus und Barrierefrei --- */
+.optionen {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.algo {
+  display: inline-flex;
+  border: 1px solid var(--linie);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.algo label { position: relative; cursor: pointer; }
+/* Das echte Radio-Feld unsichtbar machen, der Text ist der Knopf */
+.algo input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.algo label {
+  padding: 8px 14px;
+  font-weight: 600;
+  background: var(--flaeche);
+}
+.algo label:has(input:checked) { background: var(--text); color: var(--hintergrund); }
+.algo label:has(input:focus-visible) { outline: 3px solid var(--akzent); outline-offset: -3px; }
+.schalter, #suche .schalter { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 400; }
+.schalter input { width: 20px; height: 20px; accent-color: var(--akzent); }
+
+/* --- Vorschlagsliste der Suche --- */
+.vorschlaege {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
   margin: 0;
-  padding: 16px;
-  line-height: 1.5;
+  padding: 4px 0;
+  list-style: none;
+  background: var(--flaeche);
+  border: 1px solid var(--linie);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px var(--schatten);
+}
+.vorschlaege li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;        /* groß genug zum Antippen */
+  cursor: pointer;
+}
+.vorschlaege li.markiert, .vorschlaege li:hover { background: var(--akzent-hell); }
+.vorschlag-stock, .schritt-stock {
+  flex-shrink: 0;
+  font-size: 0.8rem;
+  color: var(--text-leise);
+}
+
+/* --- Meldung über dem Plan --- */
+.meldung { margin: 16px 0 12px; padding: 10px 12px; border-radius: 6px; min-height: 1.45em; }
+.meldung:empty { display: none; }
+.meldung.ok { background: var(--akzent-hell); }
+.meldung.fehler { background: var(--fehler-bg); color: var(--ziel); }
+
+/* --- Vergleich Dijkstra / A* --- */
+.vergleich {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: -4px 0 12px;
+  font-size: 0.85rem;
+  color: var(--text-leise);
+  font-variant-numeric: tabular-nums;
+}
+.vergleich:empty { display: none; }
+.vergleich .gewaehlt { color: var(--text); font-weight: 600; }
+.vergleich .warnung { color: var(--ziel); }
+
+/* --- Stockwerk-Knöpfe und Legende --- */
+.plan-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+}
+.stockwerke { display: flex; gap: 6px; }
+.stockwerke button {
+  position: relative;
+  font: inherit;
+  font-weight: 600;
+  min-width: 56px;
+  padding: 8px 12px;
+  border: 1px solid var(--linie);
+  border-radius: 6px;
+  background: var(--flaeche);
+  color: var(--text);
+  cursor: pointer;
+}
+.stockwerke button[aria-pressed="true"] {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--hintergrund);
+}
+/* Punkt oben rechts: Route führt durch dieses Stockwerk */
+.stockwerke button.mit-route::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--akzent);
+  border: 2px solid var(--hintergrund);
+}
+
+/* --- Plan --- */
+.plan-rahmen {
+  position: relative;        /* für die Zoom-Knöpfe in der Ecke */
+  background: var(--flaeche);
+  border: 1px solid var(--linie);
+  border-radius: 8px;
+  overflow: hidden;
+}
+#plan {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 78vh;          /* auf dem Handy bleibt Platz zum Scrollen */
+  touch-action: pan-y;       /* ungezoomt: ein Finger scrollt die Seite */
+  cursor: zoom-in;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#plan.gezoomt {
+  touch-action: none;        /* gezoomt: ein Finger verschiebt den Plan */
+  cursor: grab;
+}
+
+/* Zoom-Knöpfe unten rechts im Plan */
+.zoom-knoepfe {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  gap: 6px;
+}
+.zoom-knoepfe button {
+  width: 40px;
+  height: 40px;
+  font: 600 1.3rem/1 var(--schrift);
+  border: 1px solid var(--glas-rand);
+  border-radius: 10px;
+  /* Glas: der Plan scheint verschwommen durch, die Knöpfe verdecken ihn nicht */
+  background: var(--glas);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  color: var(--text);
+  box-shadow: 0 2px 8px var(--schatten);
+  cursor: pointer;
+}
+
+/* SVG-Teile (Größen in Metern) */
+.gang       { stroke: var(--gang); stroke-width: 4; stroke-linecap: round; }
+.route      { stroke: var(--akzent); stroke-width: 1.4; stroke-linecap: round; }
+.raum       { fill: var(--raum); stroke: var(--text-leise); stroke-width: 0.25; }
+.raum-nr    { font: 700 3px var(--schrift-nr); fill: var(--text); text-anchor: middle; }
+.raum-name  { font: 2.3px var(--schrift); fill: var(--text-leise); text-anchor: middle; }
+.symbol     { fill: var(--flaeche); stroke: var(--text); stroke-width: 0.3; }
+.symbol-text { font: 700 3px var(--schrift); fill: var(--text); text-anchor: middle; }
+/* Start grün, Ziel rot umrandet (gilt für Räume und Symbole) */
+.start      { stroke: var(--start); stroke-width: 0.9; }
+.ziel       { stroke: var(--ziel); stroke-width: 0.9; }
+/* Hinweis "↑ 1. OG": mit Rand in Hintergrundfarbe, damit er auch über Linien lesbar ist */
+/* Plan mit Hintergrundbild */
+.plan-hell   { fill: var(--plan-hell); }
+.plan-mittel { fill: var(--plan-mittel); }
+.plan-dunkel { fill: var(--plan-dunkel); }
+.raum-label { font: 700 3px var(--schrift-nr); fill: var(--text); text-anchor: middle;
+              stroke: var(--flaeche); stroke-width: 0.8; paint-order: stroke; }
+.route-bild { stroke-width: 6px; vector-effect: non-scaling-stroke; }
+.marke      { stroke: var(--flaeche); stroke-width: 0.6; }
+.marke.start { fill: var(--start); }
+.marke.ziel  { fill: var(--ziel); }
+.kante      { stroke: var(--graph); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.knoten-punkt { fill: var(--graph); }
+.knoten-punkt.raum { fill: var(--start); }
+.knoten-punkt.treppe, .knoten-punkt.aufzug { fill: var(--ziel); }
+.knoten-id  { font: 700 1.6px var(--schrift-nr); fill: var(--text); stroke: var(--flaeche); stroke-width: 0.4; paint-order: stroke; }
+.wechsel    { font: 700 2.6px var(--schrift); fill: var(--akzent); stroke: var(--flaeche); stroke-width: 0.8; paint-order: stroke; }
+
+/* --- Legende unter der Meldung --- */
+.legende { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; font-size: 0.85rem; color: var(--text-leise); }
+.punkt { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 2px solid; margin-right: 4px; vertical-align: -1px; }
+.punkt.gruen { border-color: var(--start); }
+.punkt.rot { border-color: var(--ziel); }
+.strich { display: inline-block; width: 18px; height: 4px; border-radius: 2px; background: var(--akzent); margin-right: 4px; vertical-align: 2px; }
+
+/* --- Textanleitung --- */
+.anleitung {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: schritt;
+  display: grid;
+  gap: 6px;
+}
+.anleitung li { counter-increment: schritt; }
+.anleitung button {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid var(--linie);
+  border-radius: 6px;
+  background: var(--flaeche);
+  color: var(--text-leise);
+  cursor: pointer;
+}
+.anleitung button::before {
+  content: counter(schritt);
+  flex-shrink: 0;
+  width: 1.6em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-leise);
+}
+.anleitung .schritt-stock { margin-left: auto; }
+/* Schritte auf dem gerade gezeigten Stockwerk sind kräftiger */
+.anleitung li.aktiv button { color: var(--text); border-color: var(--text-leise); }
+.anleitung li.aktiv button::before { color: var(--akzent); }
+
+/* --- Werkzeug unter dem Plan: Graph zeigen + Koordinaten --- */
+.werkzeug { display: grid; gap: 6px; margin-top: 10px; font-size: 0.9rem; color: var(--text-leise); }
+.koordinaten { margin: 0; font-family: var(--schrift-nr); font-size: 0.85rem; color: var(--text); }
+
+/* --- Rücksicht auf Einstellungen am Gerät --- */
+/* "Bewegung reduzieren": keine Übergänge (zoom.js springt dann auch direkt) */
+@media (prefers-reduced-motion: reduce) {
+  button { transition: none; }
+}
+/* "Transparenz reduzieren" oder "Mehr Kontrast": Knöpfe nicht durchscheinend */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .zoom-knoepfe button {
+    background: var(--flaeche);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: var(--text-leise);
+  }
 }

@@ -10,18 +10,75 @@ ohne Server, ohne Datenbank, ohne Build-Schritt.
 ```
 index.html        Die Seite (lädt alle Skripte in fester Reihenfolge)
 css/style.css     Aussehen / Handy-Layout
-js/data.js        NUR Daten: Stockwerke, Knoten, Kanten
+js/data.js        NUR Daten: Stockwerke, Knoten, Kanten (echtes EG, Entwurf)
+js/testdaten.js   Erfundene Testdaten (EG + 1. Stock) zum Ausprobieren
+plaene/           Grundrisse als Vektorgrafik in .js-Dateien (bleiben beim Zoomen scharf)
 js/graph.js       Hilfsfunktionen: Nachbarliste, Datenprüfung
 js/dijkstra.js    Dijkstra-Algorithmus
-js/astar.js       A*-Algorithmus            (Etappe 4)
-js/plan.js        SVG-Grundriss + Route     (Etappe 2)
-js/anleitung.js   Textbeschreibung der Route (Etappe 2/3)
+js/astar.js       A*-Algorithmus (Luftlinie als Heuristik)
+js/plan.js        SVG-Grundriss + Route
+js/zoom.js        Zoomen und Verschieben des Plans
+js/suche.js       Suche mit Autovervollständigung
+js/anleitung.js   Textbeschreibung der Route
 js/app.js         Verbindet alles mit der Oberfläche
 ```
 
 ## Etappen
 
 1. Daten + Dijkstra, Ausgabe in der Konsole ✅
-2. SVG-Anzeige des Grundrisses mit Route
-3. Suche mit Autovervollständigung + Stockwerke
-4. A* (umschaltbar) + Barrierefrei-Option
+2. SVG-Anzeige des Grundrisses mit Route ✅
+3. Suche mit Autovervollständigung + Stockwerke + Textanleitung ✅
+4. A* (umschaltbar) + Barrierefrei-Option ✅
+
+Danach dazugekommen: echte Grundrisse (EG, 2. OG West), scharfes Zoomen,
+Modus „Auto“ (das Navi wählt den Algorithmus) und „Nächstes WC“.
+
+## Nächstes WC – und warum hier Dijkstra gewinnt
+
+Knoten mit `kategorie: "wc"` in `data.js` sind WCs. „Nächstes WC“ sucht das
+nächstgelegene davon (`dijkstraZumNaechsten` in `dijkstra.js`): Dijkstra
+macht Knoten nach Entfernung fertig, das erste WC ist also das nächste.
+A* braucht ein festes Ziel und muss jedes WC einzeln suchen
+(`astarZumNaechsten` in `astar.js`). Über alle Startpunkte untersucht
+Dijkstra dabei 1196 Knoten, A* 5628. Auto nimmt deshalb bei mehreren
+möglichen Zielen Dijkstra, bei nur einem A*.
+
+## Daten
+
+`js/data.js` enthält einen **Entwurf** aus zwei Quellen:
+
+- **EG**: Grundriss der Architekten (braun-architekten.de), mit `potrace`
+  in eine Vektorgrafik umgewandelt (`plaene/grundriss_eg.js`); der Teil
+  des Max-Gymnasiums ist blass.
+- **2. OG, Westflügel**: Räume und Nummern vom Flucht- und Rettungsplan
+  („OG2_OVM_15“ → „215“). Als Grundriss dient der EG-Plan mit neuen
+  Beschriftungen (`plaene/grundriss_og2.js`), weil die Wände übereinander liegen.
+- Nur der OvM-Teil (Westflügel, Mensa-Westhälfte, MINT-Tower);
+  der Ostteil gehört zum Max-Gymnasium und ist nicht enthalten.
+- **3. OG, Westflügel**: Räume 319–326 vom Fluchtplan („OG3_OVM_22“ → „322“),
+  mit Aufzug und Turmtreppe am Südende (`plaene/grundriss_og3.js`).
+- Das 1. OG fehlt noch; Treppen und Aufzug führen vorerst direkt vom EG nach oben.
+
+- Der EG-Plan hat keine Raumnummern: die ids (W1, MU1, ES1 …) sind Platzhalter.
+- Maßstab geschätzt über die Raumflächen: 12,5 Bildpixel = 1 m.
+- Mit „Graph zeigen“ siehst du alle Knoten und Kanten über dem Bild und
+  kannst durch Antippen x/y-Koordinaten für neue Knoten ablesen.
+
+**Bildrechte:** Der Grundriss stammt von der Website der Architekten.
+Für ein öffentliches Repo vorher um Erlaubnis fragen oder das Repo privat halten.
+
+## Flüssige Bedienung (nach dem Skill „apple-design“)
+
+Ideen aus Apples Design-Vorträgen, umgesetzt ohne Bibliothek in `js/zoom.js`
+und `css/style.css`:
+
+- **Feder statt fester Animation:** Zoom-Knöpfe und Auto-Zoom gleiten weich
+  ans Ziel, starten immer beim aktuellen Zustand und lassen sich jederzeit
+  mit dem Finger anhalten.
+- **Schwung:** Weggeschnippt gleitet der Plan weiter und bremst ab.
+- **Gummiband:** Über den Rand gezogen gibt der Plan nach und federt zurück.
+- **Sofortiges Feedback:** Knöpfe reagieren schon beim Drücken, ohne die
+  Verzögerung, mit der Handys auf ein Doppeltippen warten.
+- **Glas-Knöpfe** über dem Plan; bei „Transparenz reduzieren“ oder
+  „Mehr Kontrast“ werden sie undurchsichtig.
+- **„Bewegung reduzieren“** am Gerät: keine Animationen, sofort das Ergebnis.

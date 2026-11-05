@@ -1,45 +1,427 @@
 // =====================================================================
 // app.js – Steuert die Webapp
 // ---------------------------------------------------------------------
-// Etappe 1: Noch keine Oberfläche, nur Ausgaben in der Konsole (F12).
+// Verbindet Eingabe, Algorithmus, Plan, Stockwerk-Knöpfe und Anleitung.
 // =====================================================================
 
-// Berechnet eine Route und schreibt das Ergebnis in die Konsole.
-// Du kannst diese Funktion auch selbst in der Konsole aufrufen:
-//   testeRoute("E0", "R004")
-function testeRoute(startId, zielId) {
-  const start = findeKnoten(GEBAEUDE, startId);
-  const ziel = findeKnoten(GEBAEUDE, zielId);
+const planSvg = document.getElementById("plan");
+const meldung = document.getElementById("meldung");
+const startFeld = document.getElementById("start");
+const zielFeld = document.getElementById("ziel");
+const stockwerkLeiste = document.getElementById("stockwerke");
+const anleitungListe = document.getElementById("anleitung");
+const vergleich = document.getElementById("vergleich");
+const barrierefreiFeld = document.getElementById("barrierefrei");
+const graphFeld = document.getElementById("graph-zeigen");
+const koordinaten = document.getElementById("koordinaten");
 
-  if (!start || !ziel) {
-    console.error("Unbekannter Raum: " + (!start ? startId : zielId));
-    return;
-  }
+// Die beiden Algorithmen. Beide haben dieselben Parameter und dieselbe
+// Rückgabe – deshalb kann man sie einfach austauschen.
+const ALGORITHMEN = {
+  dijkstra: { name: "Dijkstra", funktion: dijkstra },
+  astar:    { name: "A*",       funktion: astar }
+};
 
-  const ergebnis = dijkstra(GEBAEUDE, startId, zielId);
+// Modus "Auto": Das Navi entscheidet selbst.
+//   A* ist schneller und findet denselben Weg – aber nur, wenn die
+//   Luftlinie nie länger ist als der echte Weg. Ist in data.js eine Kante
+//   kürzer als die Luftlinie (z. B. Tippfehler), nehmen wir Dijkstra,
+//   der braucht keine Schätzung und ist immer richtig.
+// Die Daten ändern sich nicht, also reicht es, das einmal zu prüfen.
+const AUTO_WAHL = luftlinieIstSicher(GEBAEUDE) ? "astar" : "dijkstra";
+const AUTO_GRUND = AUTO_WAHL === "astar"
+  ? "Luftlinie passt zu allen Kanten, A* ist schneller"
+  : "eine Kante ist kürzer als die Luftlinie, A* wäre unsicher";
 
-  if (ergebnis === null) {
-    console.error("Kein Weg gefunden von " + start.name + " nach " + ziel.name +
-      ". Diese Räume sind nicht miteinander verbunden.");
-    return;
-  }
-
-  // ids in lesbare Namen umwandeln
-  const namen = ergebnis.weg.map(function (id) {
-    return findeKnoten(GEBAEUDE, id).name;
-  });
-
-  console.log(
-    "Route " + start.name + " → " + ziel.name + ": " + ergebnis.laenge + " m" +
-    " (" + ergebnis.besucht + " Knoten besucht)\n   " + namen.join(" → ")
-  );
-  return ergebnis;
+// Ist "Auto" angeklickt?
+function istAuto() {
+  return document.querySelector('input[name="algo"]:checked').value === "auto";
 }
 
-// Beim Laden der Seite: Daten prüfen und ein paar Testrouten ausgeben.
+// Welcher Algorithmus rechnet? ("dijkstra" oder "astar")
+function gewaehlterAlgorithmus() {
+  return istAuto() ? AUTO_WAHL : document.querySelector('input[name="algo"]:checked').value;
+}
+
+// Was gerade angezeigt wird
+let aktuellesStockwerk = 0;
+let aktuellerWeg = null;
+
+// Zeigt einen Text im Meldungsfeld. art: "ok" oder "fehler"
+function zeigeMeldung(text, art) {
+  meldung.textContent = text;
+  meldung.className = "meldung " + art;
+}
+
+// Welche Stockwerke kommen in der Route vor?
+function stockwerkeDerRoute() {
+  if (!aktuellerWeg) return [];
+  return aktuellerWeg.map(function (id) { return findeKnoten(GEBAEUDE, id).stockwerk; });
+}
+
+// Zeichnet die Knöpfe "EG", "1. OG", ... und markiert das aktuelle.
+// Stockwerke, durch die die Route führt, bekommen einen Punkt.
+function zeichneStockwerkKnoepfe() {
+  stockwerkLeiste.innerHTML = "";
+  const routenStockwerke = stockwerkeDerRoute();
+
+  GEBAEUDE.stockwerke.forEach(function (s) {
+    const knopf = document.createElement("button");
+    knopf.type = "button";
+    knopf.textContent = s.kurz;
+    knopf.setAttribute("aria-pressed", s.nummer === aktuellesStockwerk ? "true" : "false");
+    if (routenStockwerke.indexOf(s.nummer) !== -1) knopf.classList.add("mit-route");
+    knopf.addEventListener("click", function () { zeigeStockwerk(s.nummer, true); });
+    stockwerkLeiste.appendChild(knopf);
+  });
+}
+
+// Schaltet auf ein Stockwerk um und zeichnet alles neu.
+// aufRouteZoomen = true: danach so zoomen, dass man die Route gut sieht.
+function zeigeStockwerk(nummer, aufRouteZoomen) {
+  aktuellesStockwerk = nummer;
+  zeichnePlan(planSvg, GEBAEUDE, nummer, aktuellerWeg, { graph: graphFeld.checked });
+  zoomNeuerPlan();
+  if (aufRouteZoomen) zoomAufRoute(nummer);
+  zeichneStockwerkKnoepfe();
+
+  // Schritte des aktuellen Stockwerks hervorheben
+  Array.prototype.forEach.call(anleitungListe.children, function (li) {
+    li.classList.toggle("aktiv", Number(li.dataset.stockwerk) === nummer);
+  });
+}
+
+// Zoomt auf den Teil der Route, der auf diesem Stockwerk liegt.
+// Ohne Route: ganzen Plan zeigen.
+function zoomAufRoute(nummer) {
+  const hier = (aktuellerWeg || [])
+    .map(function (id) { return findeKnoten(GEBAEUDE, id); })
+    .filter(function (k) { return k.stockwerk === nummer; });
+  if (hier.length === 0) {
+    zoomZuruecksetzen();
+    return;
+  }
+  const xs = hier.map(function (k) { return k.x; });
+  const ys = hier.map(function (k) { return k.y; });
+  // Mindestens 30 x 30 m zeigen, damit man bei kurzen Wegen die Umgebung sieht
+  const mx = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2;
+  const my = (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2;
+  const halbB = Math.max(15, (Math.max.apply(null, xs) - Math.min.apply(null, xs)) / 2);
+  const halbH = Math.max(15, (Math.max.apply(null, ys) - Math.min.apply(null, ys)) / 2);
+  zoomAufBereich(mx - halbB, my - halbH, mx + halbB, my + halbH, 8);
+}
+
+// Schreibt die Textanleitung. Antippen eines Schritts zeigt sein Stockwerk.
+function zeigeAnleitung(schritte) {
+  anleitungListe.innerHTML = "";
+  schritte.forEach(function (schritt) {
+    const li = document.createElement("li");
+    li.dataset.stockwerk = schritt.stockwerk;
+
+    const knopf = document.createElement("button");
+    knopf.type = "button";
+    knopf.textContent = schritt.text;
+    const stock = document.createElement("span");
+    stock.className = "schritt-stock";
+    stock.textContent = findeStockwerk(GEBAEUDE, schritt.stockwerk).kurz;
+    knopf.appendChild(stock);
+    knopf.addEventListener("click", function () { zeigeStockwerk(schritt.stockwerk, true); });
+
+    li.appendChild(knopf);
+    anleitungListe.appendChild(li);
+  });
+}
+
+// Liest die Eingabefelder, berechnet die Route und zeigt alles an.
+function berechneRoute() {
+  const startId = idAusEingabe(GEBAEUDE, startFeld, false);
+  const zielId = idAusEingabe(GEBAEUDE, zielFeld, true);
+
+  aktuellerWeg = null;
+  zeigeAnleitung([]);
+  vergleich.innerHTML = "";
+
+  if (!startId || !zielId) {
+    const feld = !startId ? startFeld : zielFeld;
+    zeigeMeldung(feld.value.trim() === ""
+      ? "Bitte gib " + (feld === startFeld ? "einen Start" : "ein Ziel") + " ein."
+      : "„" + feld.value.trim() + "“ wurde nicht eindeutig gefunden. Wähle einen Vorschlag aus der Liste.",
+      "fehler");
+    zeigeStockwerk(aktuellesStockwerk, true);
+    return;
+  }
+
+  // Kategorien ("Nächstes WC") haben eine id mit @ vorne
+  if (startId.charAt(0) === "@") {
+    zeigeMeldung("„" + startFeld.value + "“ geht nur als Ziel. Wähle als Start einen Ort.", "fehler");
+    zeigeStockwerk(aktuellesStockwerk, true);
+    return;
+  }
+
+  const start = findeKnoten(GEBAEUDE, startId);
+  setzeEingabe(startFeld, start);
+  merkeStandort(startId);
+  const optionen = { barrierefrei: barrierefreiFeld.checked };
+
+  if (zielId.charAt(0) === "@") {
+    const kategorie = kategorieKnoten(GEBAEUDE).find(function (k) { return k.id === zielId; });
+    berechneNaechstes(start, kategorie, optionen);
+    return;
+  }
+
+  const ziel = findeKnoten(GEBAEUDE, zielId);
+  setzeEingabe(zielFeld, ziel);
+
+  const algo = gewaehlterAlgorithmus();
+  const ergebnis = ALGORITHMEN[algo].funktion(GEBAEUDE, startId, zielId, optionen);
+
+  if (ergebnis === null) {
+    // Gibt es wenigstens einen Weg MIT Treppen? Dann sagen wir das dazu.
+    const mitTreppen = optionen.barrierefrei && dijkstra(GEBAEUDE, startId, zielId, {});
+    let text = mitTreppen
+      ? "Ohne Treppen und Stufen gibt es keinen Weg von " + anzeigeName(start) + " nach " +
+        anzeigeName(ziel) + "."
+      : "Von " + anzeigeName(start) + " nach " + anzeigeName(ziel) +
+        " gibt es keinen Weg. Die beiden Orte sind im Plan nicht verbunden.";
+
+    // Start ist ein Eingang mit Stufen? Dann Eingänge vorschlagen, von denen
+    // aus das Ziel barrierefrei erreichbar ist.
+    if (mitTreppen && start.typ === "eingang") {
+      const andere = GEBAEUDE.knoten.filter(function (k) {
+        return k.typ === "eingang" && k.id !== startId &&
+          dijkstra(GEBAEUDE, k.id, zielId, optionen) !== null;
+      });
+      if (andere.length > 0) {
+        text += " Barrierefrei geht es über: " +
+          andere.map(function (k) { return k.name; }).join(", ") + ".";
+      }
+    }
+    if (mitTreppen) text += " Schalte „Barrierefrei“ aus, um den Weg mit Treppe zu sehen.";
+
+    zeigeMeldung(text, "fehler");
+    zeigeStockwerk(start.stockwerk, true);
+    return;
+  }
+
+  zeigeVergleich(startId, zielId, optionen, algo);
+  aktuellerWeg = ergebnis.weg;
+  // ca. 70 m pro Minute zu Fuß
+  const minuten = Math.max(1, Math.round(ergebnis.laenge / 70));
+  zeigeMeldung(ergebnis.laenge + " m · ca. " + minuten + " Min. zu Fuß", "ok");
+  zeigeAnleitung(erstelleAnleitung(GEBAEUDE, ergebnis.weg));
+  zeigeStockwerk(start.stockwerk, true); // Plan vom Start zeigen, auf Route zoomen
+
+  console.log(ALGORITHMEN[algo].name + ":", ergebnis);
+}
+
+// Ziel ist eine Kategorie, z. B. "Nächstes WC": den nächstgelegenen
+// passenden Ort suchen. So entscheidet Auto:
+//   - mehrere mögliche Ziele -> Dijkstra: findet das nächste in EINER
+//     Suche. A* braucht für seine Luftlinien-Schätzung EIN festes Ziel
+//     und müsste jedes einzeln suchen.
+//   - nur ein mögliches Ziel (z. B. das einzige barrierefreie WC)
+//     -> A*, wie bei einem normalen Ziel (wenn die Luftlinie sicher ist).
+function berechneNaechstes(start, kategorie, optionen) {
+  setzeEingabe(zielFeld, kategorie);
+
+  // Welche Orte passen? Bei "Barrierefrei" nur rollstuhlgerechte.
+  function passt(k) {
+    return k.kategorie === kategorie.kategorie && (!optionen.barrierefrei || k.barrierefrei === true);
+  }
+
+  const anzahlZiele = GEBAEUDE.knoten.filter(passt).length;
+  const algo = !istAuto() ? gewaehlterAlgorithmus() : (anzahlZiele === 1 ? AUTO_WAHL : "dijkstra");
+  const d = dijkstraZumNaechsten(GEBAEUDE, start.id, passt, optionen);
+  const a = astarZumNaechsten(GEBAEUDE, start.id, passt, optionen);
+  const ergebnis = algo === "dijkstra" ? d : a;
+
+  if (ergebnis === null) {
+    zeigeMeldung("Von " + anzeigeName(start) + " aus ist kein Ziel für „" + kategorie.name + "“" +
+      (optionen.barrierefrei ? " barrierefrei" : "") + " erreichbar.", "fehler");
+    zeigeStockwerk(start.stockwerk, true);
+    return;
+  }
+
+  const ziel = findeKnoten(GEBAEUDE, ergebnis.weg[ergebnis.weg.length - 1]);
+  aktuellerWeg = ergebnis.weg;
+  const minuten = Math.max(1, Math.round(ergebnis.laenge / 70));
+  zeigeMeldung(kategorie.name + ": " + anzeigeName(ziel) + " · " + ergebnis.laenge +
+    " m · ca. " + minuten + " Min. zu Fuß", "ok");
+
+  // Vergleich: Dijkstra braucht 1 Suche, A* eine pro passendem Ort
+  vergleich.innerHTML = "";
+  const astarText = a.suchen === 1 ? "1 Suche" : a.suchen + " Suchen, eine pro Ziel";
+  [["dijkstra", d, "1 Suche"], ["astar", a, astarText]].forEach(function (z) {
+    const zeile = document.createElement("span");
+    zeile.className = z[0] === algo ? "gewaehlt" : "";
+    zeile.textContent = ALGORITHMEN[z[0]].name + ": " + z[1].besucht + " Knoten untersucht (" + z[2] + ")";
+    vergleich.appendChild(zeile);
+  });
+  if (istAuto()) {
+    const info = document.createElement("span");
+    info.textContent = anzahlZiele === 1
+      ? "Auto: " + ALGORITHMEN[algo].name + " gewählt (nur ein mögliches Ziel)"
+      : "Auto: Dijkstra gewählt (" + anzahlZiele + " mögliche Ziele – A* braucht ein festes Ziel)";
+    vergleich.appendChild(info);
+  }
+
+  zeigeAnleitung(erstelleAnleitung(GEBAEUDE, ergebnis.weg));
+  zeigeStockwerk(start.stockwerk, true);
+  console.log(ALGORITHMEN[algo].name + " (" + kategorie.name + "):", ergebnis);
+}
+
+// Rechnet die Route mit BEIDEN Algorithmen und zeigt, wie viele Knoten
+// jeder untersuchen musste. Beide müssen dieselbe Länge finden!
+function zeigeVergleich(startId, zielId, optionen, algo) {
+  const d = dijkstra(GEBAEUDE, startId, zielId, optionen);
+  const a = astar(GEBAEUDE, startId, zielId, optionen);
+
+  vergleich.innerHTML = "";
+  [["dijkstra", d], ["astar", a]].forEach(function (paar) {
+    const zeile = document.createElement("span");
+    zeile.className = paar[0] === algo ? "gewaehlt" : "";
+    zeile.textContent = ALGORITHMEN[paar[0]].name + ": " + paar[1].besucht + " Knoten untersucht";
+    vergleich.appendChild(zeile);
+  });
+
+  if (istAuto()) {
+    const info = document.createElement("span");
+    info.textContent = "Auto: " + ALGORITHMEN[algo].name + " gewählt (" + AUTO_GRUND + ")";
+    vergleich.appendChild(info);
+  }
+
+  if (d.laenge !== a.laenge) {
+    const warnung = document.createElement("span");
+    warnung.className = "warnung";
+    warnung.textContent = "Achtung: unterschiedliche Längen (" + d.laenge + " m / " + a.laenge +
+      " m). Prüfe in data.js, ob eine Kante kürzer als die Luftlinie ist.";
+    vergleich.appendChild(warnung);
+  }
+}
+
+// Formular abschicken (Knopf oder Enter-Taste) → Route berechnen
+document.getElementById("suche").addEventListener("submit", function (e) {
+  e.preventDefault(); // Seite nicht neu laden
+  berechneRoute();
+});
+
+// Algorithmus oder "Barrierefrei" geändert → sofort neu berechnen
+document.querySelectorAll('input[name="algo"]').forEach(function (feld) {
+  feld.addEventListener("change", berechneRoute);
+});
+barrierefreiFeld.addEventListener("change", berechneRoute);
+
+// "Graph zeigen": Knoten und Kanten einblenden (zum Prüfen der Daten)
+graphFeld.addEventListener("change", function () {
+  koordinaten.hidden = !graphFeld.checked;
+  zeigeStockwerk(aktuellesStockwerk, false); // Zoom beibehalten
+});
+
+// Antippen des Plans bei "Graph zeigen": x/y in Metern anzeigen.
+// So findest du die Koordinaten für neue Knoten in data.js.
+planSvg.addEventListener("click", function (e) {
+  if (zoomWarGeste()) return; // war Verschieben/Zoomen, kein Antippen
+  if (!standortWaehlen && !graphFeld.checked) return;
+
+  // Bildschirm-Pixel in SVG-Koordinaten (= Meter) umrechnen
+  const p = zoomPunkt(e.clientX, e.clientY);
+  const naechster = naechsterKnoten(p);
+
+  // "Standort im Plan wählen": angetippten Ort als Start nehmen
+  if (standortWaehlen) {
+    standortModus(false);
+    if (naechster) {
+      setzeEingabe(startFeld, naechster);
+      berechneRoute();
+    }
+    return;
+  }
+
+  koordinaten.textContent = "x: " + p.x.toFixed(1) + ", y: " + p.y.toFixed(1) +
+    (naechster ? "  ·  nächster Knoten: " + naechster.id + " (" +
+      luftlinie(naechster, p).toFixed(1) + " m entfernt)" : "");
+});
+
+// Sucht den Knoten auf dem aktuellen Stockwerk, der dem Punkt p am
+// nächsten liegt (oder null, wenn es dort keine Knoten gibt).
+function naechsterKnoten(p) {
+  let naechster = null;
+  GEBAEUDE.knoten.forEach(function (k) {
+    if (k.stockwerk !== aktuellesStockwerk) return;
+    if (!naechster || luftlinie(k, p) < luftlinie(naechster, p)) naechster = k;
+  });
+  return naechster;
+}
+
+// ----- Standort im Plan wählen -----
+// Knopf drücken, dann in den Plan tippen: Der nächste Ort wird Start.
+let standortWaehlen = false;
+const standortKnopf = document.getElementById("standort-knopf");
+
+function standortModus(an) {
+  standortWaehlen = an;
+  standortKnopf.setAttribute("aria-pressed", an ? "true" : "false");
+  planSvg.classList.toggle("standort-modus", an);
+  if (an) {
+    zeigeMeldung("Tippe im Plan auf die Stelle, an der du gerade bist. " +
+      "Wähle vorher oben das richtige Stockwerk.", "ok");
+  }
+}
+standortKnopf.addEventListener("click", function () {
+  standortModus(!standortWaehlen);
+  if (standortWaehlen) planSvg.scrollIntoView({ behavior: "smooth", block: "center" });
+});
+
+// ----- Letzten Standort merken -----
+// localStorage speichert Text im Browser dieses Handys – auch nach dem
+// Schließen. try/catch, weil das z. B. im privaten Modus verboten sein kann.
+const SPEICHER_SCHLUESSEL = "schulnavi-standort";
+
+function merkeStandort(id) {
+  try { localStorage.setItem(SPEICHER_SCHLUESSEL, id); } catch (fehler) { /* egal */ }
+}
+
+function gemerkterStandort() {
+  try {
+    const id = localStorage.getItem(SPEICHER_SCHLUESSEL);
+    return id ? findeKnoten(GEBAEUDE, id) : null; // null, falls es den Ort nicht mehr gibt
+  } catch (fehler) {
+    return null;
+  }
+}
+
+// Knopf ⇅: Start und Ziel tauschen
+document.getElementById("tauschen").addEventListener("click", function () {
+  const s = { value: startFeld.value, id: startFeld.dataset.id };
+  startFeld.value = zielFeld.value;
+  zielFeld.value = s.value;
+  if (zielFeld.dataset.id) startFeld.dataset.id = zielFeld.dataset.id; else delete startFeld.dataset.id;
+  if (s.id) zielFeld.dataset.id = s.id; else delete zielFeld.dataset.id;
+  berechneRoute();
+});
+
+// Beim Start: Daten prüfen, Zoom und Suche einrichten, Beispielroute zeigen
 pruefeDaten(GEBAEUDE);
-console.log("=== Testrouten (Dijkstra) ===");
-testeRoute("E0", "R004");    // Eingang → Physiksaal: 90 m
-testeRoute("R001", "R003");  // Sekretariat → Bibliothek: 60 m
-testeRoute("R002", "R002");  // Start = Ziel: 0 m
-testeRoute("E0", "R099");    // nicht verbunden → Fehlermeldung
+richteZoomEin(planSvg, document.getElementById("zoom-rein"),
+  document.getElementById("zoom-raus"), document.getElementById("zoom-ganz"));
+richteSucheEin(GEBAEUDE, startFeld, document.getElementById("start-liste"), false);
+richteSucheEin(GEBAEUDE, zielFeld, document.getElementById("ziel-liste"), true);
+
+// Schnellziel-Knöpfe ("Nächstes WC" ...) aus den Kategorien in data.js
+kategorieKnoten(GEBAEUDE).forEach(function (kategorie) {
+  const knopf = document.createElement("button");
+  knopf.type = "button";
+  knopf.textContent = kategorie.name;
+  knopf.addEventListener("click", function () {
+    setzeEingabe(zielFeld, kategorie);
+    berechneRoute();
+  });
+  document.getElementById("schnellziele").appendChild(knopf);
+});
+// Start: der zuletzt benutzte Standort – sonst der erste Eingang.
+// Ziel (Beispiel): der letzte Raum aus data.js.
+const ersterEingang = GEBAEUDE.knoten.find(function (k) { return k.typ === "eingang"; });
+const raeume = GEBAEUDE.knoten.filter(function (k) { return k.typ === "raum"; });
+setzeEingabe(startFeld, gemerkterStandort() || ersterEingang || GEBAEUDE.knoten[0]);
+setzeEingabe(zielFeld, raeume[raeume.length - 1] || GEBAEUDE.knoten[1]);
+berechneRoute();
