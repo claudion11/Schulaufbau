@@ -89,7 +89,11 @@ Die Knoten in `data.js` (Räume, Flurpunkte) sind nur grob platziert. Eine
 gerade Kante zwischen ihnen kann durch eine Wand gehen. Deshalb gibt es
 **Wegpunkte** (`id: "w_..."`, Typ `flur`): Sie wurden automatisch berechnet,
 indem auf dem Grundriss mit A* ein Weg um die Wände herum und durch die
-Türen gesucht wurde (Pixel statt Räume als Knoten). Für die Textanleitung
+Türen gesucht wurde (Pixel statt Räume als Knoten). Dazu kommen
+**Sichtverbindungen**: Flur- und Wegpunkte, die sich ohne Wand dazwischen
+sehen, sind direkt verbunden – so nimmt die Route keine Zickzack-Umwege.
+Flurpunkte, die in einer Wand lagen, wurden ein Stück freigerückt.
+Für die Textanleitung
 werden kleine Knicke unter 3 m geglättet (`GLAETTEN_M` in `anleitung.js`).
 
 ## Tablet und PC
