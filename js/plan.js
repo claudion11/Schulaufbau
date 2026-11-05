@@ -138,10 +138,17 @@ function zeichnePlan(svg, daten, stockwerk, weg, optionen) {
     for (let i = 0; i < weg.length - 1; i++) {
       const a = findeKnoten(daten, weg[i]);
       const b = findeKnoten(daten, weg[i + 1]);
-      if (a.stockwerk === stockwerk && b.stockwerk !== stockwerk) {
-        const pfeil = b.stockwerk > a.stockwerk ? "↑ " : "↓ ";
+      // Nur wo man auf dieses Stockwerk gelaufen ist (nicht beim Durchfahren)
+      const gelaufen = i === 0 || findeKnoten(daten, weg[i - 1]).stockwerk === stockwerk;
+      if (a.stockwerk === stockwerk && b.stockwerk !== stockwerk && gelaufen) {
+        // Ziel-Stockwerk: mehrere Wechsel am Stück zählen als einer (EG -> 3. OG)
+        let j = i + 1;
+        while (j < weg.length - 1 &&
+          findeKnoten(daten, weg[j + 1]).stockwerk !== findeKnoten(daten, weg[j]).stockwerk) j++;
+        const zielStock = findeKnoten(daten, weg[j]).stockwerk;
+        const pfeil = zielStock > a.stockwerk ? "↑ " : "↓ ";
         const text = svgElement("text", { x: 3.8, y: 1, class: "wechsel" },
-          pfeil + findeStockwerk(daten, b.stockwerk).kurz);
+          pfeil + findeStockwerk(daten, zielStock).kurz);
         if (mitBild) {
           festeGruppe(svg, a.x, a.y).appendChild(text);
         } else {

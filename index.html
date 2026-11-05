@@ -7,6 +7,10 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <!-- Drei Bereiche: Bedienung, Karte, Schritte. Am Handy untereinander,
+       auf Tablet/PC steht die Karte rechts neben Bedienung und Schritten. -->
+  <div class="layout">
+  <section class="bedienung">
   <header>
     <h1>Schulnavi</h1>
     <p class="untertitel">Oskar-von-Miller-Gymnasium · EG, 2. + 3. OG West (Entwurf)</p>
@@ -46,7 +50,9 @@
 
   <p id="meldung" class="meldung"></p>
   <p id="vergleich" class="vergleich"></p>
+  </section>
 
+  <section class="karte">
   <div class="plan-kopf">
     <div id="stockwerke" class="stockwerke" aria-label="Stockwerk wählen"></div>
     <p class="legende"><span class="punkt gruen"></span>Start <span class="punkt rot"></span>Ziel <span class="strich"></span>Route</p>
@@ -65,8 +71,12 @@
     <label class="schalter"><input type="checkbox" id="graph-zeigen"> Graph zeigen (Knoten, Kanten, Koordinaten)</label>
     <p id="koordinaten" class="koordinaten" hidden>Tippe in den Plan, um x/y in Metern zu sehen.</p>
   </div>
+  </section>
 
+  <section class="schritte">
   <ol id="anleitung" class="anleitung"></ol>
+  </section>
+  </div>
 
   <!-- Reihenfolge wichtig: erst die Daten und Grundrisse, dann die Hilfsfunktionen,
        dann die Algorithmen, Zeichnen, Suche und Anleitung,
