@@ -92,9 +92,16 @@ läuft, wurde jede Verbindung automatisch auf dem Grundriss neu gelegt:
 1. Für jede Stelle im Plan wird der Abstand zur nächsten Wand berechnet.
 2. Eine Wegsuche (A* auf Pixeln) findet den Weg; Stellen nahe der Wand und
    außerhalb des Gebäudes sind „teuer“ – so bleibt der Weg in der Mitte.
-3. Der Weg wird zu wenigen Knickpunkten vereinfacht → Wegpunkte `w_…`.
-4. **Abkürzungen** (`v_…`) zwischen den Nachbarn eines Knotenpunkts und
-   **Kreuzungen** (`x_…`), wo sich zwei Wege berühren, verhindern Umwege.
+3. Der Weg wird zu möglichst **langen geraden Stücken** vereinfacht, die
+   nirgends näher an die Wand kommen als nötig → Wegpunkte `w_…`.
+   Treppen und Aufzüge liegen in ihrer Mitte; dort zählen Stufen und
+   Geländer nicht als Wand, damit der Weg gerade bis in die Mitte führt.
+   Die halbrunde Treppe im Erker Nordwest (Halle → Tür zum Pausenhof) hat
+   feste Punkte `s_…` auf ihrer Mittellinie; von der Tür geht es direkt
+   zum MINT-Tower, zum MINT-Eingang und in den Pausenhof.
+4. **Abkürzungen** (`v_…`) zwischen den Nachbarn eines Knotenpunkts,
+   **Kreuzungen** (`x_…`), wo sich zwei Wege berühren, und **gerade
+   Abkürzungen** zwischen nahen Wegpunkten verhindern Umwege und Knicke.
 
 Alle diese Punkte haben den Typ `flur` und erscheinen nicht in der Suche.
 Die Textanleitung glättet Knicke unter 3 m (`GLAETTEN_M` in `anleitung.js`).
