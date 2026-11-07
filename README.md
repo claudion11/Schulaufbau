@@ -96,9 +96,10 @@ läuft, wurde jede Verbindung automatisch auf dem Grundriss neu gelegt:
    nirgends näher an die Wand kommen als nötig → Wegpunkte `w_…`.
    Treppen und Aufzüge liegen in ihrer Mitte; dort zählen Stufen und
    Geländer nicht als Wand, damit der Weg gerade bis in die Mitte führt.
-   Die halbrunde Treppe im Erker Nordwest (Halle → Tür zum Pausenhof) hat
-   feste Punkte `s_…` auf ihrer Mittellinie; von der Tür geht es direkt
-   zum MINT-Tower, zum MINT-Eingang und in den Pausenhof.
+   Die halbrunde Treppe im Erker Nordwest (Halle → Pausenhof-Eingang
+   Nordwest) hat feste Punkte `s_…` auf ihrer Mittellinie und Stufen.
+   Der barrierefreie Zugang zum Pausenhof ist der Pausenhof-Eingang
+   Südwest mit Rampe, gegenüber vom Haupteingang.
 4. **Abkürzungen** (`v_…`) zwischen den Nachbarn eines Knotenpunkts,
    **Kreuzungen** (`x_…`), wo sich zwei Wege berühren, und **gerade
    Abkürzungen** zwischen nahen Wegpunkten verhindern Umwege und Knicke.
