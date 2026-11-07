@@ -83,18 +83,21 @@ und `css/style.css`:
   „Mehr Kontrast“ werden sie undurchsichtig.
 - **„Bewegung reduzieren“** am Gerät: keine Animationen, sofort das Ergebnis.
 
-## Wegpunkte – damit die Route nicht durch Wände geht
+## Wegpunkte – Route in der Flurmitte
 
-Die Knoten in `data.js` (Räume, Flurpunkte) sind nur grob platziert. Eine
-gerade Kante zwischen ihnen kann durch eine Wand gehen. Deshalb gibt es
-**Wegpunkte** (`id: "w_..."`, Typ `flur`): Sie wurden automatisch berechnet,
-indem auf dem Grundriss mit A* ein Weg um die Wände herum und durch die
-Türen gesucht wurde (Pixel statt Räume als Knoten). Dazu kommen
-**Sichtverbindungen**: Flur- und Wegpunkte, die sich ohne Wand dazwischen
-sehen, sind direkt verbunden – so nimmt die Route keine Zickzack-Umwege.
-Flurpunkte, die in einer Wand lagen, wurden ein Stück freigerückt.
-Für die Textanleitung
-werden kleine Knicke unter 3 m geglättet (`GLAETTEN_M` in `anleitung.js`).
+Die Knoten in `data.js` (Räume, Flurpunkte) sind nur grob platziert. Damit
+die Route nicht durch Wände geht und **parallel zum Gang** in der Flurmitte
+läuft, wurde jede Verbindung automatisch auf dem Grundriss neu gelegt:
+
+1. Für jede Stelle im Plan wird der Abstand zur nächsten Wand berechnet.
+2. Eine Wegsuche (A* auf Pixeln) findet den Weg; Stellen nahe der Wand und
+   außerhalb des Gebäudes sind „teuer“ – so bleibt der Weg in der Mitte.
+3. Der Weg wird zu wenigen Knickpunkten vereinfacht → Wegpunkte `w_…`.
+4. **Abkürzungen** (`v_…`) zwischen den Nachbarn eines Knotenpunkts und
+   **Kreuzungen** (`x_…`), wo sich zwei Wege berühren, verhindern Umwege.
+
+Alle diese Punkte haben den Typ `flur` und erscheinen nicht in der Suche.
+Die Textanleitung glättet Knicke unter 3 m (`GLAETTEN_M` in `anleitung.js`).
 
 ## Tablet und PC
 
