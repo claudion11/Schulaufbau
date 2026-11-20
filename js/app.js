@@ -329,22 +329,25 @@ graphFeld.addEventListener("change", function () {
 // So findest du die Koordinaten für neue Knoten in data.js.
 planSvg.addEventListener("click", function (e) {
   if (zoomWarGeste()) return; // war Verschieben/Zoomen, kein Antippen
-  if (!standortWaehlen && !graphFeld.checked) return;
+  if (!planWahl && !graphFeld.checked) return;
 
   // Bildschirm-Pixel in SVG-Koordinaten (= Meter) umrechnen
   const p = zoomPunkt(e.clientX, e.clientY);
-  const naechster = naechsterKnoten(p);
 
-  // "Standort im Plan wählen": angetippten Ort als Start nehmen
-  if (standortWaehlen) {
-    standortModus(false);
-    if (naechster) {
-      setzeEingabe(startFeld, naechster);
+  // "Start/Ziel im Plan wählen": angetippten Ort eintragen.
+  // Als Ziel nur echte Orte (Räume, Treppen ...), keine Flurpunkte.
+  if (planWahl) {
+    const feld = planWahl === "start" ? startFeld : zielFeld;
+    const ort = naechsterKnoten(p, planWahl === "ziel");
+    planWahlModus(null);
+    if (ort) {
+      setzeEingabe(feld, ort);
       berechneRoute();
     }
     return;
   }
 
+  const naechster = naechsterKnoten(p, false);
   koordinaten.textContent = "x: " + p.x.toFixed(1) + ", y: " + p.y.toFixed(1) +
     (naechster ? "  ·  nächster Knoten: " + naechster.id + " (" +
       luftlinie(naechster, p).toFixed(1) + " m entfernt)" : "");
@@ -352,33 +355,45 @@ planSvg.addEventListener("click", function (e) {
 
 // Sucht den Knoten auf dem aktuellen Stockwerk, der dem Punkt p am
 // nächsten liegt (oder null, wenn es dort keine Knoten gibt).
-function naechsterKnoten(p) {
+// ohneFlur = true: Flurpunkte überspringen, nur echte Orte.
+function naechsterKnoten(p, ohneFlur) {
   let naechster = null;
   GEBAEUDE.knoten.forEach(function (k) {
     if (k.stockwerk !== aktuellesStockwerk) return;
+    if (ohneFlur && k.typ === "flur") return;
     if (!naechster || luftlinie(k, p) < luftlinie(naechster, p)) naechster = k;
   });
   return naechster;
 }
 
-// ----- Standort im Plan wählen -----
-// Knopf drücken, dann in den Plan tippen: Der nächste Ort wird Start.
-let standortWaehlen = false;
-const standortKnopf = document.getElementById("standort-knopf");
+// ----- Start oder Ziel im Plan wählen -----
+// Knopf drücken, dann in den Plan tippen: Der nächste Ort wird Start
+// bzw. Ziel. planWahl ist null (aus), "start" oder "ziel".
+let planWahl = null;
+const startKnopf = document.getElementById("standort-knopf");
+const zielKnopf = document.getElementById("ziel-knopf");
 
-function standortModus(an) {
-  standortWaehlen = an;
-  standortKnopf.setAttribute("aria-pressed", an ? "true" : "false");
-  planSvg.classList.toggle("standort-modus", an);
-  if (an) {
+function planWahlModus(modus) {
+  planWahl = modus;
+  startKnopf.setAttribute("aria-pressed", modus === "start" ? "true" : "false");
+  zielKnopf.setAttribute("aria-pressed", modus === "ziel" ? "true" : "false");
+  planSvg.classList.toggle("standort-modus", modus !== null);
+  if (modus === "start") {
     zeigeMeldung("Tippe im Plan auf die Stelle, an der du gerade bist. " +
+      "Wähle vorher oben das richtige Stockwerk.", "ok");
+  } else if (modus === "ziel") {
+    zeigeMeldung("Tippe im Plan auf den Raum, zu dem du willst. " +
       "Wähle vorher oben das richtige Stockwerk.", "ok");
   }
 }
-standortKnopf.addEventListener("click", function () {
-  standortModus(!standortWaehlen);
-  if (standortWaehlen) planSvg.scrollIntoView({ behavior: "smooth", block: "center" });
-});
+function planWahlKnopf(knopf, modus) {
+  knopf.addEventListener("click", function () {
+    planWahlModus(planWahl === modus ? null : modus); // nochmal drücken = aus
+    if (planWahl) planSvg.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+}
+planWahlKnopf(startKnopf, "start");
+planWahlKnopf(zielKnopf, "ziel");
 
 // ----- Letzten Standort merken -----
 // localStorage speichert Text im Browser dieses Handys – auch nach dem
@@ -430,6 +445,15 @@ kategorieKnoten(GEBAEUDE).forEach(function (kategorie) {
 // Ziel (Beispiel): der letzte Raum aus data.js.
 const ersterEingang = GEBAEUDE.knoten.find(function (k) { return k.typ === "eingang"; });
 const raeume = GEBAEUDE.knoten.filter(function (k) { return k.typ === "raum"; });
-setzeEingabe(startFeld, gemerkterStandort() || ersterEingang || GEBAEUDE.knoten[0]);
-setzeEingabe(zielFeld, raeume[raeume.length - 1] || GEBAEUDE.knoten[1]);
+// Ein Link wie ...index.html?start=E_HAUPT&ziel=215 (z. B. hinter einem
+// QR-Code am Eingang) gibt Start und/oder Ziel fest vor.
+const adresse = new URLSearchParams(location.search);
+function ausAdresse(name) {
+  const id = adresse.get(name);
+  return id ? (findeKnoten(GEBAEUDE, id) ||
+    kategorieKnoten(GEBAEUDE).find(function (k) { return k.id === id; }) || null) : null;
+}
+const startAusLink = ausAdresse("start");
+setzeEingabe(startFeld, startAusLink || gemerkterStandort() || ersterEingang || GEBAEUDE.knoten[0]);
+setzeEingabe(zielFeld, ausAdresse("ziel") || raeume[raeume.length - 1] || GEBAEUDE.knoten[1]);
 berechneRoute();
