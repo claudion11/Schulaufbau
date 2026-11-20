@@ -111,3 +111,32 @@ Die Textanleitung glättet Knicke unter 3 m (`GLAETTEN_M` in `anleitung.js`).
 
 Ab 760 px Breite (z. B. iPad hoch und quer) stehen Bedienung und Schritte
 links, die Karte rechts daneben und bleibt beim Scrollen stehen.
+
+## Start und Ziel im Plan wählen
+
+- **Start im Plan wählen**: Knopf drücken, Stockwerk wählen, auf die eigene Stelle tippen.
+- **Ziel im Plan wählen**: genauso, aber der angetippte Raum wird das Ziel. Als Ziel kommen nur
+  echte Orte infrage (Räume, Treppen, Eingänge …), keine Flurpunkte.
+
+## Links mit Start und Ziel (für QR-Codes)
+
+Hängt man `?start=…` und/oder `?ziel=…` an die Adresse, sind die Felder schon ausgefüllt.
+Als Wert steht die id aus `js/data.js`, für Kategorien mit `@` davor:
+
+- `index.html?start=E_HAUPT` – QR-Code am Haupteingang: Start ist schon richtig, man tippt nur das Ziel.
+- `index.html?start=E_HAUPT&ziel=215` – direkt die Route zum Kunstsaal.
+- `index.html?ziel=@wc` – nächstes WC.
+
+Eine unbekannte id wird einfach ignoriert.
+
+## Online stellen (z. B. Tag der offenen Tür)
+
+Die App braucht keinen Server und keine Datenbank – es sind nur Dateien. Man kann den ganzen
+Ordner (`index.html`, `css/`, `js/`, `plaene/`) auf jeden Webspace hochladen, z. B.:
+
+- **auf die Schul- oder AK-Website** in einen Unterordner wie `…/schulnavi/` (per FTP oder über
+  den Datei-Upload des CMS), oder
+- **GitHub Pages**: im Repository unter *Settings → Pages* den Branch `main` wählen; die Seite
+  ist dann kostenlos unter `https://<name>.github.io/<repo>/` erreichbar.
+
+Danach für jeden Eingang einen QR-Code mit dem passenden `?start=`-Link drucken.
