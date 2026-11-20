@@ -140,3 +140,22 @@ Ordner (`index.html`, `css/`, `js/`, `plaene/`) auf jeden Webspace hochladen, z.
   ist dann kostenlos unter `https://<name>.github.io/<repo>/` erreichbar.
 
 Danach für jeden Eingang einen QR-Code mit dem passenden `?start=`-Link drucken.
+
+## Vorschau-Karte: erst sehen, was da ist
+
+Wählt man ein Ziel (aus der Suche, mit „Ziel im Plan wählen“ oder einfach durch Antippen eines
+Raums im Plan), erscheint zuerst eine Karte mit Foto, Beschreibung und dem Stand am Tag der
+offenen Tür. Der Plan zeigt das Ziel als roten Punkt. Erst „Route anzeigen“ berechnet den Weg.
+„Route berechnen“ und „Nächstes WC“ rechnen weiterhin sofort.
+
+Die Inhalte stehen in `js/data.js` beim jeweiligen Ort – alles freiwillig:
+
+```js
+{ id: "215", name: "Kunst-Fachlehrsaal 1", typ: "raum", stockwerk: 2, x: 28.0, y: 29.6,
+  foto: "fotos/215.jpg",
+  info: "Hier hat die Oberstufe Kunst.",
+  stand: "Ausstellung mit Bildern aus den Kunstkursen" },
+```
+
+Fotos kommen in den Ordner `fotos/` (Querformat, ca. 1200 px breit, klein halten).
+Fehlt ein Foto, wird es einfach weggelassen.

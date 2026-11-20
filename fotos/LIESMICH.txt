@@ -1,0 +1,4 @@
+Fotos für die Vorschau-Karte.
+Dateiname frei wählbar, z. B. 215.jpg – in js/data.js beim Raum eintragen: foto: "fotos/215.jpg"
+Am besten Querformat, ca. 1200 px breit, als JPG (klein halten, < 300 KB).
+Keine Personen ohne Einverständnis fotografieren.

@@ -57,7 +57,8 @@ function setzeEingabe(input, knoten) {
 
 // Macht aus einem <input> und einer leeren <ul> eine Suche mit Vorschlägen.
 // mitKategorien = true: auch "Nächstes WC" usw. vorschlagen (nur beim Ziel).
-function richteSucheEin(daten, input, liste, mitKategorien) {
+// beiWahl (optional): Funktion, die nach dem Auswählen aufgerufen wird.
+function richteSucheEin(daten, input, liste, mitKategorien, beiWahl) {
   let treffer = [];
   let markiert = -1; // welcher Vorschlag mit den Pfeiltasten gewählt ist
 
@@ -70,6 +71,7 @@ function richteSucheEin(daten, input, liste, mitKategorien) {
   function waehle(knoten) {
     setzeEingabe(input, knoten);
     schliesse();
+    if (beiWahl) beiWahl(knoten);
   }
 
   // Liste neu aufbauen

@@ -310,6 +310,7 @@ function zeigeVergleich(startId, zielId, optionen, algo) {
 // Formular abschicken (Knopf oder Enter-Taste) → Route berechnen
 document.getElementById("suche").addEventListener("submit", function (e) {
   e.preventDefault(); // Seite nicht neu laden
+  schliesseZielInfo();
   berechneRoute();
 });
 
@@ -329,20 +330,27 @@ graphFeld.addEventListener("change", function () {
 // So findest du die Koordinaten für neue Knoten in data.js.
 planSvg.addEventListener("click", function (e) {
   if (zoomWarGeste()) return; // war Verschieben/Zoomen, kein Antippen
-  if (!planWahl && !graphFeld.checked) return;
-
   // Bildschirm-Pixel in SVG-Koordinaten (= Meter) umrechnen
   const p = zoomPunkt(e.clientX, e.clientY);
+
+  // Einfach so auf einen Raum getippt: zeigen, was dort ist
+  if (!planWahl && !graphFeld.checked) {
+    const ort = naechsterKnoten(p, true);
+    if (ort && luftlinie(ort, p) < 4) zeigeZielInfo(ort);
+    return;
+  }
 
   // "Start/Ziel im Plan wählen": angetippten Ort eintragen.
   // Als Ziel nur echte Orte (Räume, Treppen ...), keine Flurpunkte.
   if (planWahl) {
-    const feld = planWahl === "start" ? startFeld : zielFeld;
-    const ort = naechsterKnoten(p, planWahl === "ziel");
+    const modus = planWahl;
+    const ort = naechsterKnoten(p, modus === "ziel");
     planWahlModus(null);
-    if (ort) {
-      setzeEingabe(feld, ort);
+    if (ort && modus === "start") {
+      setzeEingabe(startFeld, ort);
       berechneRoute();
+    } else if (ort) {
+      zeigeZielInfo(ort); // erst zeigen, was dort ist
     }
     return;
   }
@@ -395,6 +403,69 @@ function planWahlKnopf(knopf, modus) {
 planWahlKnopf(startKnopf, "start");
 planWahlKnopf(zielKnopf, "ziel");
 
+// ----- Vorschau: Was ist am Ziel? -----
+// Bevor die Route kommt, zeigt eine Karte Foto, Beschreibung und – für den
+// Tag der offenen Tür – den Stand. Die Texte stehen in data.js bei jedem
+// Ort (foto, info, stand). Fehlt etwas, wird es einfach weggelassen.
+const zielInfo = document.getElementById("ziel-info");
+let vorschauOrt = null;
+
+const TYP_NAMEN = { raum: "Raum", treppe: "Treppe", aufzug: "Aufzug", eingang: "Eingang" };
+
+function zeigeZielInfo(ort) {
+  vorschauOrt = ort;
+  const foto = document.getElementById("ziel-foto");
+  if (ort.foto) {
+    foto.src = ort.foto;
+    foto.alt = "Foto: " + anzeigeName(ort);
+    foto.hidden = false;
+    foto.onerror = function () { foto.hidden = true; }; // Datei fehlt → kein kaputtes Bild
+  } else {
+    foto.hidden = true;
+    foto.removeAttribute("src");
+  }
+  // Titel: Raumnummer nur, wenn die id wirklich eine Nummer ist (215, 028),
+  // nicht bei Kürzeln wie MENSA.
+  document.getElementById("ziel-titel").textContent =
+    ort.typ === "raum" && /\d/.test(ort.id) ? anzeigeName(ort) : ort.name;
+  document.getElementById("ziel-ort").textContent =
+    (TYP_NAMEN[ort.typ] || "Ort") + " · " + findeStockwerk(GEBAEUDE, ort.stockwerk).name;
+
+  const beschreibung = document.getElementById("ziel-beschreibung");
+  beschreibung.textContent = ort.info || "";
+  beschreibung.hidden = !ort.info;
+  const stand = document.getElementById("ziel-stand");
+  stand.querySelector("span").textContent = ort.stand || "";
+  stand.hidden = !ort.stand;
+  document.getElementById("ziel-leer").hidden = Boolean(ort.foto || ort.info || ort.stand);
+
+  zielInfo.hidden = false;
+
+  // Im Plan nur das Ziel zeigen (roter Punkt), noch ohne Route
+  aktuellerWeg = [ort.id];
+  zeigeAnleitung([]);
+  vergleich.innerHTML = "";
+  meldung.textContent = "";
+  meldung.className = "meldung";
+  zeigeStockwerk(ort.stockwerk, true);
+  zielInfo.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function schliesseZielInfo() {
+  zielInfo.hidden = true;
+  vorschauOrt = null;
+}
+
+document.getElementById("ziel-route").addEventListener("click", function () {
+  setzeEingabe(zielFeld, vorschauOrt);
+  schliesseZielInfo();
+  berechneRoute();
+});
+document.getElementById("ziel-zu").addEventListener("click", function () {
+  schliesseZielInfo();
+  berechneRoute(); // wieder die Route zum Ziel im Feld zeigen
+});
+
 // ----- Letzten Standort merken -----
 // localStorage speichert Text im Browser dieses Handys – auch nach dem
 // Schließen. try/catch, weil das z. B. im privaten Modus verboten sein kann.
@@ -420,6 +491,7 @@ document.getElementById("tauschen").addEventListener("click", function () {
   zielFeld.value = s.value;
   if (zielFeld.dataset.id) startFeld.dataset.id = zielFeld.dataset.id; else delete startFeld.dataset.id;
   if (s.id) zielFeld.dataset.id = s.id; else delete zielFeld.dataset.id;
+  schliesseZielInfo();
   berechneRoute();
 });
 
@@ -428,7 +500,9 @@ pruefeDaten(GEBAEUDE);
 richteZoomEin(planSvg, document.getElementById("zoom-rein"),
   document.getElementById("zoom-raus"), document.getElementById("zoom-ganz"));
 richteSucheEin(GEBAEUDE, startFeld, document.getElementById("start-liste"), false);
-richteSucheEin(GEBAEUDE, zielFeld, document.getElementById("ziel-liste"), true);
+richteSucheEin(GEBAEUDE, zielFeld, document.getElementById("ziel-liste"), true, function (k) {
+  if (k.typ === "kategorie") { schliesseZielInfo(); berechneRoute(); } else zeigeZielInfo(k);
+});
 
 // Schnellziel-Knöpfe ("Nächstes WC" ...) aus den Kategorien in data.js
 kategorieKnoten(GEBAEUDE).forEach(function (kategorie) {
@@ -437,6 +511,7 @@ kategorieKnoten(GEBAEUDE).forEach(function (kategorie) {
   knopf.textContent = kategorie.name;
   knopf.addEventListener("click", function () {
     setzeEingabe(zielFeld, kategorie);
+    schliesseZielInfo();
     berechneRoute();
   });
   document.getElementById("schnellziele").appendChild(knopf);
