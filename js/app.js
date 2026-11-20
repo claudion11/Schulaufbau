@@ -141,7 +141,7 @@ function zeigeAnleitung(schritte) {
 }
 
 // Ein Schritt wurde angetippt: Stockwerk zeigen und auf genau dieses
-// Wegstück zoomen (mindestens 16 x 16 m, damit man die Umgebung erkennt).
+// Wegstück zoomen (mindestens 8 x 8 m plus Rand – nah genug für Türen).
 // Am Handy steht der Plan über den Schritten – dann den Plan ins Bild holen.
 function zeigeSchritt(schritt, li) {
   zeigeStockwerk(schritt.stockwerk, false);
@@ -153,9 +153,9 @@ function zeigeSchritt(schritt, li) {
   const ys = b.map(function (k) { return k.y; });
   const mx = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2;
   const my = (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2;
-  const halbB = Math.max(8, (Math.max.apply(null, xs) - Math.min.apply(null, xs)) / 2);
-  const halbH = Math.max(8, (Math.max.apply(null, ys) - Math.min.apply(null, ys)) / 2);
-  zoomAufBereich(mx - halbB, my - halbH, mx + halbB, my + halbH, 4);
+  const halbB = Math.max(4, (Math.max.apply(null, xs) - Math.min.apply(null, xs)) / 2);
+  const halbH = Math.max(4, (Math.max.apply(null, ys) - Math.min.apply(null, ys)) / 2);
+  zoomAufBereich(mx - halbB, my - halbH, mx + halbB, my + halbH, 2);
 
   const rahmen = document.querySelector(".plan-rahmen").getBoundingClientRect();
   if (rahmen.top < 0 || rahmen.bottom > window.innerHeight) {
