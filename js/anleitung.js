@@ -87,23 +87,33 @@ function wichtigePunkte(daten, k) {
     }
     meter.push(summe);
   }
-  return { punkte: indizes.map(function (i) { return k[i]; }), meter: meter };
+  return { punkte: indizes.map(function (i) { return k[i]; }), meter: meter, indizes: indizes };
 }
 
-// Erstellt die Liste der Schritte: [{ text: "...", stockwerk: 0 }, ...]
+// Erstellt die Liste der Schritte: [{ text: "...", stockwerk: 0, bereich: [Knoten ...] }, ...]
+// bereich = die Knoten dieses Wegstücks; beim Antippen zoomt der Plan darauf.
 function erstelleAnleitung(daten, weg) {
-  const geglaettet = wichtigePunkte(daten, weg.map(function (id) { return findeKnoten(daten, id); }));
+  const alle = weg.map(function (id) { return findeKnoten(daten, id); });
+  const geglaettet = wichtigePunkte(daten, alle);
   const k = geglaettet.punkte;
+
+  // Alle echten Routenknoten zwischen zwei geglätteten Punkten (von..bis),
+  // nur auf dem angegebenen Stockwerk
+  function bereich(von, bis, stockwerk) {
+    return alle.slice(geglaettet.indizes[von], geglaettet.indizes[bis] + 1)
+      .filter(function (knoten) { return knoten.stockwerk === stockwerk; });
+  }
   const ziel = k[k.length - 1];
   const schritte = [];
 
   if (k.length === 1) {
-    return [{ text: "Du bist schon am Ziel: " + anzeigeName(ziel) + ".", stockwerk: ziel.stockwerk }];
+    return [{ text: "Du bist schon am Ziel: " + anzeigeName(ziel) + ".", stockwerk: ziel.stockwerk, bereich: [ziel] }];
   }
 
-  schritte.push({ text: "Start: " + anzeigeName(k[0]), stockwerk: k[0].stockwerk });
+  schritte.push({ text: "Start: " + anzeigeName(k[0]), stockwerk: k[0].stockwerk, bereich: [k[0]] });
 
-  let meter = 0; // seit dem letzten Schritt gelaufene Meter
+  let meter = 0;     // seit dem letzten Schritt gelaufene Meter
+  let abschnitt = 0; // wo das aktuelle Wegstück angefangen hat
   let i = 0;
 
   while (i < k.length - 1) {
@@ -121,7 +131,8 @@ function erstelleAnleitung(daten, weg) {
       const text = a.typ === "aufzug"
         ? "Fahre mit dem Aufzug nach " + (nachOben ? "oben" : "unten") + " bis zum " + stockName + "."
         : "Nimm die Treppe nach " + (nachOben ? "oben" : "unten") + " bis zum " + stockName + ".";
-      schritte.push({ text: text, stockwerk: k[j].stockwerk });
+      schritte.push({ text: text, stockwerk: k[j].stockwerk, bereich: bereich(i, j, k[j].stockwerk) });
+      abschnitt = j;
       i = j;
       continue;
     }
@@ -132,26 +143,33 @@ function erstelleAnleitung(daten, weg) {
 
     if (!c) {
       // b ist das Ziel
-      schritte.push({ text: "Gehe " + meter + " m geradeaus bis zum Ziel.", stockwerk: b.stockwerk });
+      schritte.push({ text: "Gehe " + meter + " m geradeaus bis zum Ziel.", stockwerk: b.stockwerk,
+        bereich: bereich(abschnitt, i + 1, b.stockwerk) });
     } else if (c.stockwerk !== b.stockwerk) {
       // b ist Treppe/Aufzug, danach geht es in ein anderes Stockwerk
       const wohin = b.typ === "aufzug" ? "zum Aufzug" : "zur " + b.name;
-      schritte.push({ text: "Gehe " + meter + " m bis " + wohin + ".", stockwerk: b.stockwerk });
+      schritte.push({ text: "Gehe " + meter + " m bis " + wohin + ".", stockwerk: b.stockwerk,
+        bereich: bereich(abschnitt, i + 1, b.stockwerk) });
       meter = 0;
+      abschnitt = i + 1;
     } else {
       const richtung = abbiegen(a, b, c);
       if (richtung === "um") {
-        schritte.push({ text: "Gehe " + meter + " m, dann kehre um.", stockwerk: b.stockwerk });
+        schritte.push({ text: "Gehe " + meter + " m, dann kehre um.", stockwerk: b.stockwerk,
+          bereich: bereich(abschnitt, i + 1, b.stockwerk) });
         meter = 0;
+        abschnitt = i + 1;
       } else if (richtung) {
-        schritte.push({ text: "Gehe " + meter + " m geradeaus, dann biege " + richtung + " ab.", stockwerk: b.stockwerk });
+        schritte.push({ text: "Gehe " + meter + " m geradeaus, dann biege " + richtung + " ab.", stockwerk: b.stockwerk,
+          bereich: bereich(abschnitt, i + 1, b.stockwerk) });
         meter = 0;
+        abschnitt = i + 1;
       }
       // geradeaus: Meter einfach weiter aufsummieren
     }
     i++;
   }
 
-  schritte.push({ text: "Ziel erreicht: " + anzeigeName(ziel) + ".", stockwerk: ziel.stockwerk });
+  schritte.push({ text: "Ziel erreicht: " + anzeigeName(ziel) + ".", stockwerk: ziel.stockwerk, bereich: [ziel] });
   return schritte;
 }

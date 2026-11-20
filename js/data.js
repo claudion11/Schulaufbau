@@ -62,6 +62,12 @@
 //   - 1. OG fehlt noch: Treppen und Aufzug führen deshalb direkt vom EG
 //     ins 2./3. OG. Im 2. OG fehlt der Süden; den Aufzug-Halt dort haben
 //     wir wie in EG und 3. OG ans Südende des Flurs gesetzt.
+//
+// Vorschau-Karte (erscheint, wenn man ein Ziel auswählt) – alles freiwillig:
+//   foto:  "fotos/215.jpg"   Bild im Ordner fotos/ (am besten quer, ca. 1200 px breit)
+//   info:  "..."              kurze Beschreibung, was dort ist
+//   stand: "..."              was am Tag der offenen Tür dort passiert
+// Die Texte bei 215 und MENSA sind nur BEISPIELE – bitte ersetzen.
 // =====================================================================
 
 const GEBAEUDE = {
@@ -122,7 +128,9 @@ const GEBAEUDE = {
     { id: "ES2",    name: "Elternsprechzimmer 2", kurz: "Eltern 2", typ: "raum", stockwerk: 0, x: 57.2, y: 145.0 },
 
     // --- Süden ---
-    { id: "MENSA",  name: "Mensa / Aula (Westteil)", kurz: "Mensa", typ: "raum", stockwerk: 0, x: 74.4, y: 123.6 },
+    { id: "MENSA",  name: "Mensa / Aula (Westteil)", kurz: "Mensa", typ: "raum", stockwerk: 0, x: 74.4, y: 123.6,
+      info: "Beispiel: Hier gibt es mittags warmes Essen.",
+      stand: "Beispiel: Kaffee und Kuchen vom Elternbeirat" },
 
     // --- MINT-Tower (Neubau im Hof; im EG nur die zwei Treppenhäuser) ---
     { id: "E_MINT",  name: "Eingang unter dem MINT-Tower (barrierefrei)", typ: "eingang", stockwerk: 0, x: 68.0, y: 26.0 },
@@ -141,7 +149,8 @@ const GEBAEUDE = {
     { id: "F2_5",   name: "Flur 2. OG West 5", typ: "flur", stockwerk: 2, x: 33.63, y: 86.58 },
     { id: "F2_6",   name: "Flur 2. OG West 6", typ: "flur", stockwerk: 2, x: 36.52, y: 95.27 },
     { id: "F2_7",   name: "Flur 2. OG West 7", typ: "flur", stockwerk: 2, x: 39.93, y: 104.29 },
-    { id: "215",    name: "Kunst-Fachlehrsaal 1", typ: "raum", stockwerk: 2, x: 28.0, y: 29.6 },
+    { id: "215",    name: "Kunst-Fachlehrsaal 1", typ: "raum", stockwerk: 2, x: 28.0, y: 29.6,
+      stand: "Beispiel: Ausstellung mit Bildern aus den Kunstkursen" },
     { id: "216",    name: "Kunst-Fachlehrsaal 2", typ: "raum", stockwerk: 2, x: 42.0, y: 29.6 },
     { id: "217",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 41.6, y: 37.2 },
     { id: "214.1",  name: "Kunst-Nebenraum", typ: "raum", stockwerk: 2, x: 24.4, y: 36.8 },
