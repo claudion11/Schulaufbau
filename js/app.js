@@ -133,11 +133,34 @@ function zeigeAnleitung(schritte) {
     stock.className = "schritt-stock";
     stock.textContent = findeStockwerk(GEBAEUDE, schritt.stockwerk).kurz;
     knopf.appendChild(stock);
-    knopf.addEventListener("click", function () { zeigeStockwerk(schritt.stockwerk, true); });
+    knopf.addEventListener("click", function () { zeigeSchritt(schritt, li); });
 
     li.appendChild(knopf);
     anleitungListe.appendChild(li);
   });
+}
+
+// Ein Schritt wurde angetippt: Stockwerk zeigen und auf genau dieses
+// Wegstück zoomen (mindestens 16 x 16 m, damit man die Umgebung erkennt).
+// Am Handy steht der Plan über den Schritten – dann den Plan ins Bild holen.
+function zeigeSchritt(schritt, li) {
+  zeigeStockwerk(schritt.stockwerk, false);
+  Array.prototype.forEach.call(anleitungListe.children, function (x) { x.classList.toggle("gewaehlt", x === li); });
+
+  const b = schritt.bereich || [];
+  if (b.length === 0) { zoomAufRoute(schritt.stockwerk); return; }
+  const xs = b.map(function (k) { return k.x; });
+  const ys = b.map(function (k) { return k.y; });
+  const mx = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2;
+  const my = (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2;
+  const halbB = Math.max(8, (Math.max.apply(null, xs) - Math.min.apply(null, xs)) / 2);
+  const halbH = Math.max(8, (Math.max.apply(null, ys) - Math.min.apply(null, ys)) / 2);
+  zoomAufBereich(mx - halbB, my - halbH, mx + halbB, my + halbH, 4);
+
+  const rahmen = document.querySelector(".plan-rahmen").getBoundingClientRect();
+  if (rahmen.top < 0 || rahmen.bottom > window.innerHeight) {
+    planSvg.scrollIntoView({ behavior: wenigerBewegung() ? "auto" : "smooth", block: "center" });
+  }
 }
 
 // Liest die Eingabefelder, berechnet die Route und zeigt alles an.

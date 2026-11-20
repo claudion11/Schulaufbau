@@ -404,6 +404,8 @@ button:focus-visible, .feld input:focus-visible, .schalter input:focus-visible {
 /* Schritte auf dem gerade gezeigten Stockwerk sind kräftiger */
 .anleitung li.aktiv button { color: var(--text); border-color: var(--text-leise); }
 .anleitung li.aktiv button::before { color: var(--akzent); }
+/* Der angetippte Schritt: orange umrandet */
+.anleitung li.gewaehlt button { border-color: var(--akzent); box-shadow: 0 0 0 1px var(--akzent); color: var(--text); }
 
 /* --- Werkzeug unter dem Plan: Graph zeigen + Koordinaten --- */
 .werkzeug { display: grid; gap: 6px; margin-top: 10px; font-size: 0.9rem; color: var(--text-leise); }
