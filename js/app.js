@@ -122,7 +122,7 @@ function zoomAufRoute(nummer) {
 // Schreibt die Textanleitung. Antippen eines Schritts zeigt sein Stockwerk.
 function zeigeAnleitung(schritte) {
   anleitungListe.innerHTML = "";
-  schritte.forEach(function (schritt) {
+  schritte.forEach(function (schritt, nr) {
     const li = document.createElement("li");
     li.dataset.stockwerk = schritt.stockwerk;
 
@@ -133,16 +133,18 @@ function zeigeAnleitung(schritte) {
     stock.className = "schritt-stock";
     stock.textContent = findeStockwerk(GEBAEUDE, schritt.stockwerk).kurz;
     knopf.appendChild(stock);
-    knopf.addEventListener("click", function () { zeigeSchritt(schritt, li); });
+    knopf.addEventListener("click", function () { naviGehe(nr); });
 
     li.appendChild(knopf);
     anleitungListe.appendChild(li);
   });
+  naviNeu(schritte); // Leiste "Schritt für Schritt" (navi.js)
 }
 
 // Ein Schritt wurde angetippt: Stockwerk zeigen und auf genau dieses
 // Wegstück zoomen (mindestens 8 x 8 m plus Rand – nah genug für Türen).
-// Am Handy steht der Plan über den Schritten – dann den Plan ins Bild holen.
+// Am Handy steht der Plan über den Schritten – dann den Plan samt der
+// Leisten darüber (Rundgang, Schritt für Schritt) ins Bild holen.
 function zeigeSchritt(schritt, li) {
   zeigeStockwerk(schritt.stockwerk, false);
   Array.prototype.forEach.call(anleitungListe.children, function (x) { x.classList.toggle("gewaehlt", x === li); });
@@ -159,7 +161,10 @@ function zeigeSchritt(schritt, li) {
 
   const rahmen = document.querySelector(".plan-rahmen").getBoundingClientRect();
   if (rahmen.top < 0 || rahmen.bottom > window.innerHeight) {
-    planSvg.scrollIntoView({ behavior: wenigerBewegung() ? "auto" : "smooth", block: "center" });
+    const oben = [rundgangLeiste, naviLeiste].find(function (el) { return !el.hidden; });
+    const wie = wenigerBewegung() ? "auto" : "smooth";
+    if (oben) oben.scrollIntoView({ behavior: wie, block: "start" });
+    else planSvg.scrollIntoView({ behavior: wie, block: "center" });
   }
 }
 
@@ -334,6 +339,7 @@ function zeigeVergleich(startId, zielId, optionen, algo) {
 document.getElementById("suche").addEventListener("submit", function (e) {
   e.preventDefault(); // Seite nicht neu laden
   schliesseZielInfo();
+  rundgangBeenden();
   berechneRoute();
 });
 
@@ -447,10 +453,7 @@ function zeigeZielInfo(ort) {
     foto.hidden = true;
     foto.removeAttribute("src");
   }
-  // Titel: Raumnummer nur, wenn die id wirklich eine Nummer ist (215, 028),
-  // nicht bei Kürzeln wie MENSA.
-  document.getElementById("ziel-titel").textContent =
-    ort.typ === "raum" && /\d/.test(ort.id) ? anzeigeName(ort) : ort.name;
+  document.getElementById("ziel-titel").textContent = anzeigeName(ort);
   document.getElementById("ziel-ort").textContent =
     (TYP_NAMEN[ort.typ] || "Ort") + " · " + findeStockwerk(GEBAEUDE, ort.stockwerk).name;
 
@@ -480,6 +483,7 @@ function schliesseZielInfo() {
 }
 
 document.getElementById("ziel-route").addEventListener("click", function () {
+  rundgangBeenden();
   setzeEingabe(zielFeld, vorschauOrt);
   schliesseZielInfo();
   berechneRoute();
@@ -515,6 +519,7 @@ document.getElementById("tauschen").addEventListener("click", function () {
   if (zielFeld.dataset.id) startFeld.dataset.id = zielFeld.dataset.id; else delete startFeld.dataset.id;
   if (s.id) zielFeld.dataset.id = s.id; else delete zielFeld.dataset.id;
   schliesseZielInfo();
+  rundgangBeenden();
   berechneRoute();
 });
 
@@ -524,7 +529,7 @@ richteZoomEin(planSvg, document.getElementById("zoom-rein"),
   document.getElementById("zoom-raus"), document.getElementById("zoom-ganz"));
 richteSucheEin(GEBAEUDE, startFeld, document.getElementById("start-liste"), false);
 richteSucheEin(GEBAEUDE, zielFeld, document.getElementById("ziel-liste"), true, function (k) {
-  if (k.typ === "kategorie") { schliesseZielInfo(); berechneRoute(); } else zeigeZielInfo(k);
+  if (k.typ === "kategorie") { schliesseZielInfo(); rundgangBeenden(); berechneRoute(); } else zeigeZielInfo(k);
 });
 
 // Schnellziel-Knöpfe ("Nächstes WC" ...) aus den Kategorien in data.js
@@ -535,6 +540,7 @@ kategorieKnoten(GEBAEUDE).forEach(function (kategorie) {
   knopf.addEventListener("click", function () {
     setzeEingabe(zielFeld, kategorie);
     schliesseZielInfo();
+    rundgangBeenden();
     berechneRoute();
   });
   document.getElementById("schnellziele").appendChild(knopf);
@@ -554,4 +560,21 @@ function ausAdresse(name) {
 const startAusLink = ausAdresse("start");
 setzeEingabe(startFeld, startAusLink || gemerkterStandort() || ersterEingang || GEBAEUDE.knoten[0]);
 setzeEingabe(zielFeld, ausAdresse("ziel") || raeume[raeume.length - 1] || GEBAEUDE.knoten[1]);
-berechneRoute();
+// ?rundgang=<id> startet gleich einen Rundgang, sonst Beispielroute
+const rundgangAusLink = (GEBAEUDE.rundgaenge || []).find(function (r) {
+  return r.id === adresse.get("rundgang");
+});
+if (rundgangAusLink) starteRundgang(rundgangAusLink);
+else berechneRoute();
+
+// ----- Offline -----
+// sw.js speichert alle Dateien im Browser. Danach funktioniert die App
+// auch ohne Internet (z. B. bei schlechtem WLAN im Schulhaus).
+// Das geht nur über http(s), nicht beim Öffnen per Doppelklick (file://).
+if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+  navigator.serviceWorker.register("sw.js").then(function () {
+    return navigator.serviceWorker.ready;
+  }).then(function () {
+    document.getElementById("offline-hinweis").hidden = false;
+  }).catch(function () { /* z. B. im privaten Modus nicht erlaubt – dann eben online */ });
+}

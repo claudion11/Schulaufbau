@@ -117,7 +117,9 @@ function zeichnePlan(svg, daten, stockwerk, weg, optionen) {
     knotenHier.forEach(function (k) {
       if (k.typ !== "raum") return;
       festeGruppe(svg, k.x, k.y).appendChild(
-        svgElement("text", { x: 0, y: 1.1, class: "raum-label" }, k.kurz || k.id));
+        // Bei Start/Ziel sitzt dort der runde Punkt – Schrift darunter setzen
+        svgElement("text", { x: 0, y: (k.id === startId || k.id === zielId) ? 5.6 : 1.1,
+          class: "raum-label" }, k.kurz || k.id));
     });
   }
 

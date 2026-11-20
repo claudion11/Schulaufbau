@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Schulnavi: orange Fläche, weiße Route mit Start (Kreis) und Ziel (Pin) -->
+  <rect width="512" height="512" rx="112" fill="#e8590c"/>
+  <path d="M150 380 L150 250 L300 250 L300 175" fill="none" stroke="#fff" stroke-width="34"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="150" cy="380" r="34" fill="#fff"/>
+  <path d="M300 60 a72 72 0 0 1 72 72 c0 52 -72 118 -72 118 s-72 -66 -72 -118 a72 72 0 0 1 72 -72 z" fill="#fff"/>
+  <circle cx="300" cy="132" r="26" fill="#e8590c"/>
+</svg>

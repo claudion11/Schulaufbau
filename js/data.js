@@ -68,6 +68,7 @@
 //   info:  "..."              kurze Beschreibung, was dort ist
 //   stand: "..."              was am Tag der offenen Tür dort passiert
 // Die Texte bei 215 und MENSA sind nur BEISPIELE – bitte ersetzen.
+// Alle Orte mit "stand" erscheinen in der Liste "Was ist wo?".
 // =====================================================================
 
 const GEBAEUDE = {
@@ -75,6 +76,13 @@ const GEBAEUDE = {
   // mit dieser kategorie.
   kategorien: [
     { id: "wc", name: "Nächstes WC", suchwoerter: "toilette klo" }
+  ],
+
+  // Rundgänge (Tag der offenen Tür): Stationen werden der Reihe nach
+  // abgelaufen. stationen = Knoten-ids. Link: index.html?rundgang=<id>
+  // Der Rundgang hier ist nur ein BEISPIEL – bitte durch echte ersetzen.
+  rundgaenge: [
+    { id: "beispiel", name: "Beispiel-Rundgang", stationen: ["MENSA", "215", "HOF"] }
   ],
 
   stockwerke: [
