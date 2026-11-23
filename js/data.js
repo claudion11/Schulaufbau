@@ -37,7 +37,7 @@
 // ---------------------------------------------------------------------
 // STAND: ENTWURF, aus dem Architektenplan abgelesen (braun-architekten.de)
 //   - Raumnummern aus dem Raumplan der Schule (Unterrichtsräume 2024/25).
-//     Nur EH, ES1, ES2 im Süden sind noch ausgedachte ids.
+//     Weggelassen: Lager (023) und alles, was Besucher nicht brauchen.
 //     (Wegpunkt-ids wie "w_F_NW_MU1_1" enthalten noch alte Namen – egal,
 //     die sieht niemand.)
 //   - Maßstab geschätzt über die Raumflächen im Plan: 12,5 px = 1 m
@@ -133,9 +133,8 @@ const GEBAEUDE = {
     { id: "A_W",    name: "Aufzug (am Turm)", typ: "aufzug", stockwerk: 0, x: 46.8, y: 109.0 },
     { id: "T_T",    name: "Treppe im Turm", typ: "treppe", stockwerk: 0, x: 68.6, y: 139.0 },
     { id: "E_T",    name: "Eingang Turm (Süd)", typ: "eingang", stockwerk: 0, x: 69.0, y: 146.0 },
-    { id: "EH",     name: "Erste-Hilfe-Raum", kurz: "Erste Hilfe", typ: "raum", stockwerk: 0, x: 53.2, y: 139.2 },
-    { id: "ES1",    name: "Elternsprechzimmer 1", kurz: "Eltern 1", typ: "raum", stockwerk: 0, x: 55.4, y: 141.8 },
-    { id: "ES2",    name: "Elternsprechzimmer 2", kurz: "Eltern 2", typ: "raum", stockwerk: 0, x: 57.2, y: 145.0 },
+    { id: "009",    name: "Elternsprechzimmer", typ: "raum", stockwerk: 0, x: 55.4, y: 141.8 },
+    { id: "010",    name: "Elternsprechzimmer", typ: "raum", stockwerk: 0, x: 57.2, y: 145.0 },
 
     // --- Süden ---
     { id: "007",    name: "Aula / Speisesaal (Mensa)", kurz: "Aula", suchwoerter: "mensa essen", typ: "raum", stockwerk: 0, x: 74.4, y: 123.6,
@@ -431,12 +430,11 @@ const GEBAEUDE = {
     { von: "w_F_W7_A_W_1", nach: "w_F_W7_A_W_2", laenge: 2 },
     { von: "w_F_W7_A_W_2", nach: "A_W", laenge: 4 },
     { von: "F_S1", nach: "w_F_S1_EH_1", laenge: 7 },
-    { von: "w_F_S1_EH_1", nach: "EH", laenge: 2 },
     { von: "F_S1", nach: "w_F_S1_ES1_1", laenge: 6 },
-    { von: "w_F_S1_ES1_1", nach: "ES1", laenge: 3 },
+    { von: "w_F_S1_ES1_1", nach: "009", laenge: 3 },
     { von: "F_S1", nach: "w_F_S1_ES2_1", laenge: 6 },
     { von: "w_F_S1_ES2_1", nach: "w_F_S1_ES2_2", laenge: 6 },
-    { von: "w_F_S1_ES2_2", nach: "ES2", laenge: 2 },
+    { von: "w_F_S1_ES2_2", nach: "010", laenge: 2 },
     { von: "F_S1", nach: "w_F_S1_F_T_1", laenge: 6 },
     { von: "w_F_S1_F_T_1", nach: "F_T", laenge: 2 },
     { von: "F_T", nach: "w_F_T_T_T_1", laenge: 3 },
