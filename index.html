@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Schulnavi OvM</title>
   <link rel="stylesheet" href="css/style.css">
+  <!-- Als App auf den Home-Bildschirm legen + offline nutzen (sw.js) -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#e8590c">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
 </head>
 <body>
   <!-- Drei Bereiche: Bedienung, Karte, Schritte. Am Handy untereinander,
@@ -14,6 +19,7 @@
   <header>
     <h1>Schulnavi</h1>
     <p class="untertitel">Oskar-von-Miller-Gymnasium · EG, 2. + 3. OG West (Entwurf)</p>
+    <p id="offline-hinweis" class="offline-hinweis" hidden>✓ Auch offline nutzbar</p>
   </header>
 
   <form id="suche">
@@ -47,7 +53,11 @@
   <div id="schnellziele" class="schnellziele" aria-label="Schnellziele">
     <button type="button" id="standort-knopf" class="standort" aria-pressed="false">Start im Plan wählen</button>
     <button type="button" id="ziel-knopf" class="standort" aria-pressed="false">Ziel im Plan wählen</button>
+    <button type="button" id="staende-knopf" aria-expanded="false" aria-controls="staende">Was ist wo?</button>
   </div>
+
+  <!-- "Was ist wo?": alle Stände und Rundgänge (wird von rundgang.js gefüllt) -->
+  <section id="staende" class="staende" hidden aria-label="Was ist wo?"></section>
 
   <!-- Vorschau: Was ist am Ziel? Erst danach "Route anzeigen". -->
   <article id="ziel-info" class="ziel-info" hidden aria-live="polite">
@@ -73,6 +83,22 @@
   <div class="plan-kopf">
     <div id="stockwerke" class="stockwerke" aria-label="Stockwerk wählen"></div>
     <p class="legende"><span class="punkt gruen"></span>Start <span class="punkt rot"></span>Ziel <span class="strich"></span>Route</p>
+  </div>
+
+  <!-- Rundgang: welche Station gerade dran ist -->
+  <div id="rundgang-leiste" class="rundgang-leiste" hidden aria-live="polite">
+    <p id="rundgang-text"></p>
+    <div class="rundgang-knoepfe">
+      <button type="button" id="rundgang-weiter">Nächste Station ▶</button>
+      <button type="button" id="rundgang-ende" class="leise">Beenden</button>
+    </div>
+  </div>
+
+  <!-- Schritt für Schritt: ◀ / ▶ springt zum vorigen/nächsten Schritt -->
+  <div id="navi" class="navi" hidden>
+    <button type="button" id="navi-zurueck" aria-label="Voriger Schritt">◀</button>
+    <p id="navi-text" aria-live="polite"></p>
+    <button type="button" id="navi-weiter" aria-label="Nächster Schritt">▶</button>
   </div>
 
   <div class="plan-rahmen">
@@ -109,6 +135,8 @@
   <script src="js/zoom.js"></script>
   <script src="js/suche.js"></script>
   <script src="js/anleitung.js"></script>
+  <script src="js/navi.js"></script>
+  <script src="js/rundgang.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

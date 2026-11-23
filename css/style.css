@@ -413,6 +413,91 @@ button:focus-visible, .feld input:focus-visible, .schalter input:focus-visible {
 
 /* --- Rücksicht auf Einstellungen am Gerät --- */
 /* "Bewegung reduzieren": keine Übergänge (zoom.js springt dann auch direkt) */
+/* --- Schritt für Schritt: Leiste über dem Plan --- */
+.navi {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 6px;
+  border: 1px solid var(--linie);
+  border-radius: 12px;
+  background: var(--flaeche);
+}
+.navi[hidden] { display: none; }
+.navi p { margin: 0; font-size: 0.95rem; line-height: 1.3; min-height: 2.6em; display: flex; align-items: center; }
+.navi p strong { color: var(--akzent); margin-right: 6px; font-variant-numeric: tabular-nums; }
+.navi button {
+  height: 48px;                /* groß genug zum Tippen im Gehen */
+  font: 600 1.1rem/1 var(--schrift);
+  border: 0;
+  border-radius: 10px;
+  background: var(--akzent);
+  color: var(--auf-akzent);
+  cursor: pointer;
+}
+.navi button:disabled { background: var(--gang); color: var(--text-leise); cursor: default; }
+.navi button.station { font-size: 0.85rem; }
+.navi:has(button.station) { grid-template-columns: 48px 1fr auto; }
+.navi button.station { padding: 0 12px; }
+
+/* --- Rundgang-Leiste --- */
+.rundgang-leiste {
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--akzent-hell);
+}
+.rundgang-leiste[hidden] { display: none; }
+.rundgang-leiste p { margin: 0; }
+.rundgang-stand { display: block; color: var(--text-leise); font-size: 0.9rem; }
+.rundgang-knoepfe { display: flex; gap: 8px; margin-top: 8px; }
+.rundgang-knoepfe button, .rundgang-karte button {
+  font: inherit;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 0;
+  background: var(--akzent);
+  color: var(--auf-akzent);
+  cursor: pointer;
+}
+.rundgang-knoepfe button.leise { background: transparent; color: var(--text); border: 1px solid var(--linie); font-weight: 400; }
+.rundgang-knoepfe button[hidden] { display: none; }
+
+/* --- "Was ist wo?" --- */
+.staende {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--linie);
+  border-radius: 12px;
+  background: var(--flaeche);
+  animation: karte-rein 220ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.staende h2 { margin: 0 0 8px; font-size: 1.15rem; }
+.staende h3 { margin: 14px 0 6px; font-size: 0.85rem; color: var(--text-leise); text-transform: uppercase; letter-spacing: 0.04em; }
+.staende ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.staende li button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid var(--linie);
+  border-radius: 8px;
+  background: var(--flaeche);
+  color: var(--text);
+  cursor: pointer;
+}
+.staende li button span { color: var(--text-leise); font-size: 0.92rem; }
+.rundgang-karte { display: grid; gap: 4px; padding: 10px 12px; border-radius: 8px; background: var(--akzent-hell); }
+.rundgang-karte span { color: var(--text-leise); font-size: 0.92rem; }
+.rundgang-karte button { justify-self: start; margin-top: 4px; }
+
+.offline-hinweis { margin: 2px 0 0; font-size: 0.8rem; color: var(--start); }
+
 /* --- Vorschau-Karte: Was ist am Ziel? --- */
 .ziel-info {
   margin-top: 12px;
@@ -446,7 +531,7 @@ button:focus-visible, .feld input:focus-visible, .schalter input:focus-visible {
 .ziel-knoepfe button.leise { flex: 0 0 auto; background: transparent; color: var(--text); border: 1px solid var(--linie); font-weight: 400; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ziel-info { animation: none; }
+  .ziel-info, .staende { animation: none; }
   button { transition: none; }
 }
 /* "Transparenz reduzieren" oder "Mehr Kontrast": Knöpfe nicht durchscheinend */
@@ -482,14 +567,19 @@ button:focus-visible, .feld input:focus-visible, .schalter input:focus-visible {
     gap: 0 24px;
     align-items: start;
   }
+  /* Die Karte ist genau so hoch wie der Bildschirm. Der Plan nimmt sich
+     den Platz, den Leisten (Rundgang, Schritte) und Text übrig lassen. */
   .karte {
     position: sticky;
     top: max(16px, env(safe-area-inset-top, 0px));
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 32px);
+    height: calc(100dvh - 32px);    /* dvh: ohne die Leiste von Safari */
   }
   .plan-rahmen {
-    height: calc(100vh - 150px);
-    height: calc(100dvh - 150px);   /* dvh: ohne die Leiste von Safari */
-    min-height: 360px;
+    flex: 1 1 auto;
+    min-height: 300px;
   }
   #plan { width: 100%; height: 100%; max-height: none; }
   .anleitung { margin-top: 4px; }

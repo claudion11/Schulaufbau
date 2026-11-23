@@ -159,3 +159,32 @@ Die Inhalte stehen in `js/data.js` beim jeweiligen Ort – alles freiwillig:
 
 Fotos kommen in den Ordner `fotos/` (Querformat, ca. 1200 px breit, klein halten).
 Fehlt ein Foto, wird es einfach weggelassen.
+
+## Schritt für Schritt
+
+Über dem Plan steht eine Leiste **◀ 3/7 Gehe 80 m … ▶**. ▶ springt zum nächsten Schritt und
+zoomt auf genau dieses Wegstück – so muss man unterwegs nicht in der Liste suchen. Am PC gehen
+auch die Pfeiltasten ← →. Code: `js/navi.js`.
+
+## „Was ist wo?“ und Rundgänge
+
+- **Was ist wo?** listet alle Orte mit einem `stand` aus `js/data.js`, nach Stockwerk. Antippen
+  öffnet die Vorschau-Karte.
+- **Rundgänge** stehen in `js/data.js` unter `rundgaenge` (Liste von Knoten-ids). Erst geht es vom
+  Start zur 1. Station, dann mit „Nächste Station“ (oder ▶ am Ende der Schritte) weiter.
+  Direkt starten per Link: `index.html?rundgang=beispiel` – gut für einen QR-Code am Eingang.
+  Wer selbst ein anderes Ziel wählt, beendet den Rundgang. Code: `js/rundgang.js`.
+
+## Offline und „Zum Home-Bildschirm“
+
+`sw.js` (Service Worker) speichert beim ersten Besuch alle Dateien im Browser. Danach läuft die
+App auch ohne Internet – praktisch bei schlechtem WLAN im Schulhaus. `manifest.webmanifest` und
+`icons/` machen sie zur „App“: im Browser *Teilen → Zum Home-Bildschirm*.
+
+- Funktioniert nur über **http(s)**, also auf der Website – nicht beim Öffnen per Doppelklick.
+- Änderungen (z. B. in `data.js`) kommen spätestens beim **zweiten** Öffnen an, weil erst die
+  gespeicherte Version gezeigt und im Hintergrund die neue geholt wird.
+- Neue JS-Datei? In `sw.js` bei `DATEIEN` eintragen und `VERSION` erhöhen.
+- Grundrisse und Fotos findet `sw.js` selbst in `data.js`.
+
+Lokal testen: im Projektordner `python3 -m http.server` starten und `http://localhost:8000` öffnen.

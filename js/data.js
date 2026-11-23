@@ -36,8 +36,10 @@
 //
 // ---------------------------------------------------------------------
 // STAND: ENTWURF, aus dem Architektenplan abgelesen (braun-architekten.de)
-//   - Der Plan hat KEINE Raumnummern. Die ids (W1, MU1, ES1 ...) sind
-//     ausgedacht. Bitte durch die echten Raumnummern ersetzen!
+//   - Raumnummern aus dem Raumplan der Schule (Unterrichtsräume 2024/25).
+//     Weggelassen: Lager (023) und alles, was Besucher nicht brauchen.
+//     (Wegpunkt-ids wie "w_F_NW_MU1_1" enthalten noch alte Namen – egal,
+//     die sieht niemand.)
 //   - Maßstab geschätzt über die Raumflächen im Plan: 12,5 px = 1 m
 //     (bezogen auf das Bild in 1816 px Breite).
 //   - Längen = Luftlinie (aufgerundet). Echte Wege sind etwas länger.
@@ -67,7 +69,8 @@
 //   foto:  "fotos/215.jpg"   Bild im Ordner fotos/ (am besten quer, ca. 1200 px breit)
 //   info:  "..."              kurze Beschreibung, was dort ist
 //   stand: "..."              was am Tag der offenen Tür dort passiert
-// Die Texte bei 215 und MENSA sind nur BEISPIELE – bitte ersetzen.
+// Die Texte bei 215 und 007 (Aula) sind nur BEISPIELE – bitte ersetzen.
+// Alle Orte mit "stand" erscheinen in der Liste "Was ist wo?".
 // =====================================================================
 
 const GEBAEUDE = {
@@ -75,6 +78,13 @@ const GEBAEUDE = {
   // mit dieser kategorie.
   kategorien: [
     { id: "wc", name: "Nächstes WC", suchwoerter: "toilette klo" }
+  ],
+
+  // Rundgänge (Tag der offenen Tür): Stationen werden der Reihe nach
+  // abgelaufen. stationen = Knoten-ids. Link: index.html?rundgang=<id>
+  // Der Rundgang hier ist nur ein BEISPIEL – bitte durch echte ersetzen.
+  rundgaenge: [
+    { id: "beispiel", name: "Beispiel-Rundgang", stationen: ["007", "215", "HOF"] }
   ],
 
   stockwerke: [
@@ -101,18 +111,18 @@ const GEBAEUDE = {
     { id: "E_W2",   name: "Seiteneingang West", typ: "eingang", stockwerk: 0, x: 30.8, y: 84.8 },
     { id: "H_NW",   name: "Pausenhof-Eingang Nordwest", typ: "eingang", stockwerk: 0, x: 40.8, y: 43.6 },
     { id: "T_NW",   name: "Treppe Nordwest", typ: "treppe", stockwerk: 0, x: 37.0, y: 43.3 },
-    { id: "MU1",    name: "Musiksaal (96 m²)", kurz: "Musik 1", typ: "raum", stockwerk: 0, x: 28.0, y: 29.6 },
-    { id: "MU2",    name: "Musik-/Mehrzweckraum (129 m²)", kurz: "Musik 2", typ: "raum", stockwerk: 0, x: 42.0, y: 29.6 },
-    { id: "MUNR",   name: "Musik-Nebenraum", kurz: "Musik NR", typ: "raum", stockwerk: 0, x: 24.4, y: 36.8 },
-    { id: "028",    name: "Raum Nordwest", typ: "raum", stockwerk: 0, x: 41.6, y: 37.2 },
-    { id: "W1",     name: "Klassenzimmer West 1 (60 m²)", typ: "raum", stockwerk: 0, x: 34.8, y: 50.4 },
-    { id: "WC_W",   name: "WC Schülerinnen", kurz: "WC", typ: "raum", kategorie: "wc", stockwerk: 0, x: 34.4, y: 57.8 },
-    { id: "W2",     name: "Klassenzimmer West 2 (68 m²)", typ: "raum", stockwerk: 0, x: 35.6, y: 64.0 },
-    { id: "W3",     name: "Klassenzimmer West 3 (68 m²)", typ: "raum", stockwerk: 0, x: 37.6, y: 74.0 },
-    { id: "W4",     name: "Klassenzimmer West 4 (64 m²)", typ: "raum", stockwerk: 0, x: 40.0, y: 84.0 },
-    { id: "W5",     name: "Klassenzimmer West 5 (62 m²)", typ: "raum", stockwerk: 0, x: 42.8, y: 93.2 },
-    { id: "W6",     name: "Klassenzimmer West 6 (52 m²)", typ: "raum", stockwerk: 0, x: 45.2, y: 101.6 },
-    { id: "WC_B",   name: "WC barrierefrei", kurz: "WC", typ: "raum", kategorie: "wc", barrierefrei: true, stockwerk: 0, x: 47.2, y: 105.0 },
+    { id: "026",    name: "Musiksaal", typ: "raum", stockwerk: 0, x: 28.0, y: 29.6 },
+    { id: "027",    name: "Musiksaal", typ: "raum", stockwerk: 0, x: 42.0, y: 29.6 },
+    { id: "025",    name: "Musiksammlung", typ: "raum", stockwerk: 0, x: 24.4, y: 36.8 },
+    { id: "028",    name: "Klassenzimmer", typ: "raum", stockwerk: 0, x: 41.6, y: 37.2 },
+    { id: "029",    name: "Klassenzimmer", typ: "raum", stockwerk: 0, x: 34.8, y: 50.4 },
+    { id: "030/031", name: "WC Schülerinnen", kurz: "WC", typ: "raum", kategorie: "wc", stockwerk: 0, x: 34.4, y: 57.8 },
+    { id: "032",    name: "Klassenzimmer", typ: "raum", stockwerk: 0, x: 35.6, y: 64.0 },
+    { id: "033",    name: "Klassenzimmer", typ: "raum", stockwerk: 0, x: 37.6, y: 74.0 },
+    { id: "034",    name: "Klassenzimmer", typ: "raum", stockwerk: 0, x: 40.0, y: 84.0 },
+    { id: "035",    name: "Klassenzimmer", typ: "raum", stockwerk: 0, x: 42.8, y: 93.2 },
+    { id: "036",    name: "Klassenzimmer", typ: "raum", stockwerk: 0, x: 45.2, y: 101.6 },
+    { id: "038",    name: "WC barrierefrei", kurz: "WC", typ: "raum", kategorie: "wc", barrierefrei: true, stockwerk: 0, x: 47.2, y: 105.0 },
 
     // --- Südwesten ---
     { id: "F_SW",   name: "Treppenhalle Südwest", typ: "flur", stockwerk: 0, x: 47.93, y: 114.17 },
@@ -123,12 +133,11 @@ const GEBAEUDE = {
     { id: "A_W",    name: "Aufzug (am Turm)", typ: "aufzug", stockwerk: 0, x: 46.8, y: 109.0 },
     { id: "T_T",    name: "Treppe im Turm", typ: "treppe", stockwerk: 0, x: 68.6, y: 139.0 },
     { id: "E_T",    name: "Eingang Turm (Süd)", typ: "eingang", stockwerk: 0, x: 69.0, y: 146.0 },
-    { id: "EH",     name: "Erste-Hilfe-Raum", kurz: "Erste Hilfe", typ: "raum", stockwerk: 0, x: 53.2, y: 139.2 },
-    { id: "ES1",    name: "Elternsprechzimmer 1", kurz: "Eltern 1", typ: "raum", stockwerk: 0, x: 55.4, y: 141.8 },
-    { id: "ES2",    name: "Elternsprechzimmer 2", kurz: "Eltern 2", typ: "raum", stockwerk: 0, x: 57.2, y: 145.0 },
+    { id: "009",    name: "Elternsprechzimmer", typ: "raum", stockwerk: 0, x: 55.4, y: 141.8 },
+    { id: "010",    name: "Elternsprechzimmer", typ: "raum", stockwerk: 0, x: 57.2, y: 145.0 },
 
     // --- Süden ---
-    { id: "MENSA",  name: "Mensa / Aula (Westteil)", kurz: "Mensa", typ: "raum", stockwerk: 0, x: 74.4, y: 123.6,
+    { id: "007",    name: "Aula / Speisesaal (Mensa)", kurz: "Aula", suchwoerter: "mensa essen", typ: "raum", stockwerk: 0, x: 74.4, y: 123.6,
       info: "Beispiel: Hier gibt es mittags warmes Essen.",
       stand: "Beispiel: Kaffee und Kuchen vom Elternbeirat" },
 
@@ -152,16 +161,16 @@ const GEBAEUDE = {
     { id: "215",    name: "Kunst-Fachlehrsaal 1", typ: "raum", stockwerk: 2, x: 28.0, y: 29.6,
       stand: "Beispiel: Ausstellung mit Bildern aus den Kunstkursen" },
     { id: "216",    name: "Kunst-Fachlehrsaal 2", typ: "raum", stockwerk: 2, x: 42.0, y: 29.6 },
-    { id: "217",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 41.6, y: 37.2 },
-    { id: "214.1",  name: "Kunst-Nebenraum", typ: "raum", stockwerk: 2, x: 24.4, y: 36.8 },
-    { id: "218",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 34.8, y: 50.4 },
-    { id: "WC2_H",  name: "WC Herren (2. OG)", kurz: "WC H", typ: "raum", kategorie: "wc", stockwerk: 2, x: 34.4, y: 57.8 },
-    { id: "221",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 35.6, y: 64.0 },
-    { id: "222",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 37.6, y: 74.0 },
-    { id: "223",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 40.0, y: 84.0 },
-    { id: "224",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 42.8, y: 93.2 },
+    { id: "217",    name: "Klassenzimmer", typ: "raum", stockwerk: 2, x: 41.6, y: 37.2 },
+    { id: "214",    name: "Kunstsammlung", typ: "raum", stockwerk: 2, x: 24.4, y: 36.8 },
+    { id: "218",    name: "Klassenzimmer", typ: "raum", stockwerk: 2, x: 34.8, y: 50.4 },
+    { id: "219/220", name: "WC Schüler", kurz: "WC", typ: "raum", kategorie: "wc", stockwerk: 2, x: 34.4, y: 57.8 },
+    { id: "221",    name: "Klassenzimmer", typ: "raum", stockwerk: 2, x: 35.6, y: 64.0 },
+    { id: "222",    name: "Klassenzimmer", typ: "raum", stockwerk: 2, x: 37.6, y: 74.0 },
+    { id: "223",    name: "Klassenzimmer", typ: "raum", stockwerk: 2, x: 40.0, y: 84.0 },
+    { id: "224",    name: "Klassenzimmer", typ: "raum", stockwerk: 2, x: 42.8, y: 93.2 },
     { id: "A_2",    name: "Aufzug (am Turm)", typ: "aufzug", stockwerk: 2, x: 46.8, y: 109.0 },
-    { id: "225",    name: "Klassenraum", typ: "raum", stockwerk: 2, x: 45.2, y: 101.6 },
+    { id: "225",    name: "Klassenzimmer", typ: "raum", stockwerk: 2, x: 45.2, y: 101.6 },
 
     // ================= 3. STOCK (nur Westflügel) =================
     { id: "T3_3",  name: "Treppe Nordwest", typ: "treppe", stockwerk: 3, x: 37.0, y: 43.3 },
@@ -175,13 +184,13 @@ const GEBAEUDE = {
     { id: "F3_T",  name: "Flur 3. OG am Turm", typ: "flur", stockwerk: 3, x: 47.93, y: 114.17 },
     { id: "309",   name: "Turm (Treppenhaus)", typ: "treppe", stockwerk: 3, x: 47.2, y: 114.8 },
     { id: "A_3",   name: "Aufzug (am Turm)", typ: "aufzug", stockwerk: 3, x: 46.8, y: 109.0 },
-    { id: "319",   name: "Klassen- und Kursraum", typ: "raum", stockwerk: 3, x: 34.8, y: 50.4 },
-    { id: "WC3_D", name: "WC Damen (3. OG)", kurz: "WC D", typ: "raum", kategorie: "wc", stockwerk: 3, x: 34.4, y: 57.8 },
-    { id: "322",   name: "Klassen- und Kursraum", typ: "raum", stockwerk: 3, x: 35.6, y: 64.0 },
-    { id: "323",   name: "Klassen- und Kursraum", typ: "raum", stockwerk: 3, x: 37.6, y: 74.0 },
-    { id: "324",   name: "Klassen- und Kursraum", typ: "raum", stockwerk: 3, x: 40.0, y: 84.0 },
-    { id: "325",   name: "Klassen- und Kursraum", typ: "raum", stockwerk: 3, x: 42.8, y: 93.2 },
-    { id: "326",   name: "Klassen- und Kursraum", typ: "raum", stockwerk: 3, x: 45.2, y: 101.6 },
+    { id: "319",   name: "Klassenzimmer", typ: "raum", stockwerk: 3, x: 34.8, y: 50.4 },
+    { id: "320/321", name: "WC Schülerinnen", kurz: "WC", typ: "raum", kategorie: "wc", stockwerk: 3, x: 34.4, y: 57.8 },
+    { id: "322",   name: "Klassenzimmer", typ: "raum", stockwerk: 3, x: 35.6, y: 64.0 },
+    { id: "323",   name: "Klassenzimmer", typ: "raum", stockwerk: 3, x: 37.6, y: 74.0 },
+    { id: "324",   name: "Klassenzimmer", typ: "raum", stockwerk: 3, x: 40.0, y: 84.0 },
+    { id: "325",   name: "Klassenzimmer", typ: "raum", stockwerk: 3, x: 42.8, y: 93.2 },
+    { id: "326",   name: "Klassenzimmer", typ: "raum", stockwerk: 3, x: 45.2, y: 101.6 },
     // Halbrunde Treppe im Erker Nordwest (feste Punkte)
     { id: "s_nw_1", name: "Wegpunkt", typ: "flur", stockwerk: 0, x: 35.74, y: 42.38 },
     { id: "s_nw_2", name: "Wegpunkt", typ: "flur", stockwerk: 0, x: 36.55, y: 41.81 },
@@ -363,45 +372,45 @@ const GEBAEUDE = {
     { von: "F_NW", nach: "w_F_NW_T_NW_1", laenge: 7 },
     { von: "w_F_NW_T_NW_1", nach: "T_NW", laenge: 2 },
     { von: "F_NW", nach: "w_F_NW_MU1_1", laenge: 6 },
-    { von: "w_F_NW_MU1_1", nach: "MU1", laenge: 5 },
+    { von: "w_F_NW_MU1_1", nach: "026", laenge: 5 },
     { von: "F_NW", nach: "w_F_NW_MU2_1", laenge: 7 },
     { von: "w_F_NW_MU2_1", nach: "w_F_NW_MU2_2", laenge: 6 },
-    { von: "w_F_NW_MU2_2", nach: "MU2", laenge: 2 },
+    { von: "w_F_NW_MU2_2", nach: "027", laenge: 2 },
     { von: "F_NW", nach: "w_F_NW_MUNR_1", laenge: 7 },
-    { von: "w_F_NW_MUNR_1", nach: "MUNR", laenge: 4 },
+    { von: "w_F_NW_MUNR_1", nach: "025", laenge: 4 },
     { von: "F_NW", nach: "w_F_NW_028_1", laenge: 4 },
     { von: "w_F_NW_028_1", nach: "028", laenge: 7 },
     { von: "F_NW", nach: "w_F_NW_F_W1_1", laenge: 6 },
     { von: "w_F_NW_F_W1_1", nach: "F_W1", laenge: 7 },
     { von: "F_W1", nach: "w_F_W1_W1_1", laenge: 5 },
     { von: "w_F_W1_W1_1", nach: "w_F_W1_W1_2", laenge: 3 },
-    { von: "w_F_W1_W1_2", nach: "W1", laenge: 3 },
+    { von: "w_F_W1_W1_2", nach: "029", laenge: 3 },
     { von: "F_W1", nach: "F_W2", laenge: 10 },
-    { von: "F_W2", nach: "WC_W", laenge: 5 },
+    { von: "F_W2", nach: "030/031", laenge: 5 },
     { von: "F_W2", nach: "F_W3", laenge: 9 },
     { von: "F_W3", nach: "w_F_W3_W2_1", laenge: 3 },
     { von: "w_F_W3_W2_1", nach: "w_F_W3_W2_2", laenge: 4 },
-    { von: "w_F_W3_W2_2", nach: "W2", laenge: 2 },
+    { von: "w_F_W3_W2_2", nach: "032", laenge: 2 },
     { von: "F_W3", nach: "w_F_W3_F_W4_1", laenge: 7 },
     { von: "w_F_W3_F_W4_1", nach: "F_W4", laenge: 4 },
     { von: "F_W4", nach: "w_F_W4_W3_1", laenge: 3 },
     { von: "w_F_W4_W3_1", nach: "w_F_W4_W3_2", laenge: 3 },
-    { von: "w_F_W4_W3_2", nach: "W3", laenge: 4 },
+    { von: "w_F_W4_W3_2", nach: "033", laenge: 4 },
     { von: "F_W4", nach: "F_W5", laenge: 11 },
     { von: "F_W5", nach: "w_F_W5_W4_1", laenge: 3 },
-    { von: "w_F_W5_W4_1", nach: "W4", laenge: 5 },
+    { von: "w_F_W5_W4_1", nach: "034", laenge: 5 },
     // Seiteneingang West: Außentreppe
     { von: "F_W5", nach: "w_F_W5_E_W2_1", laenge: 4 },
     { von: "w_F_W5_E_W2_1", nach: "E_W2", laenge: 3 },
     { von: "F_W5", nach: "F_W6", laenge: 10 },
     { von: "F_W6", nach: "w_F_W6_W5_1", laenge: 3 },
-    { von: "w_F_W6_W5_1", nach: "W5", laenge: 6 },
+    { von: "w_F_W6_W5_1", nach: "035", laenge: 6 },
     { von: "F_W6", nach: "F_W7", laenge: 10 },
     { von: "F_W7", nach: "w_F_W7_W6_1", laenge: 3 },
-    { von: "w_F_W7_W6_1", nach: "W6", laenge: 4 },
+    { von: "w_F_W7_W6_1", nach: "036", laenge: 4 },
     { von: "F_W7", nach: "w_F_W7_WC_B_1", laenge: 4 },
     { von: "w_F_W7_WC_B_1", nach: "x_2", laenge: 2 },
-    { von: "x_2", nach: "WC_B", laenge: 4 },
+    { von: "x_2", nach: "038", laenge: 4 },
     { von: "w_F_W7_A_W_2", nach: "x_2", laenge: 1 },
     { von: "F_W7", nach: "w_F_W7_F_SW_1", laenge: 12 },
     { von: "w_F_W7_F_SW_1", nach: "F_SW", laenge: 3 },
@@ -421,12 +430,11 @@ const GEBAEUDE = {
     { von: "w_F_W7_A_W_1", nach: "w_F_W7_A_W_2", laenge: 2 },
     { von: "w_F_W7_A_W_2", nach: "A_W", laenge: 4 },
     { von: "F_S1", nach: "w_F_S1_EH_1", laenge: 7 },
-    { von: "w_F_S1_EH_1", nach: "EH", laenge: 2 },
     { von: "F_S1", nach: "w_F_S1_ES1_1", laenge: 6 },
-    { von: "w_F_S1_ES1_1", nach: "ES1", laenge: 3 },
+    { von: "w_F_S1_ES1_1", nach: "009", laenge: 3 },
     { von: "F_S1", nach: "w_F_S1_ES2_1", laenge: 6 },
     { von: "w_F_S1_ES2_1", nach: "w_F_S1_ES2_2", laenge: 6 },
-    { von: "w_F_S1_ES2_2", nach: "ES2", laenge: 2 },
+    { von: "w_F_S1_ES2_2", nach: "010", laenge: 2 },
     { von: "F_S1", nach: "w_F_S1_F_T_1", laenge: 6 },
     { von: "w_F_S1_F_T_1", nach: "F_T", laenge: 2 },
     { von: "F_T", nach: "w_F_T_T_T_1", laenge: 3 },
@@ -439,7 +447,7 @@ const GEBAEUDE = {
     { von: "x_3", nach: "w_F_T_E_T_2", laenge: 3 },
     { von: "w_F_T_T_T_2", nach: "x_3", laenge: 1 },
     { von: "w_F_T_E_T_2", nach: "E_T", laenge: 9 },
-    { von: "F_T", nach: "MENSA", laenge: 14 },
+    { von: "F_T", nach: "007", laenge: 14 },
 
     // Barrierefreier Zugang: von der Karl-Theodor-Straße durch den Eingang
     // unter dem MINT-Tower in den Pausenhof, dann durch den Pausenhof-Eingang
@@ -490,14 +498,14 @@ const GEBAEUDE = {
     { von: "F2_NW", nach: "w_F2_NW_217_1", laenge: 4 },
     { von: "w_F2_NW_217_1", nach: "217", laenge: 7 },
     { von: "F2_NW", nach: "w_F2_NW_214.1_1", laenge: 7 },
-    { von: "w_F2_NW_214.1_1", nach: "214.1", laenge: 4 },
+    { von: "w_F2_NW_214.1_1", nach: "214", laenge: 4 },
     { von: "F2_NW", nach: "w_F2_NW_F2_1_1", laenge: 6 },
     { von: "w_F2_NW_F2_1_1", nach: "F2_1", laenge: 7 },
     { von: "F2_1", nach: "w_F2_1_218_1", laenge: 5 },
     { von: "w_F2_1_218_1", nach: "w_F2_1_218_2", laenge: 3 },
     { von: "w_F2_1_218_2", nach: "218", laenge: 3 },
     { von: "F2_1", nach: "F2_2", laenge: 10 },
-    { von: "F2_2", nach: "WC2_H", laenge: 5 },
+    { von: "F2_2", nach: "219/220", laenge: 5 },
     { von: "F2_2", nach: "F2_3", laenge: 9 },
     { von: "F2_3", nach: "w_F2_3_221_1", laenge: 3 },
     { von: "w_F2_3_221_1", nach: "w_F2_3_221_2", laenge: 4 },
@@ -531,7 +539,7 @@ const GEBAEUDE = {
     { von: "w_F3_1_319_1", nach: "w_F3_1_319_2", laenge: 3 },
     { von: "w_F3_1_319_2", nach: "319", laenge: 3 },
     { von: "F3_1", nach: "F3_2", laenge: 10 },
-    { von: "F3_2", nach: "WC3_D", laenge: 5 },
+    { von: "F3_2", nach: "320/321", laenge: 5 },
     { von: "F3_2", nach: "F3_3", laenge: 9 },
     { von: "F3_3", nach: "w_F3_3_322_1", laenge: 3 },
     { von: "w_F3_3_322_1", nach: "w_F3_3_322_2", laenge: 4 },
@@ -607,7 +615,7 @@ const GEBAEUDE = {
     { von: "w_F_W1_W1_1", nach: "v_19_1", laenge: 6 },
     { von: "v_19_1", nach: "F_W2", laenge: 1 },
     { von: "F_W1", nach: "v_20_1", laenge: 10 },
-    { von: "v_20_1", nach: "WC_W", laenge: 4 },
+    { von: "v_20_1", nach: "030/031", laenge: 4 },
     { von: "F_W2", nach: "v_21_1", laenge: 10 },
     { von: "v_21_1", nach: "w_F_W3_W2_1", laenge: 1 },
     { von: "w_F_W3_W2_1", nach: "v_22_1", laenge: 3 },
@@ -656,7 +664,7 @@ const GEBAEUDE = {
     { von: "w_F_S1_EH_1", nach: "w_F_S1_ES2_1", laenge: 1 },
     { von: "w_F_S1_EH_1", nach: "w_F_S1_F_T_1", laenge: 12 },
     { von: "w_F_S1_ES1_1", nach: "w_F_S1_ES2_1", laenge: 1 },
-    { von: "w_F_S1_F_T_1", nach: "MENSA", laenge: 15 },
+    { von: "w_F_S1_F_T_1", nach: "007", laenge: 15 },
     { von: "w_F_T_T_T_1", nach: "w_F_T_E_T_1", laenge: 1 },
     { von: "w_F2_NW_T3_1", nach: "v_54_1", laenge: 4 },
     { von: "v_54_1", nach: "v_54_2", laenge: 8 },
@@ -686,7 +694,7 @@ const GEBAEUDE = {
     { von: "w_F2_1_218_1", nach: "v_67_1", laenge: 6 },
     { von: "v_67_1", nach: "F2_2", laenge: 1 },
     { von: "F2_1", nach: "v_68_1", laenge: 10 },
-    { von: "v_68_1", nach: "WC2_H", laenge: 4 },
+    { von: "v_68_1", nach: "219/220", laenge: 4 },
     { von: "F2_2", nach: "v_69_1", laenge: 10 },
     { von: "v_69_1", nach: "w_F2_3_221_1", laenge: 1 },
     { von: "w_F2_3_221_1", nach: "v_70_1", laenge: 3 },
@@ -706,7 +714,7 @@ const GEBAEUDE = {
     { von: "w_F3_1_319_1", nach: "v_79_1", laenge: 6 },
     { von: "v_79_1", nach: "F3_2", laenge: 1 },
     { von: "F3_1", nach: "v_80_1", laenge: 10 },
-    { von: "v_80_1", nach: "WC3_D", laenge: 4 },
+    { von: "v_80_1", nach: "320/321", laenge: 4 },
     { von: "F3_2", nach: "v_81_1", laenge: 10 },
     { von: "v_81_1", nach: "w_F3_3_322_1", laenge: 1 },
     { von: "w_F3_3_322_1", nach: "v_82_1", laenge: 3 },

@@ -36,8 +36,10 @@ function kategorieKnoten(daten) {
 
 // So wird ein Knoten in der Suche und der Anleitung angezeigt.
 // Räume mit Nummer ("R001 · Sekretariat"), alles andere nur mit Namen.
+// Raumnummer nur vorne dran, wenn die id wirklich eine Nummer enthält
+// ("215 · Kunst-Fachlehrsaal 1"), nicht bei Kürzeln wie MENSA oder HOF.
 function anzeigeName(knoten) {
-  return knoten.typ === "raum" ? knoten.id + " · " + knoten.name : knoten.name;
+  return knoten.typ === "raum" && /\d/.test(knoten.id) ? knoten.id + " · " + knoten.name : knoten.name;
 }
 
 // Luftlinie zwischen zwei Knoten in Metern (Satz des Pythagoras).
@@ -136,6 +138,16 @@ function pruefeDaten(daten) {
         "Dann findet A* evtl. nicht den kürzesten Weg (Auto nimmt deshalb Dijkstra):", kante);
       ok = false;
     }
+  });
+
+  // Rundgänge: jede Station muss ein echter Ort sein
+  (daten.rundgaenge || []).forEach(function (r) {
+    r.stationen.forEach(function (id) {
+      if (!gesehen[id]) {
+        console.warn("Rundgang " + r.id + ": unbekannte Station:", id);
+        ok = false;
+      }
+    });
   });
 
   return ok;
