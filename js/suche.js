@@ -93,7 +93,8 @@ function richteSucheEin(daten, input, liste, mitKategorien, beiWahl) {
 
       const stock = document.createElement("span");
       stock.className = "vorschlag-stock";
-      stock.textContent = k.typ === "kategorie" ? "automatisch" : findeStockwerk(daten, k.stockwerk).kurz;
+      stock.textContent = k.typ === "kategorie" ? "automatisch" :
+        findeStockwerk(daten, k.stockwerk).kurz + (k.gesperrt ? " · 🔒 kein Zutritt" : "");
       li.appendChild(stock);
 
       // Maus: mousedown verhindern, damit das Feld den Fokus behält,

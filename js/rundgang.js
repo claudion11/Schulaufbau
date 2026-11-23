@@ -55,7 +55,8 @@ function baueStaende() {
   });
 
   // Stände nach Stockwerk
-  const mitStand = GEBAEUDE.knoten.filter(function (k) { return k.stand; });
+  // Räume ohne Zutritt für Besucher gehören nicht in die Liste
+  const mitStand = GEBAEUDE.knoten.filter(function (k) { return k.stand && !k.gesperrt; });
   if (mitStand.length === 0) {
     const leer = document.createElement("p");
     leer.className = "ziel-leer";

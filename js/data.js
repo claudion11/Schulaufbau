@@ -71,6 +71,13 @@
 //   stand: "..."              was am Tag der offenen Tür dort passiert
 // Die Texte bei 215 und 007 (Aula) sind nur BEISPIELE – bitte ersetzen.
 // Alle Orte mit "stand" erscheinen in der Liste "Was ist wo?".
+//
+// Kein Zutritt für Besucher (z. B. Sammlungen):
+//   gesperrt: true            Raum wird im Plan grau schraffiert und mit 🔒
+//                             beschriftet, die Vorschau sagt "Kein Zutritt".
+//   flaeche: [[x, y], ...]    Umriss des Raums in Metern (Ecken der Reihe nach).
+//                             Ausgerechnet aus den Wänden im Grundriss; mit
+//                             "Graph zeigen" kann man Ecken im Plan nachmessen.
 // =====================================================================
 
 const GEBAEUDE = {
@@ -113,7 +120,8 @@ const GEBAEUDE = {
     { id: "T_NW",   name: "Treppe Nordwest", typ: "treppe", stockwerk: 0, x: 37.0, y: 43.3 },
     { id: "026",    name: "Musiksaal", typ: "raum", stockwerk: 0, x: 28.0, y: 29.6 },
     { id: "027",    name: "Musiksaal", typ: "raum", stockwerk: 0, x: 42.0, y: 29.6 },
-    { id: "025",    name: "Musiksammlung", typ: "raum", stockwerk: 0, x: 24.4, y: 36.8 },
+    { id: "025",    name: "Musiksammlung", typ: "raum", stockwerk: 0, x: 24.4, y: 36.8,
+      gesperrt: true, flaeche: [[22.4, 34.2], [27.5, 34.2], [27.5, 41.0], [22.4, 41.0]] },
     { id: "028",    name: "Klassenzimmer", typ: "raum", stockwerk: 0, x: 41.6, y: 37.2 },
     { id: "029",    name: "Klassenzimmer", typ: "raum", stockwerk: 0, x: 34.8, y: 50.4 },
     { id: "030/031", name: "WC Schülerinnen", kurz: "WC", typ: "raum", kategorie: "wc", stockwerk: 0, x: 34.4, y: 57.8 },
@@ -162,7 +170,8 @@ const GEBAEUDE = {
       stand: "Beispiel: Ausstellung mit Bildern aus den Kunstkursen" },
     { id: "216",    name: "Kunst-Fachlehrsaal 2", typ: "raum", stockwerk: 2, x: 42.0, y: 29.6 },
     { id: "217",    name: "Klassenzimmer", typ: "raum", stockwerk: 2, x: 41.6, y: 37.2 },
-    { id: "214",    name: "Kunstsammlung", typ: "raum", stockwerk: 2, x: 24.4, y: 36.8 },
+    { id: "214",    name: "Kunstsammlung", typ: "raum", stockwerk: 2, x: 24.4, y: 36.8,
+      gesperrt: true, flaeche: [[22.4, 34.2], [27.5, 34.2], [27.5, 41.0], [22.4, 41.0]] },
     { id: "218",    name: "Klassenzimmer", typ: "raum", stockwerk: 2, x: 34.8, y: 50.4 },
     { id: "219/220", name: "WC Schüler", kurz: "WC", typ: "raum", kategorie: "wc", stockwerk: 2, x: 34.4, y: 57.8 },
     { id: "221",    name: "Klassenzimmer", typ: "raum", stockwerk: 2, x: 35.6, y: 64.0 },

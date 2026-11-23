@@ -140,11 +140,14 @@ function pruefeDaten(daten) {
     }
   });
 
-  // Rundgänge: jede Station muss ein echter Ort sein
+  // Rundgänge: jede Station muss ein echter Ort sein – und offen
   (daten.rundgaenge || []).forEach(function (r) {
     r.stationen.forEach(function (id) {
       if (!gesehen[id]) {
         console.warn("Rundgang " + r.id + ": unbekannte Station:", id);
+        ok = false;
+      } else if (findeKnoten(daten, id).gesperrt) {
+        console.warn("Rundgang " + r.id + ": Station ohne Zutritt für Besucher:", id);
         ok = false;
       }
     });

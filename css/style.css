@@ -25,6 +25,8 @@
   --plan-mittel: #b4b4b4;     /* Grundriss: Möbel, dünne Linien */
   --plan-dunkel: #3a3a3a;     /* Grundriss: Wände, Schrift */
   --graph: #1c6fd1;
+  --gesperrt-grund: rgba(90, 100, 115, 0.28);
+  --gesperrt-strich: rgba(60, 68, 80, 0.55);
   --schrift: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --schrift-nr: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
@@ -51,6 +53,8 @@
   --plan-mittel: #4c5562;
   --plan-dunkel: #c3cbd6;
   --graph: #6aa8ff;
+  --gesperrt-grund: rgba(150, 160, 175, 0.22);
+  --gesperrt-strich: rgba(200, 208, 220, 0.45);
     color-scheme: dark;
   }
 }
@@ -75,6 +79,8 @@
   --plan-mittel: #4c5562;
   --plan-dunkel: #c3cbd6;
   --graph: #6aa8ff;
+  --gesperrt-grund: rgba(150, 160, 175, 0.22);
+  --gesperrt-strich: rgba(200, 208, 220, 0.45);
   color-scheme: dark;
 }
 
@@ -351,6 +357,11 @@ button:focus-visible, .feld input:focus-visible, .schalter input:focus-visible {
 .raum-label { font: 700 3px var(--schrift-nr); fill: var(--text); text-anchor: middle;
               stroke: var(--flaeche); stroke-width: 0.8; paint-order: stroke; }
 .route-bild { stroke-width: 6px; vector-effect: non-scaling-stroke; }
+/* Kein Zutritt: grau schraffierte Fläche, Beschriftung blasser */
+.gesperrt-flaeche { fill: url(#schraffur); stroke: var(--text-leise); stroke-width: 0.25; }
+.schraffur-grund  { fill: var(--gesperrt-grund); }
+.schraffur-strich { stroke: var(--gesperrt-strich); stroke-width: 0.35; }
+.raum-label.gesperrt { fill: var(--text-leise); }
 .marke      { stroke: var(--flaeche); stroke-width: 0.6; }
 .marke.start { fill: var(--start); }
 .marke.ziel  { fill: var(--ziel); }
@@ -514,6 +525,7 @@ button:focus-visible, .feld input:focus-visible, .schalter input:focus-visible {
 .ziel-text { padding: 12px 14px 14px; }
 .ziel-text h2 { margin: 0; font-size: 1.15rem; line-height: 1.25; }
 .ziel-text p { margin: 6px 0 0; }
+.ziel-gesperrt { padding: 8px 10px; border-radius: 8px; background: var(--gang); font-weight: 600; }
 .ziel-ort, .ziel-leer { color: var(--text-leise); font-size: 0.92rem; }
 .ziel-stand { padding: 8px 10px; border-radius: 8px; background: var(--akzent-hell); }
 .ziel-knoepfe { display: flex; gap: 8px; margin-top: 12px; }

@@ -463,7 +463,8 @@ function zeigeZielInfo(ort) {
   const stand = document.getElementById("ziel-stand");
   stand.querySelector("span").textContent = ort.stand || "";
   stand.hidden = !ort.stand;
-  document.getElementById("ziel-leer").hidden = Boolean(ort.foto || ort.info || ort.stand);
+  document.getElementById("ziel-gesperrt").hidden = !ort.gesperrt;
+  document.getElementById("ziel-leer").hidden = Boolean(ort.foto || ort.info || ort.stand || ort.gesperrt);
 
   zielInfo.hidden = false;
 
