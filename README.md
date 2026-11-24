@@ -201,3 +201,17 @@ Räume mit `gesperrt: true` in `js/data.js` (z. B. 025 Musiksammlung, 214 Kunsts
 Die schraffierte Fläche kommt aus `flaeche: [[x, y], ...]` – dem Umriss des Raums in Metern.
 Er wurde aus den Wänden im Grundriss ausgerechnet (vom Raumpunkt aus füllen, bis Wände kommen;
 Türen und Fenster vorher geschlossen). Ohne `flaeche` ist nur die Beschriftung blasser.
+
+## 1. OG
+
+Nach dem Flucht- und Rettungsplan, komplett:
+
+- **Nordbau:** 120–123 Physik (122 Physiksammlung gesperrt), über den EG-Räumen 025–028.
+- **Mittelbau:** 124, 127–131 Klassenzimmer, 133/134 WC Schülerinnen.
+- **Südbau (Verwaltung):** 114 Verwaltung, 113 Schulleitung, 112 Sekretariat Schulleitung,
+  111 Stellv. Schulleitung, 109/110 Mitarbeiter, 107/108 Lehrerzimmer (gesperrt),
+  104 Sekretariat, 105 Erste Hilfe. **Lage geschätzt** – im Gebäude prüfen und in `data.js`
+  die x/y-Werte anpassen (mit „Graph zeigen“ kann man Koordinaten im Plan antippen).
+- Treppen: Nordwest (EG–1.–2.–3. OG), am Haupteingang (T1) und im Turm (T2) EG–1. OG; Aufzug in allen Stockwerken.
+- Grundriss: derselbe wie im EG (die Wände liegen übereinander), die App schreibt die Nummern.
+- Das Wegenetz wurde aus dem EG übernommen (ohne Eingänge und Außenwege).
