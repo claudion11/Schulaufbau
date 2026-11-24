@@ -73,7 +73,7 @@
 // Alle Orte mit "stand" erscheinen in der Liste "Was ist wo?".
 //
 // Kein Zutritt für Besucher (z. B. Sammlungen):
-//   gesperrt: true            Raum wird im Plan grau schraffiert und mit 🔒
+//   gesperrt: true            Raum wird im Plan grau schraffiert und blasser
 //                             beschriftet, die Vorschau sagt "Kein Zutritt".
 //   flaeche: [[x, y], ...]    Umriss des Raums in Metern (Ecken der Reihe nach).
 //                             Ausgerechnet aus den Wänden im Grundriss; mit

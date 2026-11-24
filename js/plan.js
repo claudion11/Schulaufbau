@@ -139,7 +139,7 @@ function zeichnePlan(svg, daten, stockwerk, weg, optionen) {
         // Bei Start/Ziel sitzt dort der runde Punkt – Schrift darunter setzen
         svgElement("text", { x: 0, y: (k.id === startId || k.id === zielId) ? 5.6 : 1.1,
           class: "raum-label" + (k.gesperrt ? " gesperrt" : "") },
-          (k.gesperrt ? "🔒 " : "") + (k.kurz || k.id)));
+          k.kurz || k.id));
     });
   }
 

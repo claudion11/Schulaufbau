@@ -193,11 +193,11 @@ Lokal testen: im Projektordner `python3 -m http.server` starten und `http://loca
 
 Räume mit `gesperrt: true` in `js/data.js` (z. B. 025 Musiksammlung, 214 Kunstsammlung):
 
-- im Plan **grau schraffiert** und mit 🔒 beschriftet,
-- in der Vorschau-Karte: „🔒 Kein Zutritt für Besucher“,
-- in der Suche mit „🔒 kein Zutritt“ markiert, aber findbar (man sieht, wo sie sind),
+- im Plan **grau schraffiert**, Beschriftung blasser,
+- in der Vorschau-Karte: „Kein Zutritt für Besucher“,
+- in der Suche mit „kein Zutritt“ markiert, aber findbar (man sieht, wo sie sind),
 - nicht in „Was ist wo?“, und `pruefeDaten` warnt, wenn ein Rundgang hineinführt.
 
 Die schraffierte Fläche kommt aus `flaeche: [[x, y], ...]` – dem Umriss des Raums in Metern.
 Er wurde aus den Wänden im Grundriss ausgerechnet (vom Raumpunkt aus füllen, bis Wände kommen;
-Türen und Fenster vorher geschlossen). Ohne `flaeche` gibt es nur das 🔒 an der Beschriftung.
+Türen und Fenster vorher geschlossen). Ohne `flaeche` ist nur die Beschriftung blasser.
