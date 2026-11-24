@@ -118,7 +118,7 @@ const GEBAEUDE = {
     { id: "F_W5",   name: "Flur West 5", typ: "flur", stockwerk: 0, x: 33.63, y: 86.58 },
     { id: "F_W6",   name: "Flur West 6", typ: "flur", stockwerk: 0, x: 36.52, y: 95.27 },
     { id: "F_W7",   name: "Flur West 7", typ: "flur", stockwerk: 0, x: 39.93, y: 104.29 },
-    { id: "E_HAUPT", name: "Haupteingang", typ: "eingang", stockwerk: 0, x: 39.4, y: 121.0 },
+    { id: "E_HAUPT", name: "Haupteingang", typ: "eingang", stockwerk: 0, x: 46.74, y: 118.08 },  // drinnen, nach den Stufen
     { id: "E_W2",   name: "Seiteneingang West", typ: "eingang", stockwerk: 0, x: 30.8, y: 84.8 },
     { id: "H_NW",   name: "Pausenhof-Eingang Nordwest", typ: "eingang", stockwerk: 0, x: 40.8, y: 43.6 },
     { id: "T_NW",   name: "Treppe Nordwest", typ: "treppe", stockwerk: 0, x: 37.0, y: 43.3 },
@@ -166,8 +166,7 @@ const GEBAEUDE = {
     // Weggelassen: 119 Gruppenraum, 125/126 WC Lehrer, 102/103 WC Lehrerinnen, Kopierraum.
     { id: "T_NW_1", name: "Treppe Nordwest", typ: "treppe", stockwerk: 1, x: 37, y: 43.3 },
     { id: "121", name: "Physik-Fachlehrsaal 1", typ: "raum", stockwerk: 1, x: 28, y: 29.6 },
-    { id: "122", name: "Physiksammlung", typ: "raum", stockwerk: 1, x: 42, y: 29.6,
-      gesperrt: true, flaeche: [[34.5, 26.1], [49.6, 26.1], [49.6, 33.3], [34.5, 33.3]] },
+    { id: "122", name: "Physiksammlung", typ: "raum", stockwerk: 1, x: 42, y: 29.6 },
     { id: "120", name: "Physik-Fachlehrsaal 3", typ: "raum", stockwerk: 1, x: 24.4, y: 36.8 },
     { id: "123", name: "Physik-Fachlehrsaal 2", typ: "raum", stockwerk: 1, x: 41.6, y: 37.2 },
     { id: "124", name: "Klassenzimmer", typ: "raum", stockwerk: 1, x: 34.8, y: 50.4 },
@@ -183,10 +182,10 @@ const GEBAEUDE = {
     { id: "107/108", name: "Lehrerzimmer", typ: "raum", gesperrt: true, stockwerk: 1, x: 55.4, y: 141.8 },
     { id: "114", name: "Verwaltung", typ: "raum", stockwerk: 1, x: 44.36, y: 117.45 },
     { id: "113", name: "Schulleitung", typ: "raum", stockwerk: 1, x: 44.63, y: 120.94 },
-    { id: "112", name: "Sekretariat Schulleitung", typ: "raum", stockwerk: 1, x: 47.07, y: 125.74 },
-    { id: "111", name: "Stellvertretende Schulleitung", typ: "raum", stockwerk: 1, x: 49.03, y: 128.63 },
-    { id: "110", name: "Mitarbeiter Schulleitung", typ: "raum", stockwerk: 1, x: 51.35, y: 131.66 },
-    { id: "109", name: "Mitarbeiter Schulleitung", typ: "raum", stockwerk: 1, x: 53.54, y: 134.39 },
+    { id: "112", name: "Sekretariat Schulleitung", typ: "raum", gesperrt: true, stockwerk: 1, x: 47.07, y: 125.74 },
+    { id: "111", name: "Stellvertretende Schulleitung", typ: "raum", gesperrt: true, stockwerk: 1, x: 49.03, y: 128.63 },
+    { id: "110", name: "Mitarbeiter Schulleitung", typ: "raum", gesperrt: true, stockwerk: 1, x: 51.35, y: 131.66 },
+    { id: "109", name: "Mitarbeiter Schulleitung", typ: "raum", gesperrt: true, stockwerk: 1, x: 53.54, y: 134.39 },
     { id: "104", name: "Sekretariat", typ: "raum", stockwerk: 1, x: 51.87, y: 119.89 },
     { id: "105", name: "Erste Hilfe", typ: "raum", stockwerk: 1, x: 53.12, y: 121.65 },
     // Wegpunkte 1. OG (aus dem EG übernommen, Wände liegen übereinander)
@@ -547,8 +546,9 @@ const GEBAEUDE = {
     { von: "w_F_W7_F_SW_1", nach: "F_SW", laenge: 3 },
 
     // Südwesten, Mensa und Turm
-    // Haupteingang: Windfang neben dem Dienstzimmer THV, mit Stufen
-    { von: "E_HAUPT", nach: "w_E_HAUPT_F_SW_1", laenge: 8, stufen: true },
+    // Haupteingang: Punkt liegt drinnen in der Halle, NACH den Stufen am Windfang
+    // (so kann man vom Haupteingang aus auch barrierefrei starten)
+    { von: "E_HAUPT", nach: "w_E_HAUPT_F_SW_1", laenge: 1 },
     { von: "w_E_HAUPT_F_SW_1", nach: "F_SW", laenge: 5 },
     { von: "F_SW", nach: "T_SW", laenge: 1 },
     { von: "F_SW", nach: "w_F_SW_A_W_1", laenge: 4 },
@@ -1037,12 +1037,17 @@ const GEBAEUDE = {
     // Zwischen den Stockwerken:
     // Treppe Nordwest 2. OG <-> 3. OG
     { von: "T3", nach: "T3_3", laenge: 12 },
-    // Aufzug: hält in jedem Stockwerk. Gefühlte Länge mit Wartezeit (und oft
-    // braucht man einen Schlüssel) – so nimmt man normalerweise die Treppe,
-    // barrierefrei den Aufzug.
-    { von: "A_W", nach: "A_1", laenge: 25 },
-    { von: "A_1", nach: "A_2", laenge: 15 },
-    { von: "A_2", nach: "A_3", laenge: 15 },
+    // Aufzug: hält in jedem Stockwerk. Jedes Stockwerk ist mit jedem anderen
+    // direkt verbunden: einmal Wartezeit (30) + 5 pro Stockwerk. So zählt die
+    // Wartezeit nur EINMAL pro Fahrt (sonst wäre "erst Treppe, dann Aufzug"
+    // billiger). Für 1–2 Stockwerke ist die Treppe kürzer, barrierefrei
+    // bleibt nur der Aufzug.
+    { von: "A_W", nach: "A_1", laenge: 35 },
+    { von: "A_W", nach: "A_2", laenge: 40 },
+    { von: "A_W", nach: "A_3", laenge: 45 },
+    { von: "A_1", nach: "A_2", laenge: 35 },
+    { von: "A_1", nach: "A_3", laenge: 40 },
+    { von: "A_2", nach: "A_3", laenge: 35 },
 
     // Abkürzungen an Knotenpunkten: direkt zwischen den Nachbarn, entlang der Flurmitte
     { von: "w_F_NW_T_NW_1", nach: "v_1_1", laenge: 4 },
