@@ -532,7 +532,7 @@ const GEBAEUDE = {
     { von: "w_F_W5_W4_1", nach: "034", laenge: 5 },
     // Seiteneingang West: Außentreppe
     { von: "F_W5", nach: "w_F_W5_E_W2_1", laenge: 4 },
-    { von: "w_F_W5_E_W2_1", nach: "E_W2", laenge: 3 },
+    { von: "w_F_W5_E_W2_1", nach: "E_W2", laenge: 3, stufen: true },
     { von: "F_W5", nach: "F_W6", laenge: 10 },
     { von: "F_W6", nach: "w_F_W6_W5_1", laenge: 3 },
     { von: "w_F_W6_W5_1", nach: "035", laenge: 6 },
@@ -577,7 +577,7 @@ const GEBAEUDE = {
     { von: "w_F_T_E_T_1", nach: "x_3", laenge: 2 },
     { von: "x_3", nach: "w_F_T_E_T_2", laenge: 3 },
     { von: "w_F_T_T_T_2", nach: "x_3", laenge: 1 },
-    { von: "w_F_T_E_T_2", nach: "E_T", laenge: 9 },
+    { von: "w_F_T_E_T_2", nach: "E_T", laenge: 9, stufen: true },
     { von: "F_T", nach: "007", laenge: 14 },
 
     // Barrierefreier Zugang: von der Karl-Theodor-Straße durch den Eingang
