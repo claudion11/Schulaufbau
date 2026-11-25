@@ -93,14 +93,13 @@ const GEBAEUDE = {
       plan: "ug", planX: 18, planY: 18, planBreite: 74, planHoehe: 132, beschriften: true },
     { nummer: 0, name: "Erdgeschoss", kurz: "EG",
       plan: "eg", planX: 18, planY: 18, planBreite: 74, planHoehe: 132, beschriften: true },
-    // 1. OG: gleiche Wände wie im EG -> derselbe Grundriss, die App schreibt die Nummern
+    // 1.–3. OG: Wände aus den Flucht- und Rettungsplänen (Fotos, entzerrt)
     { nummer: 1, name: "1. Stock", kurz: "1. OG",
-      plan: "eg", planX: 18, planY: 18, planBreite: 74, planHoehe: 132, beschriften: true },
-    // 2. und 3. OG: gleiche Wände wie im EG -> derselbe Grundriss
+      plan: "og1", planX: 18, planY: 18, planBreite: 74, planHoehe: 132, beschriften: true },
     { nummer: 2, name: "2. Stock", kurz: "2. OG",
-      plan: "eg", planX: 18, planY: 18, planBreite: 74, planHoehe: 132, beschriften: true },
+      plan: "og2", planX: 18, planY: 18, planBreite: 74, planHoehe: 132, beschriften: true },
     { nummer: 3, name: "3. Stock", kurz: "3. OG",
-      plan: "eg", planX: 18, planY: 18, planBreite: 74, planHoehe: 132, beschriften: true }
+      plan: "og3", planX: 18, planY: 18, planBreite: 74, planHoehe: 132, beschriften: true }
   ],
 
   knoten: [
@@ -183,6 +182,7 @@ const GEBAEUDE = {
     { id: "110", name: "Mitarbeiter Schulleitung", typ: "raum", gesperrt: true, stockwerk: 1, x: 47.6, y: 130.25 },
     { id: "109", name: "Mitarbeiter Schulleitung", typ: "raum", gesperrt: true, stockwerk: 1, x: 50.1, y: 133.2 },
     { id: "104", name: "Sekretariat", typ: "raum", stockwerk: 1, x: 55.5, y: 121.9 },
+    { id: "EMPORE", name: "Empore (Aula)", kurz: "Empore", typ: "raum", stockwerk: 1, x: 63.0, y: 132.75 },
     { id: "105", name: "Erste Hilfe", typ: "raum", stockwerk: 1, x: 58.0, y: 125.7 },
     // Wegpunkte 1. OG (aus dem EG übernommen, Wände liegen übereinander)
     { id: "F_NW_1", name: "Eingangshalle Nordwest", typ: "flur", stockwerk: 1, x: 33.29, y: 37.55 },
@@ -603,8 +603,8 @@ const GEBAEUDE = {
     { id: "H2a", name: "Wegpunkt", typ: "flur", stockwerk: 2, x: 42.2, y: 111.5 },
     { id: "H2b", name: "Wegpunkt", typ: "flur", stockwerk: 2, x: 45.5, y: 115.3 },
     { id: "H2c", name: "Wegpunkt", typ: "flur", stockwerk: 2, x: 46.3, y: 119.8 },
-    { id: "L2", name: "Wegpunkt", typ: "flur", stockwerk: 2, x: 50.0, y: 119.0 },
     { id: "P2", name: "Wegpunkt", typ: "flur", stockwerk: 2, x: 55.0, y: 117.5 },
+    { id: "M2", name: "Wegpunkt", typ: "flur", stockwerk: 2, x: 47.7, y: 122.7 },
     { id: "C2_1", name: "Wegpunkt", typ: "flur", stockwerk: 2, x: 52.3, y: 125.0 },
     { id: "C2_2", name: "Wegpunkt", typ: "flur", stockwerk: 2, x: 56.0, y: 129.5 },
     { id: "C2_3", name: "Wegpunkt", typ: "flur", stockwerk: 2, x: 60.0, y: 134.5 },
@@ -1732,6 +1732,7 @@ const GEBAEUDE = {
     { von: "F_SW3_1", nach: "tuer_105_1", laenge: 3 },
     { von: "tuer_105_1", nach: "F_S1_1", laenge: 10 },
     { von: "tuer_105_1", nach: "105", laenge: 6 },
+    { von: "F_S1_1", nach: "EMPORE", laenge: 5 },
     { von: "HS_1", nach: "w_F_SW_F_SW3_1_1", laenge: 4 },
     { von: "HS_1", nach: "F_SW_1", laenge: 6 },
     { von: "HS_1", nach: "114", laenge: 6 },
@@ -1740,13 +1741,13 @@ const GEBAEUDE = {
     { von: "w_F2_7_A_2_2", nach: "227/228", laenge: 6 },
     { von: "H2a", nach: "H2b", laenge: 6 },
     { von: "H2b", nach: "H2c", laenge: 5 },
-    { von: "H2c", nach: "L2", laenge: 4 },
     { von: "H2b", nach: "T_SW_2", laenge: 5 },
     { von: "H2c", nach: "209", laenge: 5 },
-    { von: "L2", nach: "T_SW_2b", laenge: 4 },
-    { von: "L2", nach: "P2", laenge: 6 },
     { von: "P2", nach: "201", laenge: 5 },
-    { von: "L2", nach: "C2_1", laenge: 7 },
+    { von: "H2c", nach: "M2", laenge: 4 },
+    { von: "M2", nach: "C2_1", laenge: 6 },
+    { von: "C2_1", nach: "T_SW_2b", laenge: 4 },
+    { von: "T_SW_2", nach: "P2", laenge: 6 },
     { von: "C2_1", nach: "C2_2", laenge: 6 },
     { von: "C2_2", nach: "C2_3", laenge: 7 },
     { von: "C2_3", nach: "C2_4", laenge: 5 },
