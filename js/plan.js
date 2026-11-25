@@ -94,10 +94,14 @@ function zeichnePlan(svg, daten, stockwerk, weg, optionen) {
     defs.appendChild(muster);
     svg.appendChild(defs);
     gesperrtHier.forEach(function (k) {
-      svg.appendChild(svgElement("polygon", {
-        points: k.flaeche.map(function (p) { return p[0] + "," + p[1]; }).join(" "),
-        class: "gesperrt-flaeche"
-      }));
+      // eine Fläche [[x,y],...] oder mehrere [[[x,y],...], [[x,y],...]]
+      const flaechen = Array.isArray(k.flaeche[0][0]) ? k.flaeche : [k.flaeche];
+      flaechen.forEach(function (f) {
+        svg.appendChild(svgElement("polygon", {
+          points: f.map(function (p) { return p[0] + "," + p[1]; }).join(" "),
+          class: "gesperrt-flaeche"
+        }));
+      });
     });
   }
 
