@@ -591,7 +591,7 @@ const GEBAEUDE = {
     { id: "HS_1", name: "Wegpunkt", typ: "flur", stockwerk: 1, x: 45.2, y: 119.2 },
 
     // ================= 2. STOCK – Südbau (nach dem Fluchtplan) =================
-    { id: "T_SW_2", name: "Treppe Südwest (am Haupteingang)", typ: "treppe", stockwerk: 2, x: 50.1, y: 114.8 },
+    { id: "T_SW_2", name: "Treppe Südwest (am Haupteingang)", typ: "treppe", stockwerk: 2, x: 46.6, y: 114.6 },
     { id: "T_SW_2b", name: "Treppe Südwest (am Haupteingang)", typ: "treppe", stockwerk: 2, x: 52.4, y: 121.0 },
     { id: "T_T_2", name: "Treppe im Turm", typ: "treppe", stockwerk: 2, x: 69.7, y: 137.3 },
     { id: "227/228", name: "WC Schülerinnen", kurz: "WC", typ: "raum", kategorie: "wc", stockwerk: 2, x: 49.0, y: 107.1 },
@@ -603,9 +603,9 @@ const GEBAEUDE = {
     { id: "205", name: "Lehrerarbeitsraum", typ: "raum", stockwerk: 2, x: 57.6, y: 143.0, gesperrt: true, flaeche: [[57.21, 136.64], [60.82, 143.47], [56.33, 145.85], [52.71, 139.02]] },
     { id: "H2a", name: "Wegpunkt", typ: "flur", stockwerk: 2, x: 42.2, y: 111.5 },
     { id: "H2b", name: "Wegpunkt", typ: "flur", stockwerk: 2, x: 45.5, y: 115.3 },
-    { id: "H2c", name: "Wegpunkt", typ: "flur", stockwerk: 2, x: 46.3, y: 119.8 },
-    { id: "P2", name: "Wegpunkt", typ: "flur", stockwerk: 2, x: 55.0, y: 117.5 },
-    { id: "M2", name: "Wegpunkt", typ: "flur", stockwerk: 2, x: 47.7, y: 122.7 },
+    { id: "H2c", name: "Wegpunkt", typ: "flur", stockwerk: 2, x: 47.6, y: 119.4 },
+    { id: "P2", name: "Wegpunkt", typ: "flur", stockwerk: 2, x: 54.2, y: 121.0 },
+    { id: "M2", name: "Wegpunkt", typ: "flur", stockwerk: 2, x: 49.6, y: 122.2 },
     { id: "C2_1", name: "Wegpunkt", typ: "flur", stockwerk: 2, x: 52.3, y: 125.0 },
     { id: "C2_2", name: "Wegpunkt", typ: "flur", stockwerk: 2, x: 56.0, y: 129.5 },
     { id: "C2_3", name: "Wegpunkt", typ: "flur", stockwerk: 2, x: 60.0, y: 134.5 },
@@ -1741,14 +1741,6 @@ const GEBAEUDE = {
     { von: "w_F2_7_A_2_1", nach: "H2a", laenge: 5 },
     { von: "w_F2_7_A_2_2", nach: "227/228", laenge: 6 },
     { von: "H2a", nach: "H2b", laenge: 6 },
-    { von: "H2b", nach: "H2c", laenge: 5 },
-    { von: "H2b", nach: "T_SW_2", laenge: 5 },
-    { von: "H2c", nach: "209", laenge: 5 },
-    { von: "P2", nach: "201", laenge: 5 },
-    { von: "H2c", nach: "M2", laenge: 4 },
-    { von: "M2", nach: "C2_1", laenge: 6 },
-    { von: "C2_1", nach: "T_SW_2b", laenge: 4 },
-    { von: "T_SW_2", nach: "P2", laenge: 6 },
     { von: "C2_1", nach: "C2_2", laenge: 6 },
     { von: "C2_2", nach: "C2_3", laenge: 7 },
     { von: "C2_3", nach: "C2_4", laenge: 5 },
@@ -1934,8 +1926,6 @@ const GEBAEUDE = {
     { von: "UB_3", nach: "U10.01", laenge: 7 },
     { von: "UB_2", nach: "U11", laenge: 6 },
     // Treppen und Aufzug: UG <-> EG, 1. <-> 2. <-> 3. OG
-    { von: "T_SW_1", nach: "T_SW_2", laenge: 12 },
-    { von: "T_SW_2b", nach: "T_SW_3", laenge: 12 },
     { von: "T_T_1", nach: "T_T_2", laenge: 12 },
     { von: "T_NW_U", nach: "T_NW", laenge: 12 },
     { von: "T_SW_U", nach: "T_SW", laenge: 12 },
@@ -1946,6 +1936,18 @@ const GEBAEUDE = {
     { von: "A_U", nach: "A_W", laenge: 35 },
     { von: "A_U", nach: "A_1", laenge: 40 },
     { von: "A_U", nach: "A_2", laenge: 45 },
-    { von: "A_U", nach: "A_3", laenge: 50 }
+    { von: "A_U", nach: "A_3", laenge: 50 },
+    // 2. OG: Treppe am Haupteingang – Ende der Treppe, dann mittig durch die Öffnung in den Flur
+    { von: "T_SW_2", nach: "H2b", laenge: 2 },
+    { von: "T_SW_2", nach: "H2c", laenge: 5 },
+    { von: "H2b", nach: "H2c", laenge: 5 },
+    { von: "H2c", nach: "209", laenge: 6 },
+    { von: "H2c", nach: "M2", laenge: 4 },
+    { von: "M2", nach: "C2_1", laenge: 4 },
+    { von: "M2", nach: "T_SW_2b", laenge: 4 },
+    { von: "C2_1", nach: "P2", laenge: 5 },
+    { von: "P2", nach: "201", laenge: 7 },
+    { von: "T_SW_1", nach: "T_SW_2", laenge: 12 },
+    { von: "T_SW_2b", nach: "T_SW_3", laenge: 12 }
   ]
 };
