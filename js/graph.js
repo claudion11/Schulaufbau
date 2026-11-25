@@ -52,13 +52,17 @@ function luftlinie(a, b) {
 }
 
 // Darf diese Kante benutzt werden?
-// optionen.barrierefrei = true → keine Treppen und keine Kanten mit Stufen
+// optionen.barrierefrei = true → keine Treppen und keine Kanten mit Stufen.
+// "Treppe" heißt: mit der Treppe das Stockwerk wechseln. Über den Absatz
+// eines Treppenhauses auf DEMSELBEN Stockwerk gehen ist erlaubt (z. B. zu
+// 201 im 2. OG). Echte Stufen im Flur stehen als  stufen: true  in data.js.
 function kanteErlaubt(daten, kante, optionen) {
   if (!optionen || !optionen.barrierefrei) return true;
   if (kante.stufen) return false;
   const a = findeKnoten(daten, kante.von);
   const b = findeKnoten(daten, kante.nach);
-  return a.typ !== "treppe" && b.typ !== "treppe";
+  const stockwerkWechsel = a.stockwerk !== b.stockwerk;
+  return !(stockwerkWechsel && (a.typ === "treppe" || b.typ === "treppe"));
 }
 
 // Baut aus der Kantenliste eine "Nachbarliste" (Adjazenzliste).

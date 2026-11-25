@@ -27,8 +27,9 @@
 // barrierefrei: true  bei einem Knoten heißt: rollstuhlgerecht (wird bei
 // der Option "Barrierefrei" bevorzugt, z. B. das barrierefreie WC).
 //
-// Barrierefrei: Ist die Option an, sind alle Knoten vom Typ "treppe"
-// gesperrt. Gibt es woanders Stufen, schreibe bei der Kante
+// Barrierefrei: Ist die Option an, kann man nicht mit einer Treppe das
+// Stockwerk wechseln (über den Treppenabsatz auf demselben Stockwerk
+// gehen geht aber). Gibt es woanders Stufen, schreibe bei der Kante
 // stufen: true  dazu – dann ist auch sie gesperrt.
 //
 // Für A* wichtig: Eine Kante darf nie KÜRZER sein als die Luftlinie
@@ -1764,7 +1765,8 @@ const GEBAEUDE = {
     { von: "N3b", nach: "318", laenge: 8 },
     { von: "N3c", nach: "316", laenge: 8 },
     { von: "N3c", nach: "317", laenge: 8 },
-    { von: "F3_T", nach: "K3_2", laenge: 8 },
+    // Stufen zwischen Turm-Flur und Südteil (305–308): nur im 3. OG
+    { von: "F3_T", nach: "K3_2", laenge: 8, stufen: true },
     { von: "K3_2", nach: "K3_3", laenge: 5 },
     { von: "K3_3", nach: "K3_4", laenge: 6 },
     { von: "K3_4", nach: "K3_5", laenge: 6 },
