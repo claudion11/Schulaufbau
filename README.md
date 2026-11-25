@@ -50,16 +50,11 @@ möglichen Zielen Dijkstra, bei nur einem A*.
 - **EG**: Grundriss der Architekten (braun-architekten.de), mit `potrace`
   in eine Vektorgrafik umgewandelt (`plaene/grundriss_eg.js`); der Teil
   des Max-Gymnasiums ist blass.
-- **2. OG, Westflügel**: Räume und Nummern vom Flucht- und Rettungsplan
-  („OG2_OVM_15“ → „215“). Als Grundriss dient der EG-Plan mit neuen
-  Beschriftungen (`plaene/grundriss_og2.js`), weil die Wände übereinander liegen.
+- **UG bis 3. OG**: siehe Abschnitt „Stockwerke: UG bis 3. OG“ unten.
 - Nur der OvM-Teil (Westflügel, Mensa-Westhälfte, MINT-Tower);
   der Ostteil gehört zum Max-Gymnasium und ist nicht enthalten.
-- **3. OG, Westflügel**: Räume 319–326 vom Fluchtplan („OG3_OVM_22“ → „322“),
-  mit Aufzug und Turmtreppe am Südende (`plaene/grundriss_og3.js`).
-- Das 1. OG fehlt noch; Treppen und Aufzug führen vorerst direkt vom EG nach oben.
 
-- Der EG-Plan hat keine Raumnummern: die ids (W1, MU1, ES1 …) sind Platzhalter.
+- Die Raumnummern stammen aus der Raumtabelle 2024/25 der Schule.
 - Maßstab geschätzt über die Raumflächen: 12,5 Bildpixel = 1 m.
 - Mit „Graph zeigen“ siehst du alle Knoten und Kanten über dem Bild und
   kannst durch Antippen x/y-Koordinaten für neue Knoten ablesen.
@@ -188,3 +183,41 @@ App auch ohne Internet – praktisch bei schlechtem WLAN im Schulhaus. `manifest
 - Grundrisse und Fotos findet `sw.js` selbst in `data.js`.
 
 Lokal testen: im Projektordner `python3 -m http.server` starten und `http://localhost:8000` öffnen.
+
+## Räume ohne Zutritt für Besucher
+
+Räume mit `gesperrt: true` in `js/data.js` (z. B. 025 Musiksammlung, 214 Kunstsammlung):
+
+- im Plan **grau schraffiert**, Beschriftung blasser,
+- in der Vorschau-Karte: „Kein Zutritt für Besucher“,
+- in der Suche mit „kein Zutritt“ markiert, aber findbar (man sieht, wo sie sind),
+- nicht in „Was ist wo?“, und `pruefeDaten` warnt, wenn ein Rundgang hineinführt.
+
+Die schraffierte Fläche kommt aus `flaeche: [[x, y], ...]` – dem Umriss des Raums in Metern.
+Er wurde aus den Wänden im Grundriss ausgerechnet (vom Raumpunkt aus füllen, bis Wände kommen;
+Türen und Fenster vorher geschlossen). Ohne `flaeche` ist nur die Beschriftung blasser.
+
+## Stockwerke: UG bis 3. OG
+
+Alle Stockwerke kommen aus den **Flucht- und Rettungsplänen** (Fotos), die Raumnamen aus der
+**Raumtabelle 2024/25** (bei Widerspruch gilt die Tabelle).
+
+**So wurden die Fotos vermessen (nicht geschätzt):** In jedem Foto und im EG-Plan wurden dieselben
+festen Punkte gesucht – Gebäudeecken, die zwei halbrunden Erker am Flur, die Turmtreppe T2, im UG
+auch die Treppenhäuser des Erweiterungsbaus. Aus 6–9 solchen Punktpaaren wird eine
+**Homographie** berechnet: eine Umrechnung, die auch die Schräglage des Fotos herausrechnet.
+Die Punkte passen danach auf 0,5–1 m genau. Zur Kontrolle wurde jedes umgerechnete Foto
+halbdurchsichtig über den EG-Plan gelegt – Wände, Erker und Treppen liegen aufeinander.
+Danach konnte jeder Raum direkt in Metern abgelesen werden.
+
+- **UG:** Nordbau (U29 Theater, U30/U31 Kunst-/Theatersammlung, U34 Werken, Technik, Lager),
+  Mittelbau (U36, U39–U43, WCs), Erweiterungsbau unter dem MINT-Tower (U08E/U09E EDV, Technik),
+  Südbau (Archiv, Lager, Werkstatt …) und der Bibliotheksflügel unter der Aula (U08–U11).
+  Der Grundriss ist aus dem Foto erzeugt (`plaene/grundriss_ug.js`, nur Wände).
+- **1. OG:** Physik im Nordbau, Klassenzimmer im Mittelbau, Verwaltung im Südbau.
+- **2. OG:** dazu der Südbau (201–209) und das WC 227/228.
+- **3. OG:** Nordbau 315–318 (vier Räume um den Flur 14), Südbau 305–307.
+- 1.–3. OG nutzen den EG-Grundriss (die Wände liegen übereinander), die App schreibt die Nummern.
+- Treppen: Nordwest (UG–3. OG), Südwest am Haupteingang (UG–3. OG), im Turm (UG–2. OG),
+  MINT-Tower (UG–EG). Aufzug am Turm in allen Stockwerken, MINT-Aufzug UG–EG.
+- Aufzug: jedes Stockwerk direkt mit jedem anderen verbunden – die Wartezeit zählt nur einmal pro Fahrt.

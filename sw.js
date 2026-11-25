@@ -11,7 +11,7 @@
 // erhöhen. Grundrisse und Fotos liest er selbst aus data.js.
 // =====================================================================
 
-const VERSION = "schulnavi-v1";
+const VERSION = "schulnavi-v4";
 
 const DATEIEN = [
   "./",
@@ -39,7 +39,8 @@ const DATEIEN = [
 importScripts("js/data.js");
 const GRUNDRISSE = GEBAEUDE.stockwerke
   .filter(function (s) { return s.plan; })
-  .map(function (s) { return "plaene/grundriss_" + s.plan + ".js"; });
+  .map(function (s) { return "plaene/grundriss_" + s.plan + ".js"; })
+  .filter(function (datei, i, alle) { return alle.indexOf(datei) === i; }); // 1. OG nutzt den EG-Plan
 const FOTOS = GEBAEUDE.knoten
   .filter(function (k) { return k.foto; })
   .map(function (k) { return k.foto; });

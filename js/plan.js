@@ -82,6 +82,29 @@ function zeichnePlan(svg, daten, stockwerk, weg, optionen) {
     if (grundriss) svg.appendChild(grundriss);
   }
 
+  // --- 2b) Gesperrte Räume (kein Zutritt für Besucher): grau schraffiert ---
+  const gesperrtHier = knotenHier.filter(function (k) { return k.gesperrt && k.flaeche; });
+  if (gesperrtHier.length > 0) {
+    // Muster: schräge Striche, einmal pro Plan definiert
+    const defs = svgElement("defs", {});
+    const muster = svgElement("pattern", { id: "schraffur", width: 1.2, height: 1.2,
+      patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" });
+    muster.appendChild(svgElement("rect", { width: 1.2, height: 1.2, class: "schraffur-grund" }));
+    muster.appendChild(svgElement("line", { x1: 0, y1: 0, x2: 0, y2: 1.2, class: "schraffur-strich" }));
+    defs.appendChild(muster);
+    svg.appendChild(defs);
+    gesperrtHier.forEach(function (k) {
+      // eine Fläche [[x,y],...] oder mehrere [[[x,y],...], [[x,y],...]]
+      const flaechen = Array.isArray(k.flaeche[0][0]) ? k.flaeche : [k.flaeche];
+      flaechen.forEach(function (f) {
+        svg.appendChild(svgElement("polygon", {
+          points: f.map(function (p) { return p[0] + "," + p[1]; }).join(" "),
+          class: "gesperrt-flaeche"
+        }));
+      });
+    });
+  }
+
   // --- 3) Kanten: ohne Bild als graue Gänge, mit Bild nur bei "Graph zeigen" ---
   if (!mitBild || zeigeGraph) {
     daten.kanten.forEach(function (kante) {
@@ -119,7 +142,8 @@ function zeichnePlan(svg, daten, stockwerk, weg, optionen) {
       festeGruppe(svg, k.x, k.y).appendChild(
         // Bei Start/Ziel sitzt dort der runde Punkt – Schrift darunter setzen
         svgElement("text", { x: 0, y: (k.id === startId || k.id === zielId) ? 5.6 : 1.1,
-          class: "raum-label" }, k.kurz || k.id));
+          class: "raum-label" + (k.gesperrt ? " gesperrt" : "") },
+          k.kurz || k.id));
     });
   }
 
