@@ -93,7 +93,8 @@ const GEBAEUDE = {
       plan: "ug", planX: 18, planY: 18, planBreite: 74, planHoehe: 132, beschriften: true },
     { nummer: 0, name: "Erdgeschoss", kurz: "EG",
       plan: "eg", planX: 18, planY: 18, planBreite: 74, planHoehe: 132, beschriften: true },
-    // 1.–3. OG: Wände aus den Flucht- und Rettungsplänen (Fotos, entzerrt)
+    // 1. OG: Wände aus dem Fluchtplan (Foto, entzerrt). 2./3. OG: EG-Architektenplan
+    // (gleiche Wände), Mensa/Aula blass, weil es sie oben nicht gibt.
     { nummer: 1, name: "1. Stock", kurz: "1. OG",
       plan: "og1", planX: 18, planY: 18, planBreite: 74, planHoehe: 132, beschriften: true },
     { nummer: 2, name: "2. Stock", kurz: "2. OG",
