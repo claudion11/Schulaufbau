@@ -11,7 +11,7 @@
 // erhöhen. Grundrisse und Fotos liest er selbst aus data.js.
 // =====================================================================
 
-const VERSION = "schulnavi-v2";
+const VERSION = "schulnavi-v3";
 
 const DATEIEN = [
   "./",
