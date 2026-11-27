@@ -22,7 +22,10 @@ let rundgang = null;
 function zeigeStaende(an) {
   staendeListe.hidden = !an;
   staendeKnopf.setAttribute("aria-expanded", an ? "true" : "false");
-  if (an) baueStaende();
+  if (an) {
+    baueStaende();
+    if (typeof blattGross === "function") blattGross();
+  }
 }
 
 // Baut die Liste neu auf (nur mit textContent – Texte aus data.js werden

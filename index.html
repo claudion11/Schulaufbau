@@ -7,125 +7,322 @@
   <link rel="stylesheet" href="css/style.css">
   <!-- Als App auf den Home-Bildschirm legen + offline nutzen (sw.js) -->
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#e8590c">
+  <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
 </head>
-<body>
-  <!-- Drei Bereiche: Bedienung, Karte, Schritte. Am Handy untereinander,
-       auf Tablet/PC steht die Karte rechts neben Bedienung und Schritten. -->
-  <div class="layout">
-  <section class="bedienung">
-  <header>
-    <h1>Schulnavi</h1>
-    <p class="untertitel">Oskar-von-Miller-Gymnasium · UG bis 3. OG (Entwurf)</p>
-    <p id="offline-hinweis" class="offline-hinweis" hidden>✓ Auch offline nutzbar</p>
+<body data-modus="besucher">
+  <!-- =================================================================
+       AUFBAU
+       Oben die Kopfleiste mit dem Umschalter Besucher / Admin.
+       Handy:   Suche – Plan – Blatt mit Route und Schritten (untereinander,
+                die Seite selbst scrollt nicht, der Plan füllt den Rest).
+       Tablet/PC: links eine Spalte (Suche, Route, Schritte bzw. Admin),
+                rechts der Plan in voller Höhe.
+       Was nur in einem Modus zu sehen ist, hat data-nur="besucher" bzw.
+       data-nur="admin" (oberflaeche.js blendet es um).
+       ================================================================= -->
+  <div class="app">
+
+  <header class="kopf">
+    <div class="logo">
+      <img src="icons/icon.svg" alt="" width="32" height="32">
+      <div>
+        <strong>Schulnavi</strong>
+        <span>Oskar-von-Miller-Gymnasium</span>
+      </div>
+    </div>
+    <div class="modus-schalter" role="group" aria-label="Ansicht">
+      <button type="button" id="modus-besucher" aria-pressed="true">Besucher</button>
+      <button type="button" id="modus-admin" aria-pressed="false">Admin</button>
+    </div>
   </header>
 
-  <form id="suche">
-    <label for="start">Start</label>
-    <div class="feld">
-      <input id="start" autocomplete="off" role="combobox" aria-expanded="false"
-             aria-controls="start-liste" placeholder="Raum oder Name">
-      <ul id="start-liste" class="vorschlaege" role="listbox" hidden></ul>
-    </div>
-    <button type="button" id="tauschen" aria-label="Start und Ziel tauschen" title="Tauschen">⇅</button>
+  <!-- ===================== BESUCHER: Suche ===================== -->
+  <section class="suchbereich" data-nur="besucher">
+    <form id="suche" class="suchkarte">
+      <!-- Handy, wenn eine Route da ist: nur eine Zeile "Start → Ziel" -->
+      <button type="button" id="such-kurz" class="such-kurz" aria-expanded="false">
+        <span class="such-kurz-text">
+          <span id="such-kurz-start"></span>
+          <span class="such-kurz-pfeil" aria-hidden="true">→</span>
+          <strong id="such-kurz-ziel"></strong>
+        </span>
+        <span class="such-kurz-aendern">Ändern</span>
+      </button>
 
-    <label for="ziel">Ziel</label>
-    <div class="feld">
-      <input id="ziel" autocomplete="off" role="combobox" aria-expanded="false"
-             aria-controls="ziel-liste" placeholder="Raum oder Name">
-      <ul id="ziel-liste" class="vorschlaege" role="listbox" hidden></ul>
-    </div>
-
-    <div class="optionen">
-      <div class="algo" role="radiogroup" aria-label="Algorithmus">
-        <label><input type="radio" name="algo" id="algo-auto" value="auto" checked> Auto</label>
-        <label><input type="radio" name="algo" id="algo-dijkstra" value="dijkstra"> Dijkstra</label>
-        <label><input type="radio" name="algo" id="algo-astar" value="astar"> A*</label>
+      <div class="such-felder">
+        <div class="such-zeile">
+          <span class="such-punkt start" aria-hidden="true"></span>
+          <label for="start" class="unsichtbar">Start</label>
+          <div class="feld">
+            <input id="start" autocomplete="off" role="combobox" aria-expanded="false"
+                   aria-controls="start-liste" placeholder="Wo bist du?" enterkeyhint="next">
+            <ul id="start-liste" class="vorschlaege" role="listbox" hidden></ul>
+          </div>
+        </div>
+        <div class="such-zeile">
+          <span class="such-punkt ziel" aria-hidden="true"></span>
+          <label for="ziel" class="unsichtbar">Ziel</label>
+          <div class="feld">
+            <input id="ziel" autocomplete="off" role="combobox" aria-expanded="false"
+                   aria-controls="ziel-liste" placeholder="Wohin? Raum, Name …" enterkeyhint="go">
+            <ul id="ziel-liste" class="vorschlaege" role="listbox" hidden></ul>
+          </div>
+        </div>
+        <button type="button" id="tauschen" aria-label="Start und Ziel tauschen" title="Tauschen">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 4v13m0 0-3-3m3 3 3-3M17 20V7m0 0-3 3m3-3 3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="submit" id="los">Route anzeigen</button>
       </div>
-      <label class="schalter"><input type="checkbox" id="barrierefrei"> Barrierefrei (keine Treppen)</label>
+    </form>
+
+    <!-- Schnellwahl. "Nächstes WC" usw. fügt app.js aus data.js hinzu. -->
+    <div id="schnellziele" class="chips" aria-label="Schnellwahl">
+      <label class="chip chip-schalter">
+        <input type="checkbox" id="barrierefrei">
+        <svg class="rollstuhl" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="3.6" r="2.1" fill="currentColor"/><path d="M11 7.2v6.3h5.2l2.6 5.3M11 10.3h4.3M7.6 11.6a5.4 5.4 0 1 0 6.9 7.1" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Barrierefrei</span>
+      </label>
+      <button type="button" id="staende-knopf" class="chip" aria-expanded="false" aria-controls="staende">Was ist wo?</button>
+      <button type="button" id="ziel-knopf" class="chip" aria-pressed="false">Ziel im Plan</button>
+      <button type="button" id="standort-knopf" class="chip" aria-pressed="false">Start im Plan</button>
     </div>
+  </section>
 
-    <button type="submit" id="los">Route berechnen</button>
-  </form>
-  <p class="hilfe">Tippe eine Raumnummer oder einen Namen, z.&nbsp;B. „215“, „MINT“ oder „Mensa“.</p>
-  <div id="schnellziele" class="schnellziele" aria-label="Schnellziele">
-    <button type="button" id="standort-knopf" class="standort" aria-pressed="false">Start im Plan wählen</button>
-    <button type="button" id="ziel-knopf" class="standort" aria-pressed="false">Ziel im Plan wählen</button>
-    <button type="button" id="staende-knopf" aria-expanded="false" aria-controls="staende">Was ist wo?</button>
-  </div>
+  <!-- ===================== BESUCHER: Route und Schritte ===================== -->
+  <!-- Am Handy ein "Blatt" unten: klein (Zusammenfassung + Schritt-Leiste)
+       oder groß (alles). Griff antippen oder ziehen. -->
+  <section id="blatt" class="blatt" data-nur="besucher" data-gross="false">
+    <button type="button" id="blatt-griff" class="blatt-griff" aria-expanded="false" aria-controls="blatt-mehr">
+      <span class="griff-strich" aria-hidden="true"></span>
+      <span class="unsichtbar">Alle Schritte zeigen</span>
+    </button>
 
-  <!-- "Was ist wo?": alle Stände und Rundgänge (wird von rundgang.js gefüllt) -->
-  <section id="staende" class="staende" hidden aria-label="Was ist wo?"></section>
+    <div class="blatt-inhalt">
+      <!-- Rundgang: welche Station gerade dran ist -->
+      <div id="rundgang-leiste" class="rundgang-leiste" hidden aria-live="polite">
+        <p id="rundgang-text"></p>
+        <div class="rundgang-knoepfe">
+          <button type="button" id="rundgang-weiter">Nächste Station ▶</button>
+          <button type="button" id="rundgang-ende" class="leise">Beenden</button>
+        </div>
+      </div>
 
-  <!-- Vorschau: Was ist am Ziel? Erst danach "Route anzeigen". -->
-  <article id="ziel-info" class="ziel-info" hidden aria-live="polite">
-    <img id="ziel-foto" class="ziel-foto" alt="" hidden>
-    <div class="ziel-text">
-      <h2 id="ziel-titel"></h2>
-      <p id="ziel-ort" class="ziel-ort"></p>
-      <p id="ziel-gesperrt" class="ziel-gesperrt" hidden>Kein Zutritt für Besucher</p>
-      <p id="ziel-beschreibung" hidden></p>
-      <p id="ziel-stand" class="ziel-stand" hidden><strong>Tag der offenen Tür:</strong> <span></span></p>
-      <p id="ziel-leer" class="ziel-leer" hidden>Für diesen Ort gibt es noch keine Beschreibung.</p>
-      <div class="ziel-knoepfe">
-        <button type="button" id="ziel-route">Route anzeigen</button>
-        <button type="button" id="ziel-zu" class="leise">Schließen</button>
+      <div class="zusammenfassung">
+        <p id="meldung" class="meldung" aria-live="polite"></p>
+        <p id="route-kette" class="route-kette" hidden></p>
+      </div>
+
+      <!-- Schritt für Schritt: ◀ / ▶ springt zum vorigen/nächsten Schritt -->
+      <div id="navi" class="navi" hidden>
+        <button type="button" id="navi-zurueck" aria-label="Voriger Schritt">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <p id="navi-text" aria-live="polite"></p>
+        <button type="button" id="navi-weiter" aria-label="Nächster Schritt">▶</button>
+      </div>
+
+      <div id="blatt-mehr" class="blatt-mehr">
+        <!-- Algorithmus-Vergleich: nur sichtbar, wenn im Admin eingeschaltet -->
+        <p id="vergleich" class="vergleich"></p>
+
+        <!-- Vorschau: Was ist am Ziel? Erst danach "Route anzeigen". -->
+        <article id="ziel-info" class="ziel-info" hidden aria-live="polite">
+          <img id="ziel-foto" class="ziel-foto" alt="" hidden>
+          <div class="ziel-text">
+            <p id="ziel-ort" class="ziel-ort"></p>
+            <h2 id="ziel-titel"></h2>
+            <p id="ziel-gesperrt" class="ziel-gesperrt" hidden>Kein Zutritt für Besucher</p>
+            <p id="ziel-beschreibung" hidden></p>
+            <p id="ziel-stand" class="ziel-stand" hidden><strong>Tag der offenen Tür:</strong> <span></span></p>
+            <p id="ziel-leer" class="ziel-leer" hidden>Für diesen Ort gibt es noch keine Beschreibung.</p>
+            <div class="ziel-knoepfe">
+              <button type="button" id="ziel-route">Route dorthin</button>
+              <button type="button" id="ziel-zu" class="leise">Schließen</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- "Was ist wo?": alle Stände und Rundgänge (wird von rundgang.js gefüllt) -->
+        <section id="staende" class="staende" hidden aria-label="Was ist wo?"></section>
+
+        <ol id="anleitung" class="anleitung"></ol>
+
+        <p class="fusszeile">
+          <span id="offline-hinweis" hidden>✓ Auch ohne Internet nutzbar ·</span>
+          Plan antippen zeigt, was dort ist. Zoomen mit zwei Fingern oder + / −.
+        </p>
       </div>
     </div>
-  </article>
-
-  <p id="meldung" class="meldung"></p>
-  <p id="vergleich" class="vergleich"></p>
   </section>
 
-  <section class="karte">
-  <div class="plan-kopf">
-    <div id="stockwerke" class="stockwerke" aria-label="Stockwerk wählen"></div>
-    <p class="legende"><span class="punkt gruen"></span>Start <span class="punkt rot"></span>Ziel <span class="strich"></span>Route</p>
-  </div>
+  <!-- ===================== ADMIN ===================== -->
+  <!-- Inhalt baut admin.js. Die Einstellungen hier oben braucht app.js
+       aber von Anfang an (Algorithmus, Graph), deshalb stehen sie im HTML. -->
+  <section id="admin-bereich" class="admin" data-nur="admin" hidden>
+    <nav class="admin-reiter" role="tablist" aria-label="Admin-Bereiche">
+      <button type="button" role="tab" data-reiter="empfang" aria-selected="true">QR-Code</button>
+      <button type="button" role="tab" data-reiter="orte" aria-selected="false">Orte</button>
+      <button type="button" role="tab" data-reiter="pruefung" aria-selected="false">Test</button>
+      <button type="button" role="tab" data-reiter="einstellungen" aria-selected="false">Einstellungen</button>
+    </nav>
 
-  <!-- Rundgang: welche Station gerade dran ist -->
-  <div id="rundgang-leiste" class="rundgang-leiste" hidden aria-live="polite">
-    <p id="rundgang-text"></p>
-    <div class="rundgang-knoepfe">
-      <button type="button" id="rundgang-weiter">Nächste Station ▶</button>
-      <button type="button" id="rundgang-ende" class="leise">Beenden</button>
+    <!-- QR-Code am Empfang -->
+    <div class="admin-seite" data-seite="empfang">
+      <form id="qr-form" class="admin-karte">
+        <h2>QR-Code für Besucher</h2>
+        <p class="leise-text">Ziel eintippen, Besucher scannen den Code und haben die Route sofort auf dem Handy.</p>
+        <label for="qr-ziel">Ziel</label>
+        <div class="feld">
+          <input id="qr-ziel" autocomplete="off" role="combobox" aria-expanded="false"
+                 aria-controls="qr-ziel-liste" placeholder="Raum, Name, z. B. 215 oder Mensa">
+          <ul id="qr-ziel-liste" class="vorschlaege" role="listbox" hidden></ul>
+        </div>
+        <label for="qr-start">Start</label>
+        <div class="feld">
+          <input id="qr-start" autocomplete="off" role="combobox" aria-expanded="false"
+                 aria-controls="qr-start-liste">
+          <ul id="qr-start-liste" class="vorschlaege" role="listbox" hidden></ul>
+        </div>
+        <label class="schalter"><input type="checkbox" id="qr-barrierefrei"> Barrierefrei (ohne Treppen)</label>
+        <button type="submit" class="haupt-knopf">QR-Code zeigen</button>
+        <p id="qr-meldung" class="admin-meldung" hidden></p>
+      </form>
+      <div class="admin-karte" id="qr-verlauf-karte" hidden>
+        <h3>Zuletzt gezeigt</h3>
+        <div id="qr-verlauf" class="verlauf"></div>
+      </div>
     </div>
-  </div>
 
-  <!-- Schritt für Schritt: ◀ / ▶ springt zum vorigen/nächsten Schritt -->
-  <div id="navi" class="navi" hidden>
-    <button type="button" id="navi-zurueck" aria-label="Voriger Schritt">◀</button>
-    <p id="navi-text" aria-live="polite"></p>
-    <button type="button" id="navi-weiter" aria-label="Nächster Schritt">▶</button>
-  </div>
-
-  <div class="plan-rahmen">
-    <svg id="plan" role="img" aria-label="Grundriss mit Route"></svg>
-    <div class="zoom-knoepfe">
-      <button type="button" id="zoom-rein" aria-label="Hineinzoomen" title="Hineinzoomen">+</button>
-      <button type="button" id="zoom-raus" aria-label="Herauszoomen" title="Herauszoomen">−</button>
-      <button type="button" id="zoom-ganz" aria-label="Ganzen Plan zeigen" title="Ganzen Plan zeigen">⤢</button>
+    <!-- Orte bearbeiten -->
+    <div class="admin-seite" data-seite="orte" hidden>
+      <div class="admin-karte">
+        <h2>Orte</h2>
+        <p class="leise-text">Texte für Vorschau und Tag der offenen Tür. Änderungen gelten sofort in diesem Browser.
+          Für alle Besucher: unten exportieren und in <code>js/data.js</code> übernehmen.</p>
+        <div class="orte-filter">
+          <input id="orte-suche" type="search" placeholder="Suchen …" aria-label="Orte suchen">
+          <select id="orte-stock" aria-label="Stockwerk"></select>
+        </div>
+        <p id="orte-anzahl" class="leise-text"></p>
+        <ul id="orte-liste" class="orte-liste"></ul>
+      </div>
+      <form id="ort-form" class="admin-karte" hidden></form>
+      <div class="admin-karte">
+        <h3>Änderungen</h3>
+        <p id="aenderungen-info" class="leise-text"></p>
+        <div class="knopf-reihe">
+          <button type="button" id="aenderungen-export">Exportieren</button>
+          <button type="button" id="aenderungen-weg" class="leise">Alle zurücksetzen</button>
+        </div>
+        <textarea id="aenderungen-text" class="export-text" readonly hidden aria-label="Export"></textarea>
+      </div>
     </div>
-  </div>
-  <p class="hilfe">Zoomen: zwei Finger oder Mausrad, doppelt tippen, oder + / −. Gezoomt verschiebt ein Finger den Plan.</p>
-  <div class="werkzeug">
-    <label class="schalter"><input type="checkbox" id="graph-zeigen"> Graph zeigen (Knoten, Kanten, Koordinaten)</label>
-    <p id="koordinaten" class="koordinaten" hidden>Tippe in den Plan, um x/y in Metern zu sehen.</p>
-  </div>
+
+    <!-- Test: Daten prüfen, jede Route einzeln ansehen, alle Paare prüfen -->
+    <div class="admin-seite" data-seite="pruefung" hidden>
+      <div class="admin-karte">
+        <h2>Routen durchgehen</h2>
+        <p class="leise-text">Jede Route einzeln auf dem Plan ansehen. Antippen zeigt sie, ◀ ▶ blättert, „Abspielen“ blättert von selbst.</p>
+        <label for="test-start">Start</label>
+        <select id="test-start"></select>
+        <div class="orte-filter">
+          <input id="test-suche" type="search" placeholder="Ziel filtern …" aria-label="Ziele filtern">
+          <select id="test-stock" aria-label="Stockwerk des Ziels"></select>
+        </div>
+        <label class="schalter"><input type="checkbox" id="test-bf"> Barrierefrei (ohne Treppen)</label>
+        <label class="schalter"><input type="checkbox" id="test-probleme"> Nur Routen mit Auffälligkeiten</label>
+        <label class="schalter"><input type="checkbox" id="test-graph"> Graph im Plan zeigen (Knoten, Kanten)</label>
+        <p id="test-anzahl" class="leise-text"></p>
+        <div class="test-blaettern">
+          <button type="button" id="test-zurueck" aria-label="Vorige Route">◀</button>
+          <p id="test-aktuell" aria-live="polite">Noch keine Route gewählt</p>
+          <button type="button" id="test-weiter" aria-label="Nächste Route">▶</button>
+        </div>
+        <div class="knopf-reihe">
+          <button type="button" id="test-abspielen">Abspielen</button>
+        </div>
+        <ol id="test-schritte" class="test-schritte"></ol>
+        <ul id="test-liste" class="orte-liste test-liste"></ul>
+      </div>
+
+      <div class="admin-karte">
+        <h2>Alle Paare prüfen</h2>
+        <p class="leise-text">Rechnet jede Route von jedem Ort zu jedem Ort mit Dijkstra und A* und prüft die Anleitung (dauert ein paar Minuten).</p>
+        <button type="button" id="paare-los" class="haupt-knopf">Alle Paare prüfen</button>
+        <div id="paare-balken" class="balken" hidden><span></span></div>
+        <div id="paare-ergebnis" class="pruefung-ergebnis"></div>
+      </div>
+
+      <div class="admin-karte">
+        <h2>Daten</h2>
+        <div id="pruefung-zahlen" class="zahlen"></div>
+        <button type="button" id="pruefung-los">Alle Wege vom Haupteingang prüfen</button>
+        <div id="pruefung-ergebnis" class="pruefung-ergebnis"></div>
+      </div>
+    </div>
+
+    <!-- Einstellungen -->
+    <div class="admin-seite" data-seite="einstellungen" hidden>
+      <div class="admin-karte">
+        <h2>Einstellungen</h2>
+        <label for="app-adresse">Adresse der App (für QR-Codes)</label>
+        <input id="app-adresse" type="url" inputmode="url" spellcheck="false">
+        <p class="leise-text" id="app-adresse-hinweis"></p>
+
+        <h3>Wegsuche</h3>
+        <div class="algo" role="radiogroup" aria-label="Algorithmus">
+          <label><input type="radio" name="algo" id="algo-auto" value="auto" checked> Auto</label>
+          <label><input type="radio" name="algo" id="algo-dijkstra" value="dijkstra"> Dijkstra</label>
+          <label><input type="radio" name="algo" id="algo-astar" value="astar"> A*</label>
+        </div>
+        <label class="schalter"><input type="checkbox" id="vergleich-zeigen"> Vergleich Dijkstra / A* bei der Route anzeigen</label>
+
+        <h3>Plan</h3>
+        <label class="schalter"><input type="checkbox" id="graph-zeigen"> Graph zeigen (Knoten, Kanten, ids)</label>
+        <p id="koordinaten" class="koordinaten" hidden>Tippe in den Plan, um x/y in Metern zu sehen.</p>
+      </div>
+    </div>
   </section>
 
-  <section class="schritte">
-  <ol id="anleitung" class="anleitung"></ol>
-  </section>
+  <!-- ===================== PLAN ===================== -->
+  <main class="karte">
+    <div class="plan-rahmen">
+      <svg id="plan" role="img" aria-label="Grundriss mit Route"></svg>
+      <div id="stockwerke" class="stockwerke" aria-label="Stockwerk wählen"></div>
+      <div class="zoom-knoepfe">
+        <button type="button" id="zoom-rein" aria-label="Hineinzoomen" title="Hineinzoomen">+</button>
+        <button type="button" id="zoom-raus" aria-label="Herauszoomen" title="Herauszoomen">−</button>
+        <button type="button" id="zoom-ganz" aria-label="Ganzen Plan zeigen" title="Ganzen Plan zeigen">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <p id="plan-hinweis" class="plan-hinweis" hidden></p>
+    </div>
+
+    <!-- Admin: großer QR-Code, den Besucher vom Bildschirm scannen -->
+    <section id="qr-buehne" class="qr-buehne" hidden aria-live="polite">
+      <p class="qr-ueber">Scannen und loslaufen</p>
+      <h2 id="qr-titel"></h2>
+      <p id="qr-unter" class="qr-unter"></p>
+      <div id="qr-bild" class="qr-bild"></div>
+      <p id="qr-link" class="qr-link"></p>
+      <div class="knopf-reihe">
+        <button type="button" id="qr-vollbild">Vollbild</button>
+        <button type="button" id="qr-kopieren" class="leise">Link kopieren</button>
+        <button type="button" id="qr-plan" class="leise">Route im Plan</button>
+        <button type="button" id="qr-zu" class="leise">Schließen</button>
+      </div>
+    </section>
+  </main>
   </div>
 
-  <!-- Reihenfolge wichtig: erst die Daten und Grundrisse, dann die Hilfsfunktionen,
-       dann die Algorithmen, Zeichnen, Suche und Anleitung,
-       zuletzt die App, die alles benutzt. -->
+  <!-- Reihenfolge wichtig: erst die Daten und Grundrisse (+ Änderungen aus
+       dem Admin), dann die Hilfsfunktionen, Algorithmen, Zeichnen, Suche
+       und Anleitung, dann die App, zuletzt Oberfläche und Admin. -->
   <script src="js/data.js"></script>
+  <script src="js/aenderungen.js"></script>
   <script src="plaene/grundriss_eg.js"></script>
   <script src="plaene/grundriss_ug.js"></script>
   <script src="plaene/grundriss_og1.js"></script>
@@ -141,5 +338,9 @@
   <script src="js/navi.js"></script>
   <script src="js/rundgang.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/oberflaeche.js"></script>
+  <script src="js/qrcode.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/test.js"></script>
 </body>
 </html>

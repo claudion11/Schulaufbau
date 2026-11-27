@@ -97,6 +97,9 @@ function zeigeStockwerk(nummer, aufRouteZoomen) {
   Array.prototype.forEach.call(anleitungListe.children, function (li) {
     li.classList.toggle("aktiv", Number(li.dataset.stockwerk) === nummer);
   });
+
+  // Oberfläche (oberflaeche.js) nachziehen: Kurzzeile, Stockwerk-Kette ...
+  if (typeof oberflaecheNeu === "function") oberflaecheNeu();
 }
 
 // Zoomt auf den Teil der Route, der auf diesem Stockwerk liegt.
@@ -128,7 +131,15 @@ function zeigeAnleitung(schritte) {
 
     const knopf = document.createElement("button");
     knopf.type = "button";
-    knopf.textContent = schritt.text;
+    const symbol = document.createElement("span");
+    symbol.className = "schritt-symbol";
+    symbol.setAttribute("aria-hidden", "true");
+    symbol.textContent = schrittSymbol(schritt.text, nr, schritte.length);
+    knopf.appendChild(symbol);
+    const text = document.createElement("span");
+    text.className = "schritt-text";
+    text.textContent = schritt.text;
+    knopf.appendChild(text);
     const stock = document.createElement("span");
     stock.className = "schritt-stock";
     stock.textContent = findeStockwerk(GEBAEUDE, schritt.stockwerk).kurz;
@@ -139,6 +150,20 @@ function zeigeAnleitung(schritte) {
     anleitungListe.appendChild(li);
   });
   naviNeu(schritte); // Leiste "Schritt für Schritt" (navi.js)
+}
+
+// Kleines Symbol vor jedem Schritt – aus dem Text der Anleitung erraten.
+// (Nur Deko: der Text sagt immer alles.)
+function schrittSymbol(text, nr, anzahl) {
+  const t = text.toLowerCase();
+  if (nr === 0) return "●";
+  if (nr === anzahl - 1 || /ziel erreicht/.test(t)) return "⚑";
+  if (/aufzug/.test(t)) return "⇅";
+  if (/treppe.*(oben|hoch|rauf)/.test(t)) return "↗";
+  if (/treppe.*(unten|runter|hinab)/.test(t)) return "↘";
+  if (/links/.test(t)) return "↰";
+  if (/rechts/.test(t)) return "↱";
+  return "↑";
 }
 
 // Ein Schritt wurde angetippt: Stockwerk zeigen und auf genau dieses
@@ -417,18 +442,18 @@ function planWahlModus(modus) {
   startKnopf.setAttribute("aria-pressed", modus === "start" ? "true" : "false");
   zielKnopf.setAttribute("aria-pressed", modus === "ziel" ? "true" : "false");
   planSvg.classList.toggle("standort-modus", modus !== null);
+  const hinweis = document.getElementById("plan-hinweis");
+  hinweis.hidden = modus === null;
   if (modus === "start") {
-    zeigeMeldung("Tippe im Plan auf die Stelle, an der du gerade bist. " +
-      "Wähle vorher oben das richtige Stockwerk.", "ok");
+    hinweis.textContent = "Tippe auf die Stelle, an der du gerade bist. Stockwerk vorher oben wählen.";
   } else if (modus === "ziel") {
-    zeigeMeldung("Tippe im Plan auf den Raum, zu dem du willst. " +
-      "Wähle vorher oben das richtige Stockwerk.", "ok");
+    hinweis.textContent = "Tippe auf den Raum, zu dem du willst. Stockwerk vorher oben wählen.";
   }
 }
 function planWahlKnopf(knopf, modus) {
   knopf.addEventListener("click", function () {
     planWahlModus(planWahl === modus ? null : modus); // nochmal drücken = aus
-    if (planWahl) planSvg.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (planWahl && typeof blattKlein === "function") blattKlein(); // Plan frei machen
   });
 }
 planWahlKnopf(startKnopf, "start");
@@ -444,6 +469,15 @@ let vorschauOrt = null;
 const TYP_NAMEN = { raum: "Raum", treppe: "Treppe", aufzug: "Aufzug", eingang: "Eingang" };
 
 function zeigeZielInfo(ort) {
+  // Nichts über den Ort bekannt (kein Foto, keine Beschreibung, kein Stand)?
+  // Dann gibt es nichts zu zeigen – gleich die Route dorthin.
+  if (!(ort.foto || ort.info || ort.stand || ort.gesperrt)) {
+    schliesseZielInfo();
+    rundgangBeenden();
+    setzeEingabe(zielFeld, ort);
+    berechneRoute();
+    return;
+  }
   vorschauOrt = ort;
   const foto = document.getElementById("ziel-foto");
   if (ort.foto) {
@@ -477,6 +511,7 @@ function zeigeZielInfo(ort) {
   meldung.textContent = "";
   meldung.className = "meldung";
   zeigeStockwerk(ort.stockwerk, true);
+  if (typeof blattGross === "function") blattGross();
   zielInfo.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
@@ -539,6 +574,7 @@ richteSucheEin(GEBAEUDE, zielFeld, document.getElementById("ziel-liste"), true, 
 kategorieKnoten(GEBAEUDE).forEach(function (kategorie) {
   const knopf = document.createElement("button");
   knopf.type = "button";
+  knopf.className = "chip chip-ziel";
   knopf.textContent = kategorie.name;
   knopf.addEventListener("click", function () {
     setzeEingabe(zielFeld, kategorie);
@@ -546,7 +582,9 @@ kategorieKnoten(GEBAEUDE).forEach(function (kategorie) {
     rundgangBeenden();
     berechneRoute();
   });
-  document.getElementById("schnellziele").appendChild(knopf);
+  // ganz vorne in die Schnellwahl (vor "Barrierefrei")
+  const schnellziele = document.getElementById("schnellziele");
+  schnellziele.insertBefore(knopf, schnellziele.firstChild);
 });
 // Start: der zuletzt benutzte Standort – sonst der erste Eingang.
 // Ziel (Beispiel): der letzte Raum aus data.js.
@@ -561,6 +599,8 @@ function ausAdresse(name) {
     kategorieKnoten(GEBAEUDE).find(function (k) { return k.id === id; }) || null) : null;
 }
 const startAusLink = ausAdresse("start");
+// ?bf=1: barrierefreie Route (ohne Treppen)
+if (adresse.get("bf") === "1") barrierefreiFeld.checked = true;
 setzeEingabe(startFeld, startAusLink || gemerkterStandort() || ersterEingang || GEBAEUDE.knoten[0]);
 setzeEingabe(zielFeld, ausAdresse("ziel") || raeume[raeume.length - 1] || GEBAEUDE.knoten[1]);
 // ?rundgang=<id> startet gleich einen Rundgang, sonst Beispielroute
