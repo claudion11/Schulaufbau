@@ -6,29 +6,55 @@ ohne Server, ohne Datenbank, ohne Build-Schritt.
 **Starten:** `index.html` per Doppelklick im Browser öffnen (offline-Speicher klappt nur über
 http(s), siehe „Offline“ unten).
 
-## Bedienung in 5 Schritten
+## Zwei Ansichten: Besucher und Admin
 
-1. **Start** eintippen – z. B. „Haupteingang“. Die App merkt sich den letzten Start.
-2. **Ziel** eintippen – Raumnummer oder Name. Es geht alles: „215“, „R 215“, „Raum 215“,
+Oben rechts schaltet man zwischen **Besucher** und **Admin** um. Die App merkt sich die
+Wahl. Wer über einen QR-Code (`?ziel=…`) kommt, landet immer bei den Besuchern.
+Ein Link mit `#admin` am Ende öffnet gleich den Admin.
+
+### Besucher (Handy zuerst)
+
+1. **Start** und **Ziel** eintippen – Raumnummer oder Name. Es geht alles: „215“, „R 215“,
    „U 29“, „Mensa“, „Kunstsaal“, „Lift“, „Direktor“. **Tippfehler sind erlaubt**
-   („mesna“, „fysik“, „teater“). Findet die App nichts, steht das direkt unter dem Feld.
-3. Vorschlag antippen → eine **Vorschau-Karte** zeigt, was dort ist → **Route anzeigen**.
-4. Oben steht, wie weit es ist und wie lange es dauert. In der Leiste über dem Plan
-   **▶** drücken: Schritt für Schritt, der Plan zoomt auf jedes Wegstück und
-   **wechselt bei Treppe oder Aufzug von selbst das Stockwerk**. Stockwerke mit
-   Route haben einen orangen Punkt auf dem Knopf.
-5. Extras: **Nächstes WC**, **Barrierefrei** (nur Aufzug, keine Stufen),
-   **Start/Ziel im Plan wählen** (einfach in den Plan tippen), **⇅** tauscht Start und Ziel.
+   („mesna“, „fysik“, „teater“).
+2. Steht die Route da, schrumpft die Suche am Handy auf eine Zeile „Start → Ziel“
+   (antippen = ändern). Der Plan bekommt so den meisten Platz.
+3. Unten steht ein **Blatt**: Weg in Metern, Minuten und welche Stockwerke vorkommen.
+   **▶** führt Schritt für Schritt, der Plan zoomt auf jedes Wegstück und wechselt bei
+   Treppe oder Aufzug von selbst das Stockwerk. Griff hochziehen oder antippen = alle Schritte.
+4. **In den Plan tippen**: Der Raum wird das Ziel und die Route kommt sofort. Gibt es zu dem
+   Ort einen Text oder ein Foto (Tag der offenen Tür), erscheint erst eine Vorschau-Karte.
+5. Schnellwahl: **Nächstes WC**, **♿ Barrierefrei**, **Was ist wo?**, **Ziel/Start im Plan**,
+   **⇅** tauscht Start und Ziel.
+
+### Admin
+
+- **QR-Code** (Elternsprechtag): Ziel eintippen, Vorschlag antippen – schon steht ein großer
+  QR-Code auf dem Bildschirm. Besucher scannen ihn und haben Start und Ziel fertig auf dem
+  Handy. „Vollbild“ macht ihn bildschirmfüllend, „Zuletzt gezeigt“ holt frühere Ziele mit
+  einem Tipp zurück. Start ist der Haupteingang (änderbar), ♿ macht eine Route ohne Treppen.
+- **Orte**: Name, Plan-Beschriftung, Beschreibung, Text für den Tag der offenen Tür, Foto,
+  „kein Zutritt“ und „rollstuhlgerecht“ ändern. Das gilt sofort, aber **nur in diesem Browser**.
+  Damit es alle sehen: **Exportieren** und die Werte in `js/data.js` eintragen.
+- **Prüfung**: Zahlen zu den Daten und ein Knopf, der alle Wege vom Haupteingang testet.
+- **Einstellungen**: **Adresse der App** (die steckt im QR-Code – muss die echte
+  GitHub-Pages-Adresse sein!), Algorithmus (Auto/Dijkstra/A*), Vergleich Dijkstra/A* bei der
+  Route anzeigen, Graph im Plan.
+
+Der Admin hat kein Passwort: Er ändert nichts für andere Geräte, nur im eigenen Browser.
 
 | Handy (390 px) | Desktop |
 |---|---|
 | ![Route am Handy](docs/screenshots/handy-route.png) | ![Route am Desktop](docs/screenshots/desktop-route.png) |
+
+![Admin: QR-Code am Empfang](docs/screenshots/admin-qr.png)
 
 ## Testen
 
 - `node tests/alle-routen.js` – rechnet **alle 18.090 Routen** zwischen allen Orten mit
   Dijkstra und A* (ca. 3 Min.). Prüft: Gibt es immer einen Weg? Gleiche Länge bei beiden?
   Klappt die Textanleitung? Zeigt außerdem, welche Ziele ohne Treppe nicht erreichbar sind.
+- `node tests/browser.js` – Gesamtcheck über die Oberfläche im echten Browser (Playwright).
 - `node tests/suche.js` – zeigt, was die Suche bei typischen Eingaben und Tippfehlern findet
   (eigene Wörter: `node tests/suche.js mesna "R 215"`).
 - Im Browser: `python3 -m http.server`, dann `http://localhost:8000` öffnen.
@@ -56,7 +82,15 @@ js/zoom.js        Zoomen und Verschieben des Plans
 js/suche.js       Suche mit Autovervollständigung (verzeiht Tippfehler)
 js/anleitung.js   Textbeschreibung der Route
 js/app.js         Verbindet alles mit der Oberfläche
+js/oberflaeche.js Umschalter Besucher/Admin, Blatt unten, Kurzzeile der Suche
+js/admin.js       Admin: QR-Code, Orte, Prüfung, Einstellungen
+js/aenderungen.js Änderungen aus dem Admin (Browser-Speicher) über data.js legen
+js/qrcode.js      Fremde Bibliothek für QR-Codes (MIT-Lizenz, nicht ändern)
+tools/artefakt.js Packt alles in eine einzige HTML-Datei (zum Verschicken/Vorschau)
 ```
+
+Aussehen ändern: Alle Farben und Größen stehen oben in `css/style.css` als Variablen
+(z. B. `--akzent` für das Orange).
 
 ## Etappen
 
@@ -151,8 +185,8 @@ Die Textanleitung glättet Knicke unter 3 m (`GLAETTEN_M` in `anleitung.js`).
 
 ## Tablet und PC
 
-Ab 760 px Breite (z. B. iPad hoch und quer) stehen Bedienung und Schritte
-links, die Karte rechts daneben und bleibt beim Scrollen stehen.
+Ab 900 px Breite (z. B. iPad quer, Laptop am Empfang) stehen Suche und Schritte bzw.
+der Admin links, der Plan füllt rechts die ganze Höhe.
 
 ## Start und Ziel im Plan wählen
 
@@ -168,6 +202,9 @@ Als Wert steht die id aus `js/data.js`, für Kategorien mit `@` davor:
 - `index.html?start=E_HAUPT` – QR-Code am Haupteingang: Start ist schon richtig, man tippt nur das Ziel.
 - `index.html?start=E_HAUPT&ziel=215` – direkt die Route zum Kunstsaal.
 - `index.html?ziel=@wc` – nächstes WC.
+- `&bf=1` dazu – Route ohne Treppen.
+
+Am einfachsten macht man solche QR-Codes im **Admin → QR-Code**.
 
 Eine unbekannte id wird einfach ignoriert.
 
