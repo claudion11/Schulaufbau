@@ -1947,7 +1947,7 @@ const GEBAEUDE = {
     { von: "M2", nach: "C2_1", laenge: 4 },
     { von: "M2", nach: "TB2", laenge: 2 },
     { von: "TB2", nach: "T_SW_2b", laenge: 1 },
-    { von: "C2_1", nach: "P2", laenge: 5 },
+    { von: "TB2", nach: "P2", laenge: 4 },  // 201: links ins kleine Treppenhaus, dann geradeaus
     { von: "P2", nach: "201", laenge: 7 },
     { von: "T_SW_1", nach: "T_SW_2", laenge: 12 },
     { von: "T_SW_2b", nach: "T_SW_3", laenge: 12 }
