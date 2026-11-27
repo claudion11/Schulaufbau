@@ -3,7 +3,40 @@
 Navigations-Webapp für das Schulgebäude. Reines HTML, CSS und JavaScript,
 ohne Server, ohne Datenbank, ohne Build-Schritt.
 
-**Starten:** `index.html` per Doppelklick im Browser öffnen.
+**Starten:** `index.html` per Doppelklick im Browser öffnen (offline-Speicher klappt nur über
+http(s), siehe „Offline“ unten).
+
+## Bedienung in 5 Schritten
+
+1. **Start** eintippen – z. B. „Haupteingang“. Die App merkt sich den letzten Start.
+2. **Ziel** eintippen – Raumnummer oder Name. Es geht alles: „215“, „R 215“, „Raum 215“,
+   „U 29“, „Mensa“, „Kunstsaal“, „Lift“, „Direktor“. **Tippfehler sind erlaubt**
+   („mesna“, „fysik“, „teater“). Findet die App nichts, steht das direkt unter dem Feld.
+3. Vorschlag antippen → eine **Vorschau-Karte** zeigt, was dort ist → **Route anzeigen**.
+4. Oben steht, wie weit es ist und wie lange es dauert. In der Leiste über dem Plan
+   **▶** drücken: Schritt für Schritt, der Plan zoomt auf jedes Wegstück und
+   **wechselt bei Treppe oder Aufzug von selbst das Stockwerk**. Stockwerke mit
+   Route haben einen orangen Punkt auf dem Knopf.
+5. Extras: **Nächstes WC**, **Barrierefrei** (nur Aufzug, keine Stufen),
+   **Start/Ziel im Plan wählen** (einfach in den Plan tippen), **⇅** tauscht Start und Ziel.
+
+| Handy (390 px) | Desktop |
+|---|---|
+| ![Route am Handy](docs/screenshots/handy-route.png) | ![Route am Desktop](docs/screenshots/desktop-route.png) |
+
+## Testen
+
+- `node tests/alle-routen.js` – rechnet **alle 18.090 Routen** zwischen allen Orten mit
+  Dijkstra und A* (ca. 3 Min.). Prüft: Gibt es immer einen Weg? Gleiche Länge bei beiden?
+  Klappt die Textanleitung? Zeigt außerdem, welche Ziele ohne Treppe nicht erreichbar sind.
+- `node tests/suche.js` – zeigt, was die Suche bei typischen Eingaben und Tippfehlern findet
+  (eigene Wörter: `node tests/suche.js mesna "R 215"`).
+- Im Browser: `python3 -m http.server`, dann `http://localhost:8000` öffnen.
+
+Stand 27.11.2026: alle Routen gefunden, Dijkstra = A* überall, keine Fehler in der Konsole,
+Handy und Desktop ohne seitliches Scrollen, offline (Flugmodus) funktioniert die Route weiter.
+Ohne Treppen nicht erreichbar sind nur die Räume 305–308 und 315–318 im 3. OG; die App sagt
+das dann klar.
 
 ## Ordnerstruktur
 
@@ -13,12 +46,14 @@ css/style.css     Aussehen / Handy-Layout
 js/data.js        NUR Daten: Stockwerke, Knoten, Kanten (echtes EG, Entwurf)
 js/testdaten.js   Erfundene Testdaten (EG + 1. Stock) zum Ausprobieren
 plaene/           Grundrisse als Vektorgrafik in .js-Dateien (bleiben beim Zoomen scharf)
+tests/            Prüfprogramme für Routen und Suche (mit Node starten)
+docs/screenshots/ Bilder für diese Anleitung
 js/graph.js       Hilfsfunktionen: Nachbarliste, Datenprüfung
 js/dijkstra.js    Dijkstra-Algorithmus
 js/astar.js       A*-Algorithmus (Luftlinie als Heuristik)
 js/plan.js        SVG-Grundriss + Route
 js/zoom.js        Zoomen und Verschieben des Plans
-js/suche.js       Suche mit Autovervollständigung
+js/suche.js       Suche mit Autovervollständigung (verzeiht Tippfehler)
 js/anleitung.js   Textbeschreibung der Route
 js/app.js         Verbindet alles mit der Oberfläche
 ```

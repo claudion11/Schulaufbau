@@ -226,6 +226,7 @@ button:focus-visible, .feld input:focus-visible, .schalter input:focus-visible {
   cursor: pointer;
 }
 .vorschlaege li.markiert, .vorschlaege li:hover { background: var(--akzent-hell); }
+.vorschlaege li.leer, .vorschlaege li.leer:hover { color: var(--text-leise); background: none; cursor: default; }
 .vorschlag-stock, .schritt-stock {
   flex-shrink: 0;
   font-size: 0.8rem;
