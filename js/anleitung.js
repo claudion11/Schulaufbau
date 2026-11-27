@@ -143,24 +143,24 @@ function erstelleAnleitung(daten, weg) {
 
     if (!c) {
       // b ist das Ziel
-      schritte.push({ text: "Gehe " + meter + " m geradeaus bis zum Ziel.", stockwerk: b.stockwerk,
+      schritte.push({ text: "Gehe " + Math.round(meter) + " m geradeaus bis zum Ziel.", stockwerk: b.stockwerk,
         bereich: bereich(abschnitt, i + 1, b.stockwerk) });
     } else if (c.stockwerk !== b.stockwerk) {
       // b ist Treppe/Aufzug, danach geht es in ein anderes Stockwerk
       const wohin = b.typ === "aufzug" ? "zum Aufzug" : "zur " + b.name;
-      schritte.push({ text: "Gehe " + meter + " m bis " + wohin + ".", stockwerk: b.stockwerk,
+      schritte.push({ text: "Gehe " + Math.round(meter) + " m bis " + wohin + ".", stockwerk: b.stockwerk,
         bereich: bereich(abschnitt, i + 1, b.stockwerk) });
       meter = 0;
       abschnitt = i + 1;
     } else {
       const richtung = abbiegen(a, b, c);
       if (richtung === "um") {
-        schritte.push({ text: "Gehe " + meter + " m, dann kehre um.", stockwerk: b.stockwerk,
+        schritte.push({ text: "Gehe " + Math.round(meter) + " m, dann kehre um.", stockwerk: b.stockwerk,
           bereich: bereich(abschnitt, i + 1, b.stockwerk) });
         meter = 0;
         abschnitt = i + 1;
       } else if (richtung) {
-        schritte.push({ text: "Gehe " + meter + " m geradeaus, dann biege " + richtung + " ab.", stockwerk: b.stockwerk,
+        schritte.push({ text: "Gehe " + Math.round(meter) + " m geradeaus, dann biege " + richtung + " ab.", stockwerk: b.stockwerk,
           bereich: bereich(abschnitt, i + 1, b.stockwerk) });
         meter = 0;
         abschnitt = i + 1;
