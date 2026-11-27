@@ -243,7 +243,7 @@ function berechneRoute() {
   aktuellerWeg = ergebnis.weg;
   // ca. 70 m pro Minute zu Fuß
   const minuten = Math.max(1, Math.round(ergebnis.laenge / 70));
-  zeigeMeldung(ergebnis.laenge + " m · ca. " + minuten + " Min. zu Fuß", "ok");
+  zeigeMeldung(Math.round(ergebnis.laenge) + " m · ca. " + minuten + " Min. zu Fuß", "ok");
   zeigeAnleitung(erstelleAnleitung(GEBAEUDE, ergebnis.weg));
   zeigeStockwerk(start.stockwerk, true); // Plan vom Start zeigen, auf Route zoomen
 
@@ -281,7 +281,7 @@ function berechneNaechstes(start, kategorie, optionen) {
   const ziel = findeKnoten(GEBAEUDE, ergebnis.weg[ergebnis.weg.length - 1]);
   aktuellerWeg = ergebnis.weg;
   const minuten = Math.max(1, Math.round(ergebnis.laenge / 70));
-  zeigeMeldung(kategorie.name + ": " + anzeigeName(ziel) + " · " + ergebnis.laenge +
+  zeigeMeldung(kategorie.name + ": " + anzeigeName(ziel) + " · " + Math.round(ergebnis.laenge) +
     " m · ca. " + minuten + " Min. zu Fuß", "ok");
 
   // Vergleich: Dijkstra braucht 1 Suche, A* eine pro passendem Ort
@@ -326,10 +326,12 @@ function zeigeVergleich(startId, zielId, optionen, algo) {
     vergleich.appendChild(info);
   }
 
-  if (d.laenge !== a.laenge) {
+  // Kanten haben auch Längen wie 2.3 m: beim Zusammenzählen entstehen
+  // winzige Rundungsfehler, deshalb mit etwas Spielraum vergleichen.
+  if (Math.abs(d.laenge - a.laenge) > 0.01) {
     const warnung = document.createElement("span");
     warnung.className = "warnung";
-    warnung.textContent = "Achtung: unterschiedliche Längen (" + d.laenge + " m / " + a.laenge +
+    warnung.textContent = "Achtung: unterschiedliche Längen (" + Math.round(d.laenge) + " m / " + Math.round(a.laenge) +
       " m). Prüfe in data.js, ob eine Kante kürzer als die Luftlinie ist.";
     vergleich.appendChild(warnung);
   }

@@ -78,6 +78,18 @@ und `css/style.css`:
   „Mehr Kontrast“ werden sie undurchsichtig.
 - **„Bewegung reduzieren“** am Gerät: keine Animationen, sofort das Ergebnis.
 
+## Tests: alle Wege automatisch prüfen
+
+Im Ordner `tests/` (läuft mit Node, nicht im Browser der Besucher):
+
+- `node tests/wegtest.js` – alle Orte zu allen Orten (normal und barrierefrei): erreichbar?
+  Dijkstra = A*? keine „kehre um“-Anweisung? Treppen nur 1 Stockwerk, gleiche Treppe übereinander?
+- `node tests/waende.js bilder` – läuft eine Kante durch eine Wand? Malt jedes Stockwerk mit allen
+  Kanten (grün = frei, rot = durch die Wand). Braucht Playwright.
+- `node tests/browser.js bilder` – Gesamtcheck: über 2 000 Routen über die echte Oberfläche.
+
+Ergebnisse und offene Fragen: `tests/BEFUNDE.md`.
+
 ## Wegpunkte – Route in der Flurmitte
 
 Die Knoten in `data.js` (Räume, Flurpunkte) sind nur grob platziert. Damit
