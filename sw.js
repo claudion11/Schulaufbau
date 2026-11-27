@@ -11,7 +11,7 @@
 // erhöhen. Grundrisse und Fotos liest er selbst aus data.js.
 // =====================================================================
 
-const VERSION = "schulnavi-v6";
+const VERSION = "schulnavi-v7";
 
 const DATEIEN = [
   "./",
@@ -36,7 +36,8 @@ const DATEIEN = [
   "js/app.js",
   "js/oberflaeche.js",
   "js/qrcode.js",
-  "js/admin.js"
+  "js/admin.js",
+  "js/test.js"
 ];
 
 // data.js lesen, um Grundrisse und Fotos zu finden

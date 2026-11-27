@@ -24,7 +24,7 @@ Ein Link mit `#admin` am Ende öffnet gleich den Admin.
    Treppe oder Aufzug von selbst das Stockwerk. Griff hochziehen oder antippen = alle Schritte.
 4. **In den Plan tippen**: Der Raum wird das Ziel und die Route kommt sofort. Gibt es zu dem
    Ort einen Text oder ein Foto (Tag der offenen Tür), erscheint erst eine Vorschau-Karte.
-5. Schnellwahl: **Nächstes WC**, **♿ Barrierefrei**, **Was ist wo?**, **Ziel/Start im Plan**,
+5. Schnellwahl: **Nächstes WC**, **Barrierefrei** (Rollstuhl-Symbol), **Was ist wo?**, **Ziel/Start im Plan**,
    **⇅** tauscht Start und Ziel.
 
 ### Admin
@@ -32,11 +32,13 @@ Ein Link mit `#admin` am Ende öffnet gleich den Admin.
 - **QR-Code** (Elternsprechtag): Ziel eintippen, Vorschlag antippen – schon steht ein großer
   QR-Code auf dem Bildschirm. Besucher scannen ihn und haben Start und Ziel fertig auf dem
   Handy. „Vollbild“ macht ihn bildschirmfüllend, „Zuletzt gezeigt“ holt frühere Ziele mit
-  einem Tipp zurück. Start ist der Haupteingang (änderbar), ♿ macht eine Route ohne Treppen.
+  einem Tipp zurück. Start ist der Haupteingang (änderbar), „Barrierefrei“ macht eine Route ohne Treppen.
 - **Orte**: Name, Plan-Beschriftung, Beschreibung, Text für den Tag der offenen Tür, Foto,
   „kein Zutritt“ und „rollstuhlgerecht“ ändern. Das gilt sofort, aber **nur in diesem Browser**.
   Damit es alle sehen: **Exportieren** und die Werte in `js/data.js` eintragen.
-- **Prüfung**: Zahlen zu den Daten und ein Knopf, der alle Wege vom Haupteingang testet.
+- **Test**: Jede Route einzeln auf dem Plan ansehen – Start wählen, Ziele filtern (Stockwerk,
+  Name, nur Auffälligkeiten, barrierefrei), mit ◀ ▶ blättern oder „Abspielen“. Darunter
+  „Alle Paare prüfen“ (alle 18.090 Routen im Browser) und Zahlen zu den Daten.
 - **Einstellungen**: **Adresse der App** (die steckt im QR-Code – muss die echte
   GitHub-Pages-Adresse sein!), Algorithmus (Auto/Dijkstra/A*), Vergleich Dijkstra/A* bei der
   Route anzeigen, Graph im Plan.

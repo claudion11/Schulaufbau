@@ -7,7 +7,8 @@
 //                Start und Ziel schon drin (Link ...?start=E_HAUPT&ziel=215).
 //   Orte         Texte der Orte ändern (Vorschau, Tag der offenen Tür).
 //                Gilt sofort in diesem Browser, Export für data.js.
-//   Prüfung      Zahlen zu den Daten, alle Wege vom Haupteingang testen.
+//   Test         Jede Route einzeln auf dem Plan ansehen (test.js), alle
+//                Paare prüfen, Zahlen zu den Daten.
 //   Einstellungen  Adresse der App für die QR-Codes, Algorithmus,
 //                Vergleich Dijkstra/A*, Graph im Plan.
 // Kein Passwort: Der Admin ändert nichts für andere Geräte (nur dieser
@@ -23,7 +24,7 @@ function zeigeReiter(name) {
   adminReiter.forEach(function (r) { r.setAttribute("aria-selected", r.dataset.reiter === name ? "true" : "false"); });
   document.querySelectorAll(".admin-seite").forEach(function (s) { s.hidden = s.dataset.seite !== name; });
   if (name === "orte") baueOrteListe();
-  if (name === "pruefung") zeigeZahlen();
+  if (name === "pruefung") { zeigeZahlen(); if (typeof testOeffnen === "function") testOeffnen(); }
 }
 adminReiter.forEach(function (r) {
   r.addEventListener("click", function () { zeigeReiter(r.dataset.reiter); });
@@ -184,7 +185,7 @@ function baueVerlauf() {
   box.innerHTML = "";
   document.getElementById("qr-verlauf-karte").hidden = liste.length === 0;
   liste.forEach(function (x) {
-    const b = el("button", "chip", anzeigeName(ortOderKategorie(x.ziel)) + (x.bf ? " ♿" : ""));
+    const b = el("button", "chip", anzeigeName(ortOderKategorie(x.ziel)) + (x.bf ? " · ohne Treppen" : ""));
     b.type = "button";
     b.title = "ab " + anzeigeName(ortOderKategorie(x.start));
     b.addEventListener("click", function () {

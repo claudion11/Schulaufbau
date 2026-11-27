@@ -935,3 +935,63 @@ body.mit-vergleich .vergleich:not(:empty) { display: flex; }
     border-color: var(--text-leise);
   }
 }
+
+/* ---------- Admin, Reiter "Test" ---------- */
+.rollstuhl { flex-shrink: 0; }
+.test-blaettern {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 6px;
+  border-radius: var(--rund);
+  background: var(--flaeche-2);
+  border: 1px solid var(--linie);
+}
+.test-blaettern button {
+  height: 44px;
+  border: 0;
+  border-radius: var(--rund-klein);
+  background: var(--akzent);
+  color: var(--auf-akzent);
+  font-weight: 700;
+}
+.test-blaettern button:disabled { background: transparent; color: var(--linie-stark); cursor: default; }
+.test-blaettern p { margin: 0; font-size: 0.9rem; line-height: 1.3; min-width: 0; }
+.test-blaettern p strong { color: var(--akzent); margin-right: 4px; font-variant-numeric: tabular-nums; }
+.test-meldung { display: block; color: var(--text-leise); font-size: 0.82rem; }
+.test-meldung.fehler { color: var(--fehler); }
+.test-schritte { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.test-schritte:empty { display: none; }
+.test-schritte button {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 0.88rem;
+}
+.test-schritte button:hover { background: var(--flaeche-2); }
+.test-schritte li.gewaehlt button { background: var(--akzent-hell); }
+.test-liste { max-height: 40vh; border-top: 1px solid var(--linie); padding-top: 6px; }
+.balken { height: 8px; border-radius: 4px; background: var(--gang); overflow: hidden; }
+.balken span { display: block; height: 100%; width: 0; background: var(--akzent); transition: width 150ms linear; }
+.paar-knopf {
+  text-align: left;
+  padding: 8px 10px;
+  border: 1px solid var(--linie);
+  border-radius: 8px;
+  background: var(--flaeche);
+  font-size: 0.85rem;
+}
+.test-schritte button { align-items: flex-start; }
+.test-schritte .schritt-stock { margin-top: 0; align-self: flex-start; }
+.test-liste button { flex-wrap: wrap; row-gap: 4px; }
+.test-liste strong { flex: 1 1 11em; white-space: normal; }
+.test-liste .marken { margin-left: auto; }
+.test-liste .marke-text { white-space: nowrap; }
