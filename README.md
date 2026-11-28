@@ -63,8 +63,8 @@ Der Admin hat kein Passwort: Er ändert nichts für andere Geräte, nur im eigen
 
 Stand 27.11.2026: alle Routen gefunden, Dijkstra = A* überall, keine Fehler in der Konsole,
 Handy und Desktop ohne seitliches Scrollen, offline (Flugmodus) funktioniert die Route weiter.
-Ohne Treppen nicht erreichbar sind nur die Räume 305–308 und 315–318 im 3. OG; die App sagt
-das dann klar.
+Ohne Treppen nicht erreichbar sind nur die Räume 305–308 im 3. OG (Stufen am Turm); die App
+sagt das dann klar. 315–318 erreicht man mit dem Aufzug (seit 28.11.2026).
 
 ## Ordnerstruktur
 

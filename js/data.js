@@ -1738,6 +1738,9 @@ const GEBAEUDE = {
     { von: "C2_2", nach: "206", laenge: 8 },
     { von: "C2_3", nach: "205", laenge: 9 },  // Tür von 205 am Flur 03
     { von: "T3_3", nach: "N3a", laenge: 4 },
+    // Halle Nordwest (315–318) ist eben mit dem Flur verbunden – wie im 2. OG,
+    // nicht nur über die Treppe. Dadurch auch mit dem Aufzug erreichbar.
+    { von: "w_T3_3_F3_1_1", nach: "N3a", laenge: 5 },
     { von: "N3a", nach: "N3b", laenge: 5 },
     { von: "N3b", nach: "N3c", laenge: 4 },
     { von: "N3b", nach: "315", laenge: 8 },
