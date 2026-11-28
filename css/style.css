@@ -978,7 +978,45 @@ body.mit-vergleich .vergleich:not(:empty) { display: flex; }
 }
 .test-schritte button:hover { background: var(--flaeche-2); }
 .test-schritte li.gewaehlt button { background: var(--akzent-hell); }
-.test-liste { max-height: 40vh; border-top: 1px solid var(--linie); padding-top: 6px; }
+/* Die Liste scrollt NICHT selbst (keine Liste in der Liste) – nur der Admin-Bereich
+   scrollt. Zwei verschachtelte Scrollbereiche haken am Handy beim Wischen. */
+.test-liste { max-height: none; overflow: visible; padding-top: 2px; }
+.test-kopf {
+  position: sticky;
+  top: -12px;                  /* = oberer Abstand des Admin-Bereichs */
+  z-index: 3;
+  display: grid;
+  gap: 8px;
+  margin: 0 -16px;
+  padding: 10px 16px;
+  background: var(--flaeche);
+  border-bottom: 1px solid var(--linie);
+}
+@media (min-width: 900px) { .test-kopf { top: -14px; } }
+.test-kopf .test-blaettern { margin-top: 0; }
+.test-kopf-reihe { display: flex; align-items: flex-start; gap: 8px; }
+#test-abspielen {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: var(--rund-klein);
+  border: 1px solid var(--linie-stark);
+  background: var(--flaeche);
+  font-weight: 600;
+}
+.test-schritte-knopf {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--rund-klein);
+  background: var(--flaeche-2);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-align: left;
+}
+.test-schritte-knopf::after { content: " ▾"; color: var(--text-leise); }
+.test-schritte-knopf[aria-expanded="true"]::after { content: " ▴"; }
+.test-kopf .test-schritte { max-height: 30vh; overflow-y: auto; overscroll-behavior: contain; }
 .balken { height: 8px; border-radius: 4px; background: var(--gang); overflow: hidden; }
 .balken span { display: block; height: 100%; width: 0; background: var(--akzent); transition: width 150ms linear; }
 .paar-knopf {

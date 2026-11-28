@@ -235,15 +235,19 @@
         <label class="schalter"><input type="checkbox" id="test-probleme"> Nur Routen mit Auffälligkeiten</label>
         <label class="schalter"><input type="checkbox" id="test-graph"> Graph im Plan zeigen (Knoten, Kanten)</label>
         <p id="test-anzahl" class="leise-text"></p>
-        <div class="test-blaettern">
-          <button type="button" id="test-zurueck" aria-label="Vorige Route">◀</button>
-          <p id="test-aktuell" aria-live="polite">Noch keine Route gewählt</p>
-          <button type="button" id="test-weiter" aria-label="Nächste Route">▶</button>
+        <!-- bleibt beim Scrollen oben stehen, damit man die gezeigte Route sieht -->
+        <div id="test-kopf" class="test-kopf">
+          <div class="test-blaettern">
+            <button type="button" id="test-zurueck" aria-label="Vorige Route">◀</button>
+            <p id="test-aktuell" aria-live="polite">Noch keine Route gewählt</p>
+            <button type="button" id="test-weiter" aria-label="Nächste Route">▶</button>
+          </div>
+          <div class="test-kopf-reihe">
+            <button type="button" id="test-abspielen">Abspielen</button>
+            <button type="button" id="test-schritte-knopf" class="test-schritte-knopf" aria-expanded="false" aria-controls="test-schritte">Schritte</button>
+          </div>
+          <ol id="test-schritte" class="test-schritte" hidden></ol>
         </div>
-        <div class="knopf-reihe">
-          <button type="button" id="test-abspielen">Abspielen</button>
-        </div>
-        <ol id="test-schritte" class="test-schritte"></ol>
         <ul id="test-liste" class="orte-liste test-liste"></ul>
       </div>
 

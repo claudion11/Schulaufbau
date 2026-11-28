@@ -123,6 +123,7 @@ function baueTestListe() {
   testIndex = -1;
   testAktuell.textContent = testZeilen.length ? "Route antippen oder ▶" : "Keine Route passt zum Filter";
   testSchritte.innerHTML = "";
+  schritteKnopf.textContent = "Schritte";
   testKnoepfe();
 }
 
@@ -171,10 +172,39 @@ function zeigeTestRoute(i) {
   Array.prototype.forEach.call(testListe.children, function (li, n) {
     li.firstChild.classList.toggle("gewaehlt", n === i);
   });
-  const zeile = testListe.children[i];
-  if (zeile) zeile.scrollIntoView({ block: "nearest" });
+  sichtbarMachen(testListe.children[i]);
+  schritteKnopf.textContent = "Schritte (" + naviSchritte.length + ")";
   testKnoepfe();
 }
+
+// Gewählte Zeile ins Bild holen – nur im Admin-Bereich (nicht die ganze
+// Seite) und nur, wenn sie verdeckt ist. Wischt man gerade selbst, lassen
+// wir das Scrollen in Ruhe, sonst springt die Liste unter dem Finger weg.
+const adminBereich = document.getElementById("admin-bereich");
+let zuletztGewischt = 0;
+["touchstart", "touchmove", "wheel"].forEach(function (art) {
+  adminBereich.addEventListener(art, function () { zuletztGewischt = Date.now(); }, { passive: true });
+});
+function sichtbarMachen(zeile) {
+  if (!zeile || Date.now() - zuletztGewischt < 1500) return;
+  const bereich = adminBereich.getBoundingClientRect();
+  const kopf = document.getElementById("test-kopf").getBoundingClientRect();
+  const r = zeile.getBoundingClientRect();
+  const oben = Math.max(bereich.top, kopf.bottom) + 4;
+  const unten = bereich.bottom - 4;
+  let weg = 0;
+  if (r.top < oben) weg = r.top - oben;
+  else if (r.bottom > unten) weg = r.bottom - unten;
+  if (weg !== 0) adminBereich.scrollTop += weg;
+}
+
+// Schritte auf- und zuklappen
+const schritteKnopf = document.getElementById("test-schritte-knopf");
+schritteKnopf.addEventListener("click", function () {
+  const auf = schritteKnopf.getAttribute("aria-expanded") !== "true";
+  schritteKnopf.setAttribute("aria-expanded", auf ? "true" : "false");
+  testSchritte.hidden = !auf;
+});
 
 // ----- Abspielen -----
 function testStopp() {
