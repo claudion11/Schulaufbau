@@ -139,7 +139,9 @@ const GEBAEUDE = {
     { id: "F_T",    name: "Halle am Turm", typ: "flur", stockwerk: 0, x: 65.13, y: 133.92 },
     { id: "T_SW",   name: "Treppe Südwest (am Haupteingang)", typ: "treppe", stockwerk: 0, x: 47.2, y: 114.8 },
     { id: "A_W",    name: "Aufzug (am Turm)", typ: "aufzug", stockwerk: 0, x: 46.8, y: 109.0 },
-    { id: "T_T",    name: "Treppe im Turm", typ: "treppe", stockwerk: 0, x: 68.6, y: 139.0 },
+    // Treppenhaus Südost: laut Claudio (28.11.2026) meist für Lehrer, im EG und 1. OG grau schraffiert
+    { id: "T_T",    name: "Treppenhaus Südost (meist Lehrer)", typ: "treppe", stockwerk: 0, x: 68.6, y: 139.0, gesperrt: true,
+      flaeche: [[65.3, 137.8], [67.5, 135.6], [70.0, 135.6], [72.3, 138.9], [72.2, 141.0], [70.8, 142.6], [68.5, 142.8], [66.0, 141.5], [64.8, 140.0]] },
     { id: "E_T",    name: "Eingang Turm (Süd)", typ: "eingang", stockwerk: 0, x: 69.0, y: 146.0 },
     // 009, 010 und SMV-Raum: drei Räume nebeneinander (Wände nach Claudios Skizze, 28.11.2026),
     // Türen zur Halle im Süden (Türbögen im Plan)
@@ -185,7 +187,8 @@ const GEBAEUDE = {
     { id: "133/134", name: "WC Schülerinnen", kurz: "WC", typ: "raum", kategorie: "wc", stockwerk: 1, x: 47.2, y: 105 },
     { id: "T_SW_1", name: "Treppe Südwest (am Haupteingang)", typ: "treppe", stockwerk: 1, x: 47.2, y: 114.8 },
     { id: "A_1", name: "Aufzug (am Turm)", typ: "aufzug", stockwerk: 1, x: 46.8, y: 109 },
-    { id: "T_T_1", name: "Treppe im Turm", typ: "treppe", stockwerk: 1, x: 68.6, y: 139 },
+    { id: "T_T_1", name: "Treppenhaus Südost (meist Lehrer)", typ: "treppe", stockwerk: 1, x: 68.6, y: 139, gesperrt: true,
+      flaeche: [[65.5, 137.5], [67.5, 135.3], [70.5, 135.0], [73.0, 137.0], [74.0, 139.5], [73.5, 142.0], [71.5, 143.5], [68.5, 143.8], [66.0, 142.5], [64.8, 140.5]] },
     { id: "107/108", name: "Lehrerzimmer", typ: "raum", gesperrt: true, stockwerk: 1, x: 56.7, y: 141.5, flaeche: [[55.5, 138.34], [60.84, 144.72], [57.38, 147.61], [52.05, 141.23]] },
     { id: "114", name: "Verwaltung", typ: "raum", stockwerk: 1, x: 39.5, y: 117.75 },
     { id: "113", name: "Schulleitung", typ: "raum", stockwerk: 1, x: 42.8, y: 120.7 },
@@ -513,7 +516,7 @@ const GEBAEUDE = {
     { id: "TECHNIK_ERW_W", name: "Technik", kurz: "Technik", typ: "raum", stockwerk: -1, x: 65.8, y: 29.0, gesperrt: true, flaeche: [[62.43, 28.13], [67.89, 28.16], [67.87, 30.68], [62.41, 30.65]] },
     { id: "TECHNIK_ERW_O", name: "Technik", kurz: "Technik", typ: "raum", stockwerk: -1, x: 70.8, y: 29.0, gesperrt: true, flaeche: [[68.32, 28.15], [73.7, 28.15], [73.7, 30.95], [68.32, 30.95]] },
     { id: "T_SW_U", name: "Treppe Südwest (am Haupteingang)", typ: "treppe", stockwerk: -1, x: 48.0, y: 113.0 },
-    { id: "T_T_U", name: "Treppe im Turm", typ: "treppe", stockwerk: -1, x: 68.0, y: 140.0 },
+    { id: "T_T_U", name: "Treppenhaus Südost (meist Lehrer)", typ: "treppe", stockwerk: -1, x: 68.0, y: 140.0 },
     { id: "U03", name: "Archiv", typ: "raum", stockwerk: -1, x: 54.5, y: 119.6, gesperrt: true, flaeche: [[57.97, 119.74], [53.41, 123.94], [50.42, 120.69], [54.98, 116.49]] },
     { id: "U04", name: "Lagerraum", typ: "raum", stockwerk: -1, x: 59.7, y: 116.5, gesperrt: true, flaeche: [[62.2, 116.52], [59.5, 118.85], [58.3, 117.46], [61.0, 115.13]] },
     { id: "U05", name: "Heizungsanlage / Hebeanlage", typ: "raum", stockwerk: -1, x: 58.4, y: 123.6, gesperrt: true, flaeche: [[59.83, 132.47], [53.44, 124.23], [59.18, 119.77], [65.58, 128.0]] },
@@ -872,7 +875,7 @@ const GEBAEUDE = {
     { von: "T_NW_1", nach: "T3", laenge: 12 },
     // Treppe am Haupteingang (T1 im Fluchtplan) und runde Treppe im Turm (T2): EG <-> 1. OG
     { von: "T_SW", nach: "T_SW_1", laenge: 12 },
-    { von: "T_T", nach: "T_T_1", laenge: 12 },
+    // T_T <-> T_T_1 entfernt: Treppenhaus Südost ist für Besucher gesperrt (Claudio, 28.11.2026)
 
     // ----- 1. OG: Wege -----
     { von: "F_NW_1", nach: "w_F_NW_T_NW_1_1", laenge: 6.4 },
