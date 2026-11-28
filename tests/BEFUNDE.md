@@ -56,9 +56,12 @@ die vermutlich eine Flurtür (Brandschutztür) ist:
 
 ## Geklärt mit Claudio (27.11.2026)
 
-- **Barrierefrei:** 305–308 und 315–318 im 3. OG sind wegen der Stufen am Turm wirklich
+- **Barrierefrei:** 305–308 im 3. OG sind wegen der Stufen am Turm wirklich
   nicht barrierefrei erreichbar (ebenso die Eingänge mit Außentreppe). Die App sagt das
   mit „Ohne Treppen und Stufen gibt es keinen Weg …“. So richtig.
+- **Korrektur 28.11.2026:** 315–318 liegen nicht hinter Stufen. Die Halle Nordwest im 3. OG
+  ist eben mit dem Flur verbunden (wie im 2. OG); im Graph hing sie nur an der Treppe.
+  Jetzt sind 315–318 über den Aufzug am Turm barrierefrei erreichbar.
 - **Weg im UG über das EG:** Vom MINT-Tower-UG in den Südteil des UG darf (und soll) der
   Weg die MINT-Treppe hoch, über den Pausenhof und die Treppe Südwest wieder runter führen,
   wenn das kürzer ist (bis zu 25 m, 78 Wege). Darum ist das im Test nur ein Hinweis.
