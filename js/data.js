@@ -139,15 +139,28 @@ const GEBAEUDE = {
     { id: "F_T",    name: "Halle am Turm", typ: "flur", stockwerk: 0, x: 65.13, y: 133.92 },
     { id: "T_SW",   name: "Treppe Südwest (am Haupteingang)", typ: "treppe", stockwerk: 0, x: 47.2, y: 114.8 },
     { id: "A_W",    name: "Aufzug (am Turm)", typ: "aufzug", stockwerk: 0, x: 46.8, y: 109.0 },
-    { id: "T_T",    name: "Treppe im Turm", typ: "treppe", stockwerk: 0, x: 68.6, y: 139.0 },
+    // Treppenhaus Südost: laut Claudio (28.11.2026) meist für Lehrer, im EG und 1. OG grau schraffiert
+    { id: "T_T",    name: "Treppenhaus Südost (meist Lehrer)", typ: "treppe", stockwerk: 0, x: 68.6, y: 139.0, gesperrt: true,
+      flaeche: [[65.3, 137.8], [67.5, 135.6], [70.0, 135.6], [72.3, 138.9], [72.2, 141.0], [70.8, 142.6], [68.5, 142.8], [66.0, 141.5], [64.8, 140.0]] },
     { id: "E_T",    name: "Eingang Turm (Süd)", typ: "eingang", stockwerk: 0, x: 69.0, y: 146.0 },
-    { id: "009",    name: "Elternsprechzimmer", typ: "raum", stockwerk: 0, x: 55.4, y: 141.8 },
-    { id: "010",    name: "Elternsprechzimmer", typ: "raum", stockwerk: 0, x: 57.2, y: 145.0 },
+    // 009, 010 und SMV-Raum: drei Räume nebeneinander (Wände nach Claudios Skizze, 28.11.2026),
+    // Türen zur Halle im Süden (Türbögen im Plan)
+    { id: "009",    name: "Elternsprechzimmer", typ: "raum", stockwerk: 0, x: 57.8, y: 141.0 },
+    { id: "010",    name: "Elternsprechzimmer", typ: "raum", stockwerk: 0, x: 60.0, y: 143.6 },
+    { id: "SMV",    name: "SMV-Raum", typ: "raum", stockwerk: 0, x: 56.4, y: 138.6, gesperrt: true,
+      flaeche: [[53.9, 140.4], [56.9, 137.0], [58.2, 138.1], [56.5, 139.75], [54.6, 141.4]] },
+    { id: "T009",   name: "Wegpunkt", typ: "flur", stockwerk: 0, x: 60.15, y: 140.05 },
+    { id: "H010",   name: "Wegpunkt", typ: "flur", stockwerk: 0, x: 62.3, y: 140.4 },
+    { id: "T010",   name: "Wegpunkt", typ: "flur", stockwerk: 0, x: 61.55, y: 141.75 },
+    { id: "TSMV",   name: "Wegpunkt", typ: "flur", stockwerk: 0, x: 57.95, y: 137.3 },
 
     // --- Süden ---
     { id: "007",    name: "Aula / Speisesaal (Mensa)", kurz: "Aula", suchwoerter: "mensa essen", typ: "raum", stockwerk: 0, x: 74.4, y: 123.6,
       info: "Beispiel: Hier gibt es mittags warmes Essen.",
       stand: "Beispiel: Kaffee und Kuchen vom Elternbeirat" },
+    // Mensa und WC Jungen: von Claudio im Plan beschriftet (28.11.2026)
+    { id: "MENSA",  name: "Mensa", kurz: "Mensa", suchwoerter: "speisesaal essen", typ: "raum", stockwerk: 0, x: 60.0, y: 129.0 },
+    { id: "WC_J_EG", name: "WC Jungen", kurz: "WC", typ: "raum", kategorie: "wc", stockwerk: 0, x: 53.2, y: 120.2 },
 
     // --- MINT-Tower (Neubau im Hof; im EG nur die zwei Treppenhäuser) ---
     { id: "E_MINT",  name: "Eingang unter dem MINT-Tower (barrierefrei)", typ: "eingang", stockwerk: 0, x: 68.0, y: 26.0 },
@@ -174,7 +187,8 @@ const GEBAEUDE = {
     { id: "133/134", name: "WC Schülerinnen", kurz: "WC", typ: "raum", kategorie: "wc", stockwerk: 1, x: 47.2, y: 105 },
     { id: "T_SW_1", name: "Treppe Südwest (am Haupteingang)", typ: "treppe", stockwerk: 1, x: 47.2, y: 114.8 },
     { id: "A_1", name: "Aufzug (am Turm)", typ: "aufzug", stockwerk: 1, x: 46.8, y: 109 },
-    { id: "T_T_1", name: "Treppe im Turm", typ: "treppe", stockwerk: 1, x: 68.6, y: 139 },
+    { id: "T_T_1", name: "Treppenhaus Südost (meist Lehrer)", typ: "treppe", stockwerk: 1, x: 68.6, y: 139, gesperrt: true,
+      flaeche: [[65.5, 137.5], [67.5, 135.3], [70.5, 135.0], [73.0, 137.0], [74.0, 139.5], [73.5, 142.0], [71.5, 143.5], [68.5, 143.8], [66.0, 142.5], [64.8, 140.5]] },
     { id: "107/108", name: "Lehrerzimmer", typ: "raum", gesperrt: true, stockwerk: 1, x: 56.7, y: 141.5, flaeche: [[55.5, 138.34], [60.84, 144.72], [57.38, 147.61], [52.05, 141.23]] },
     { id: "114", name: "Verwaltung", typ: "raum", stockwerk: 1, x: 39.5, y: 117.75 },
     { id: "113", name: "Schulleitung", typ: "raum", stockwerk: 1, x: 42.8, y: 120.7 },
@@ -353,10 +367,6 @@ const GEBAEUDE = {
     { id: "w_F_SW_F_SW3_1", name: "Wegpunkt", typ: "flur", stockwerk: 0, x: 48.44, y: 120.98 },
     { id: "w_F_W7_A_W_1", name: "Wegpunkt", typ: "flur", stockwerk: 0, x: 42.48, y: 107.19 },
     { id: "w_F_W7_A_W_2", name: "Wegpunkt", typ: "flur", stockwerk: 0, x: 43.85, y: 106.68 },
-    { id: "w_F_S1_EH_1", name: "Wegpunkt", typ: "flur", stockwerk: 0, x: 54.57, y: 139.54 },
-    { id: "w_F_S1_ES1_1", name: "Wegpunkt", typ: "flur", stockwerk: 0, x: 55.42, y: 139.37 },
-    { id: "w_F_S1_ES2_1", name: "Wegpunkt", typ: "flur", stockwerk: 0, x: 55.42, y: 139.37 },
-    { id: "w_F_S1_ES2_2", name: "Wegpunkt", typ: "flur", stockwerk: 0, x: 57.81, y: 143.80 },
     { id: "w_F_S1_F_T_1", name: "Wegpunkt", typ: "flur", stockwerk: 0, x: 63.77, y: 133.07 },
     { id: "w_F_T_T_T_1", name: "Wegpunkt", typ: "flur", stockwerk: 0, x: 64.62, y: 136.47 },
     { id: "w_F_T_T_T_2", name: "Wegpunkt", typ: "flur", stockwerk: 0, x: 64.11, y: 137.67 },
@@ -506,7 +516,7 @@ const GEBAEUDE = {
     { id: "TECHNIK_ERW_W", name: "Technik", kurz: "Technik", typ: "raum", stockwerk: -1, x: 65.8, y: 29.0, gesperrt: true, flaeche: [[62.43, 28.13], [67.89, 28.16], [67.87, 30.68], [62.41, 30.65]] },
     { id: "TECHNIK_ERW_O", name: "Technik", kurz: "Technik", typ: "raum", stockwerk: -1, x: 70.8, y: 29.0, gesperrt: true, flaeche: [[68.32, 28.15], [73.7, 28.15], [73.7, 30.95], [68.32, 30.95]] },
     { id: "T_SW_U", name: "Treppe Südwest (am Haupteingang)", typ: "treppe", stockwerk: -1, x: 48.0, y: 113.0 },
-    { id: "T_T_U", name: "Treppe im Turm", typ: "treppe", stockwerk: -1, x: 68.0, y: 140.0 },
+    { id: "T_T_U", name: "Treppenhaus Südost (meist Lehrer)", typ: "treppe", stockwerk: -1, x: 68.0, y: 140.0 },
     { id: "U03", name: "Archiv", typ: "raum", stockwerk: -1, x: 54.5, y: 119.6, gesperrt: true, flaeche: [[57.97, 119.74], [53.41, 123.94], [50.42, 120.69], [54.98, 116.49]] },
     { id: "U04", name: "Lagerraum", typ: "raum", stockwerk: -1, x: 59.7, y: 116.5, gesperrt: true, flaeche: [[62.2, 116.52], [59.5, 118.85], [58.3, 117.46], [61.0, 115.13]] },
     { id: "U05", name: "Heizungsanlage / Hebeanlage", typ: "raum", stockwerk: -1, x: 58.4, y: 123.6, gesperrt: true, flaeche: [[59.83, 132.47], [53.44, 124.23], [59.18, 119.77], [65.58, 128.0]] },
@@ -593,7 +603,10 @@ const GEBAEUDE = {
     // ================= 2. STOCK – Südbau (nach dem Fluchtplan) =================
     { id: "T_SW_2", name: "Treppe Südwest (am Haupteingang)", typ: "treppe", stockwerk: 2, x: 46.6, y: 114.6 },
     { id: "T_SW_2b", name: "Treppe Südwest (am Haupteingang)", typ: "treppe", stockwerk: 2, x: 52.8, y: 122.9 },
-    { id: "T_T_2", name: "Treppe im Turm", typ: "treppe", stockwerk: 2, x: 69.7, y: 137.3 },
+    // Laut Claudio (28.11.2026) nicht der Turm, sondern ein weiteres Treppenhaus nach unten,
+    // das meist Lehrer nutzen: grau schraffiert, Besucher werden nicht hindurchgeführt.
+    { id: "T_T_2", name: "Treppenhaus Südost (meist Lehrer)", typ: "treppe", stockwerk: 2, x: 69.7, y: 137.3, gesperrt: true,
+      flaeche: [[66.3, 136.1], [69.3, 133.4], [71.0, 133.4], [73.2, 136.3], [73.2, 138.8], [72.4, 140.4], [71.0, 141.1], [68.5, 140.9], [66.6, 140.0], [65.0, 139.5]] },
     { id: "227/228", name: "WC Schülerinnen", kurz: "WC", typ: "raum", kategorie: "wc", stockwerk: 2, x: 49.0, y: 107.1 },
     { id: "209", name: "Schulpsychologe", typ: "raum", stockwerk: 2, x: 42.0, y: 121.5 },
     { id: "201", name: "Schulberatung", typ: "raum", stockwerk: 2, x: 59.3, y: 117.8 },
@@ -752,13 +765,17 @@ const GEBAEUDE = {
     { von: "F_W7", nach: "w_F_W7_A_W_1", laenge: 4 },
     { von: "w_F_W7_A_W_1", nach: "w_F_W7_A_W_2", laenge: 2 },
     { von: "w_F_W7_A_W_2", nach: "A_W", laenge: 4 },
-    { von: "F_S1", nach: "w_F_S1_EH_1", laenge: 7 },
-    { von: "F_S1", nach: "w_F_S1_ES1_1", laenge: 6 },
-    { von: "w_F_S1_ES1_1", nach: "009", laenge: 3 },
-    { von: "F_S1", nach: "w_F_S1_ES2_1", laenge: 6 },
-    { von: "w_F_S1_ES2_1", nach: "w_F_S1_ES2_2", laenge: 6 },
-    { von: "w_F_S1_ES2_2", nach: "010", laenge: 2 },
     { von: "F_S1", nach: "w_F_S1_F_T_1", laenge: 6 },
+    // 009, 010, SMV-Raum: durch die Türen von der Halle aus
+    { von: "F_S1", nach: "T009", laenge: 4.2 },
+    { von: "T009", nach: "009", laenge: 2.6 },
+    { von: "F_S1", nach: "H010", laenge: 5.2 },
+    { von: "T009", nach: "H010", laenge: 2.2 },
+    { von: "x_3", nach: "H010", laenge: 3.3 },
+    { von: "H010", nach: "T010", laenge: 1.6 },
+    { von: "T010", nach: "010", laenge: 2.5 },
+    { von: "F_S1", nach: "TSMV", laenge: 2.2 },
+    { von: "TSMV", nach: "SMV", laenge: 2.1 },
     { von: "w_F_S1_F_T_1", nach: "F_T", laenge: 2 },
     { von: "F_T", nach: "w_F_T_T_T_1", laenge: 3 },
     { von: "w_F_T_T_T_1", nach: "w_F_T_T_T_2", laenge: 2 },
@@ -771,6 +788,8 @@ const GEBAEUDE = {
     { von: "w_F_T_T_T_2", nach: "x_3", laenge: 1 },
     { von: "w_F_T_E_T_2", nach: "E_T", laenge: 9, stufen: true },
     { von: "F_T", nach: "007", laenge: 14 },
+    { von: "F_SW3", nach: "MENSA", laenge: 8 },              // vom Flur in die Mensa
+    { von: "w_F_SW_F_SW3_1", nach: "WC_J_EG", laenge: 5 },  // vom Flur ins WC (Westseite)
 
     // Barrierefreier Zugang: von der Karl-Theodor-Straße durch den Eingang
     // unter dem MINT-Tower in den Pausenhof, dann durch den Pausenhof-Eingang
@@ -856,7 +875,7 @@ const GEBAEUDE = {
     { von: "T_NW_1", nach: "T3", laenge: 12 },
     // Treppe am Haupteingang (T1 im Fluchtplan) und runde Treppe im Turm (T2): EG <-> 1. OG
     { von: "T_SW", nach: "T_SW_1", laenge: 12 },
-    { von: "T_T", nach: "T_T_1", laenge: 12 },
+    // T_T <-> T_T_1 entfernt: Treppenhaus Südost ist für Besucher gesperrt (Claudio, 28.11.2026)
 
     // ----- 1. OG: Wege -----
     { von: "F_NW_1", nach: "w_F_NW_T_NW_1_1", laenge: 6.4 },
@@ -1230,17 +1249,10 @@ const GEBAEUDE = {
     { von: "v_42_1", nach: "w_F_SW_E_HOF_S_1", laenge: 5 },
     { von: "w_F_SW_F_SW3_1", nach: "F_S1", laenge: 19 },
     { von: "F_SW3", nach: "v_44_1", laenge: 12 },
-    { von: "v_44_1", nach: "w_F_S1_EH_1", laenge: 6 },
     { von: "F_SW3", nach: "v_45_1", laenge: 12 },
-    { von: "v_45_1", nach: "w_F_S1_ES1_1", laenge: 5 },
     { von: "F_SW3", nach: "v_46_1", laenge: 12 },
-    { von: "v_46_1", nach: "w_F_S1_ES2_1", laenge: 5 },
     { von: "F_SW3", nach: "v_47_1", laenge: 11 },
     { von: "v_47_1", nach: "w_F_S1_F_T_1", laenge: 5 },
-    { von: "w_F_S1_EH_1", nach: "w_F_S1_ES1_1", laenge: 1 },
-    { von: "w_F_S1_EH_1", nach: "w_F_S1_ES2_1", laenge: 1 },
-    { von: "w_F_S1_EH_1", nach: "w_F_S1_F_T_1", laenge: 12 },
-    { von: "w_F_S1_ES1_1", nach: "w_F_S1_ES2_1", laenge: 1 },
     { von: "w_F_S1_F_T_1", nach: "007", laenge: 15 },
     { von: "w_F_T_T_T_1", nach: "w_F_T_E_T_1", laenge: 1 },
     { von: "w_F2_NW_T3_1", nach: "v_54_1", laenge: 4 },
@@ -1671,8 +1683,6 @@ const GEBAEUDE = {
     { von: "w_E_HOF_S_P_HOF_S_1", nach: "w_s_hof_1_MINT_TO_1", laenge: 76 },
     { von: "w_F3_3_F3_4_1", nach: "w_T3_3_F3_1_1", laenge: 31 },
     { von: "w_F3_T_A_3_1", nach: "x_4", laenge: 1.9 },
-    { von: "w_F_S1_EH_1", nach: "w_F_S1_ES2_2", laenge: 6 },
-    { von: "w_F_S1_ES1_1", nach: "w_F_S1_ES2_2", laenge: 6 },
     { von: "w_F_SW_A_W_1", nach: "w_F_SW_E_HOF_S_1", laenge: 9 },
     { von: "w_F_SW_A_W_1", nach: "x_1", laenge: 3 },
     { von: "w_F_SW_E_HOF_S_1", nach: "w_F_W7_F_SW_1", laenge: 8 },
@@ -1900,7 +1910,7 @@ const GEBAEUDE = {
     { von: "UB_3", nach: "U10.01", laenge: 7 },
     { von: "UB_2", nach: "U11", laenge: 6 },
     // Treppen und Aufzug: UG <-> EG, 1. <-> 2. <-> 3. OG
-    { von: "T_T_1", nach: "T_T_2", laenge: 12 },
+    // T_T_1 <-> T_T_2 entfernt: das Treppenhaus Südost im 2. OG ist für Besucher gesperrt (Claudio, 28.11.2026)
     { von: "T_NW_U", nach: "T_NW", laenge: 12 },
     { von: "T_SW_U", nach: "T_SW", laenge: 12 },
     { von: "T_T_U", nach: "T_T", laenge: 12 },
