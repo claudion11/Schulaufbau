@@ -600,7 +600,10 @@ const GEBAEUDE = {
     // ================= 2. STOCK – Südbau (nach dem Fluchtplan) =================
     { id: "T_SW_2", name: "Treppe Südwest (am Haupteingang)", typ: "treppe", stockwerk: 2, x: 46.6, y: 114.6 },
     { id: "T_SW_2b", name: "Treppe Südwest (am Haupteingang)", typ: "treppe", stockwerk: 2, x: 52.8, y: 122.9 },
-    { id: "T_T_2", name: "Treppe im Turm", typ: "treppe", stockwerk: 2, x: 69.7, y: 137.3 },
+    // Laut Claudio (28.11.2026) nicht der Turm, sondern ein weiteres Treppenhaus nach unten,
+    // das meist Lehrer nutzen: grau schraffiert, Besucher werden nicht hindurchgeführt.
+    { id: "T_T_2", name: "Treppenhaus Südost (meist Lehrer)", typ: "treppe", stockwerk: 2, x: 69.7, y: 137.3, gesperrt: true,
+      flaeche: [[66.3, 136.1], [69.3, 133.4], [71.0, 133.4], [73.2, 136.3], [73.2, 138.8], [72.4, 140.4], [71.0, 141.1], [68.5, 140.9], [66.6, 140.0], [65.0, 139.5]] },
     { id: "227/228", name: "WC Schülerinnen", kurz: "WC", typ: "raum", kategorie: "wc", stockwerk: 2, x: 49.0, y: 107.1 },
     { id: "209", name: "Schulpsychologe", typ: "raum", stockwerk: 2, x: 42.0, y: 121.5 },
     { id: "201", name: "Schulberatung", typ: "raum", stockwerk: 2, x: 59.3, y: 117.8 },
@@ -1904,7 +1907,7 @@ const GEBAEUDE = {
     { von: "UB_3", nach: "U10.01", laenge: 7 },
     { von: "UB_2", nach: "U11", laenge: 6 },
     // Treppen und Aufzug: UG <-> EG, 1. <-> 2. <-> 3. OG
-    { von: "T_T_1", nach: "T_T_2", laenge: 12 },
+    // T_T_1 <-> T_T_2 entfernt: das Treppenhaus Südost im 2. OG ist für Besucher gesperrt (Claudio, 28.11.2026)
     { von: "T_NW_U", nach: "T_NW", laenge: 12 },
     { von: "T_SW_U", nach: "T_SW", laenge: 12 },
     { von: "T_T_U", nach: "T_T", laenge: 12 },
