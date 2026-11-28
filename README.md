@@ -89,6 +89,7 @@ js/admin.js       Admin: QR-Code, Orte, Prüfung, Einstellungen
 js/aenderungen.js Änderungen aus dem Admin (Browser-Speicher) über data.js legen
 js/qrcode.js      Fremde Bibliothek für QR-Codes (MIT-Lizenz, nicht ändern)
 tools/artefakt.js Packt alles in eine einzige HTML-Datei (zum Verschicken/Vorschau)
+tools/grundflaeche.py  Graue Bodenfläche für Pläne aus Fotos (UG) aus den Wänden berechnen
 ```
 
 Aussehen ändern: Alle Farben und Größen stehen oben in `css/style.css` als Variablen
