@@ -13,6 +13,7 @@ const anleitungListe = document.getElementById("anleitung");
 const vergleich = document.getElementById("vergleich");
 const barrierefreiFeld = document.getElementById("barrierefrei");
 const graphFeld = document.getElementById("graph-zeigen");
+const nummernAusFeld = document.getElementById("nummern-aus");
 const koordinaten = document.getElementById("koordinaten");
 
 // Die beiden Algorithmen. Beide haben dieselben Parameter und dieselbe
@@ -88,7 +89,8 @@ function zeichneStockwerkKnoepfe() {
 // aufRouteZoomen = true: danach so zoomen, dass man die Route gut sieht.
 function zeigeStockwerk(nummer, aufRouteZoomen) {
   aktuellesStockwerk = nummer;
-  zeichnePlan(planSvg, GEBAEUDE, nummer, aktuellerWeg, { graph: graphFeld.checked });
+  zeichnePlan(planSvg, GEBAEUDE, nummer, aktuellerWeg,
+    { graph: graphFeld.checked, ohneNummern: nummernAusFeld.checked });
   zoomNeuerPlan();
   if (aufRouteZoomen) zoomAufRoute(nummer);
   zeichneStockwerkKnoepfe();
@@ -352,6 +354,15 @@ barrierefreiFeld.addEventListener("change", berechneRoute);
 // "Graph zeigen": Knoten und Kanten einblenden (zum Prüfen der Daten)
 graphFeld.addEventListener("change", function () {
   koordinaten.hidden = !graphFeld.checked;
+  zeigeStockwerk(aktuellesStockwerk, false); // Zoom beibehalten
+});
+
+// "Raumnummern im Plan ausblenden": Plan ohne Beschriftung zeichnen.
+// Die Wahl wird auf diesem Gerät gemerkt (localStorage, siehe unten).
+const NUMMERN_SCHLUESSEL = "schulnavi-nummern-aus";
+try { nummernAusFeld.checked = localStorage.getItem(NUMMERN_SCHLUESSEL) === "1"; } catch (fehler) { /* egal */ }
+nummernAusFeld.addEventListener("change", function () {
+  try { localStorage.setItem(NUMMERN_SCHLUESSEL, nummernAusFeld.checked ? "1" : "0"); } catch (fehler) { /* egal */ }
   zeigeStockwerk(aktuellesStockwerk, false); // Zoom beibehalten
 });
 

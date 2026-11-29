@@ -44,7 +44,7 @@ function svgElement(name, attribute, text) {
 //   daten     – GEBAEUDE
 //   stockwerk – Nummer des Stockwerks (0 = EG)
 //   weg       – Liste von Knoten-ids (die Route) oder null
-//   optionen  – { graph: true/false }
+//   optionen  – { graph: true/false, ohneNummern: true/false }
 function zeichnePlan(svg, daten, stockwerk, weg, optionen) {
   const zeigeGraph = optionen && optionen.graph;
   const info = findeStockwerk(daten, stockwerk);
@@ -135,8 +135,9 @@ function zeichnePlan(svg, daten, stockwerk, weg, optionen) {
   const startId = weg ? weg[0] : null;
   const zielId = weg ? weg[weg.length - 1] : null;
 
-  // Raumnummern in den Plan schreiben (wenn beschriften: true in data.js)
-  if (mitBild && info.beschriften) {
+  // Raumnummern in den Plan schreiben (wenn beschriften: true in data.js
+  // und der Haken "Raumnummern ausblenden" nicht gesetzt ist)
+  if (mitBild && info.beschriften && !(optionen && optionen.ohneNummern)) {
     knotenHier.forEach(function (k) {
       if (k.typ !== "raum") return;
       festeGruppe(svg, k.x, k.y).appendChild(
