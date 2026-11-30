@@ -99,8 +99,15 @@ const GEBAEUDE = {
       plan: "og1", planX: 18, planY: 18, planBreite: 74, planHoehe: 132, beschriften: true },
     { nummer: 2, name: "2. Stock", kurz: "2. OG",
       plan: "og2", planX: 18, planY: 18, planBreite: 74, planHoehe: 132, beschriften: true },
+    // sperrflaechen: grau schraffierte Bereiche ohne eigenen Ort (kein Zutritt), Ecken in Metern
     { nummer: 3, name: "3. Stock", kurz: "3. OG",
-      plan: "og3", planX: 18, planY: 18, planBreite: 74, planHoehe: 132, beschriften: true }
+      plan: "og3", planX: 18, planY: 18, planBreite: 74, planHoehe: 132, beschriften: true,
+      sperrflaechen: [   // Claudios Skizze 30.11.: die kleinen Räume östlich von 306/305
+        [[60.02, 130.09], [62.86, 127.48], [64.67, 129.08], [61.69, 132.13]],
+        [[62.86, 131.18], [64.89, 133.51], [63.8, 134.74], [62.35, 132.78]],
+        [[58.79, 130.6], [59.95, 130.09], [61.69, 132.13], [62.35, 132.78], [64.6, 135.83],
+         [63.36, 136.78], [59.88, 133.29], [58.79, 131.33]]
+      ] }
   ],
 
   knoten: [
@@ -422,7 +429,7 @@ const GEBAEUDE = {
     { id: "w_F3_T_A_3_1", name: "Wegpunkt", typ: "flur", stockwerk: 3, x: 45.6, y: 111.8 },
     { id: "w_F3_T_A_3_2", name: "Wegpunkt", typ: "flur", stockwerk: 3, x: 44.53, y: 110.76 },
     { id: "w_F3_7_A_3_1", name: "Wegpunkt", typ: "flur", stockwerk: 3, x: 41.7, y: 107.3 },
-    { id: "w_F3_7_A_3_2", name: "Wegpunkt", typ: "flur", stockwerk: 3, x: 43.6, y: 106.1 },
+    { id: "w_F3_7_A_3_2", name: "Wegpunkt", typ: "flur", stockwerk: 3, x: 48.4, y: 107.6 },
     // Abkürzungen an Knotenpunkten (automatisch)
     { id: "v_1_1", name: "Wegpunkt", typ: "flur", stockwerk: 0, x: 34.14, y: 39.76 },
     { id: "v_1_2", name: "Wegpunkt", typ: "flur", stockwerk: 0, x: 35.33, y: 32.44 },
@@ -632,7 +639,8 @@ const GEBAEUDE = {
     { id: "318", name: "Klassenzimmer", typ: "raum", stockwerk: 3, x: 42.8, y: 37.2 },
     { id: "T_SW_3", name: "Treppe Südwest (am Haupteingang)", typ: "treppe", stockwerk: 3, x: 52.6, y: 121.8 },
     { id: "307", name: "Klassenzimmer", typ: "raum", stockwerk: 3, x: 45.7, y: 125.5 },
-    { id: "308", name: "Elternbeirat", typ: "raum", stockwerk: 3, x: 42.6, y: 120.9 },
+    { id: "308", name: "Elternbeirat", typ: "raum", stockwerk: 3, x: 42.6, y: 120.9, gesperrt: true,
+      flaeche: [[38.89, 120.2], [43.54, 117.66], [45.71, 121.51], [41.35, 124.2]] },  // Claudio 30.11.: schraffiert = nicht betretbar
     { id: "T308", name: "Wegpunkt", typ: "flur", stockwerk: 3, x: 44.3, y: 122.3 },
     { id: "306", name: "Klassenzimmer", typ: "raum", stockwerk: 3, x: 50.9, y: 132.75 },
     { id: "305", name: "Klassenzimmer", typ: "raum", stockwerk: 3, x: 58.4, y: 139.8 },
@@ -696,8 +704,8 @@ const GEBAEUDE = {
     { id: "r_U_32", name: "Wegpunkt", typ: "flur", stockwerk: -1, x: 49.88, y: 125.78 },
     { id: "r_U_33", name: "Wegpunkt", typ: "flur", stockwerk: -1, x: 33.17, y: 90.93 },
     // Wegpunkte um Wände herum (tests/waende.js, automatisch neu gelegt)
-    { id: "r_3_1", name: "Wegpunkt", typ: "flur", stockwerk: 3, x: 42.02, y: 106.33 },
-    { id: "r_3_2", name: "Wegpunkt", typ: "flur", stockwerk: 3, x: 42.88, y: 106.18 }
+    { id: "r_3_1", name: "Wegpunkt", typ: "flur", stockwerk: 3, x: 44.0, y: 107.9 },
+    { id: "r_3_2", name: "Wegpunkt", typ: "flur", stockwerk: 3, x: 46.2, y: 107.2 }
   ],
 
   // Kanten gelten in BEIDE Richtungen.
@@ -868,7 +876,7 @@ const GEBAEUDE = {
     { von: "w_F2_7_225_1", nach: "225", laenge: 4 },
     { von: "F2_7", nach: "w_F2_7_A_2_1", laenge: 4 },
     { von: "w_F2_7_A_2_1", nach: "w_F2_7_A_2_2", laenge: 2 },
-    { von: "w_F2_7_A_2_2", nach: "A_2", laenge: 4 },
+    { von: "H2a", nach: "A_2", laenge: 5.3 },  // Claudio 30.11.: Aufzugtür 2. OG geht zum Flur
 
     // Treppen zwischen EG, 1. OG und 2. OG ("gefühlt" 12 m pro Stockwerk)
     { von: "T_NW", nach: "T_NW_1", laenge: 12 },
@@ -1155,7 +1163,7 @@ const GEBAEUDE = {
     { von: "w_F3_7_F3_T_1", nach: "F3_T", laenge: 3, stufen: true },  // Stufen zwischen Flur 10 und Turm
     { von: "F3_T", nach: "w_F3_T_A_3_1", laenge: 5, stufen: true },
     { von: "w_F3_T_A_3_1", nach: "w_F3_T_A_3_2", laenge: 2 },
-    { von: "w_F3_T_A_3_2", nach: "A_3", laenge: 3 },
+    { von: "w_F3_T_A_3_2", nach: "r_3_1", laenge: 3 },  // Aufzug 3. OG: Tür zur offenen Ostseite (Claudios Skizze 30.11.)
     { von: "F3_7", nach: "w_F3_7_A_3_1", laenge: 3.5 },
     { von: "w_F3_7_A_3_2", nach: "A_3", laenge: 4.4 },
 
@@ -2008,8 +2016,8 @@ const GEBAEUDE = {
     { von: "v_24_1_U", nach: "r_U_33", laenge: 14.9 },
     { von: "r_U_33", nach: "v_28_1_U", laenge: 0.7 },
     // Umleitungen um Wände herum (tests/waende.js, automatisch neu gelegt)
-    { von: "w_F3_7_A_3_1", nach: "r_3_1", laenge: 1.1 },
-    { von: "r_3_1", nach: "r_3_2", laenge: 0.9 },
-    { von: "r_3_2", nach: "w_F3_7_A_3_2", laenge: 0.8 }
+    { von: "w_F3_7_A_3_1", nach: "r_3_1", laenge: 2.3 },
+    { von: "r_3_1", nach: "r_3_2", laenge: 2.4 },
+    { von: "r_3_2", nach: "w_F3_7_A_3_2", laenge: 2.3 }
   ]
 };
