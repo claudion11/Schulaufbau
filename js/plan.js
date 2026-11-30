@@ -84,6 +84,10 @@ function zeichnePlan(svg, daten, stockwerk, weg, optionen) {
 
   // --- 2b) Gesperrte Räume (kein Zutritt für Besucher): grau schraffiert ---
   const gesperrtHier = knotenHier.filter(function (k) { return k.gesperrt && k.flaeche; });
+  // dazu Sperrflächen ohne eigenen Ort (stockwerke[].sperrflaechen)
+  if (mitBild && info && info.sperrflaechen) {
+    gesperrtHier.push({ flaeche: info.sperrflaechen });
+  }
   if (gesperrtHier.length > 0) {
     // Muster: schräge Striche, einmal pro Plan definiert
     const defs = svgElement("defs", {});

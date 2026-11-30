@@ -99,8 +99,15 @@ const GEBAEUDE = {
       plan: "og1", planX: 18, planY: 18, planBreite: 74, planHoehe: 132, beschriften: true },
     { nummer: 2, name: "2. Stock", kurz: "2. OG",
       plan: "og2", planX: 18, planY: 18, planBreite: 74, planHoehe: 132, beschriften: true },
+    // sperrflaechen: grau schraffierte Bereiche ohne eigenen Ort (kein Zutritt), Ecken in Metern
     { nummer: 3, name: "3. Stock", kurz: "3. OG",
-      plan: "og3", planX: 18, planY: 18, planBreite: 74, planHoehe: 132, beschriften: true }
+      plan: "og3", planX: 18, planY: 18, planBreite: 74, planHoehe: 132, beschriften: true,
+      sperrflaechen: [   // Claudios Skizze 30.11.: die kleinen Räume östlich von 306/305
+        [[60.02, 130.09], [62.86, 127.48], [64.67, 129.08], [61.69, 132.13]],
+        [[62.86, 131.18], [64.89, 133.51], [63.8, 134.74], [62.35, 132.78]],
+        [[58.79, 130.6], [59.95, 130.09], [61.69, 132.13], [62.35, 132.78], [64.6, 135.83],
+         [63.36, 136.78], [59.88, 133.29], [58.79, 131.33]]
+      ] }
   ],
 
   knoten: [
@@ -632,7 +639,8 @@ const GEBAEUDE = {
     { id: "318", name: "Klassenzimmer", typ: "raum", stockwerk: 3, x: 42.8, y: 37.2 },
     { id: "T_SW_3", name: "Treppe Südwest (am Haupteingang)", typ: "treppe", stockwerk: 3, x: 52.6, y: 121.8 },
     { id: "307", name: "Klassenzimmer", typ: "raum", stockwerk: 3, x: 45.7, y: 125.5 },
-    { id: "308", name: "Elternbeirat", typ: "raum", stockwerk: 3, x: 42.6, y: 120.9 },
+    { id: "308", name: "Elternbeirat", typ: "raum", stockwerk: 3, x: 42.6, y: 120.9, gesperrt: true,
+      flaeche: [[38.89, 120.2], [43.54, 117.66], [45.71, 121.51], [41.35, 124.2]] },  // Claudio 30.11.: schraffiert = nicht betretbar
     { id: "T308", name: "Wegpunkt", typ: "flur", stockwerk: 3, x: 44.3, y: 122.3 },
     { id: "306", name: "Klassenzimmer", typ: "raum", stockwerk: 3, x: 50.9, y: 132.75 },
     { id: "305", name: "Klassenzimmer", typ: "raum", stockwerk: 3, x: 58.4, y: 139.8 },
@@ -868,7 +876,7 @@ const GEBAEUDE = {
     { von: "w_F2_7_225_1", nach: "225", laenge: 4 },
     { von: "F2_7", nach: "w_F2_7_A_2_1", laenge: 4 },
     { von: "w_F2_7_A_2_1", nach: "w_F2_7_A_2_2", laenge: 2 },
-    { von: "w_F2_7_A_2_2", nach: "A_2", laenge: 4 },
+    { von: "H2a", nach: "A_2", laenge: 5.3 },  // Claudio 30.11.: Aufzugtür 2. OG geht zum Flur
 
     // Treppen zwischen EG, 1. OG und 2. OG ("gefühlt" 12 m pro Stockwerk)
     { von: "T_NW", nach: "T_NW_1", laenge: 12 },
