@@ -32,7 +32,9 @@ let zoomSvg = null;
 let zoomBasis = null;   // ganzer Plan: { x, y, b, h }
 let zoomAnsicht = null; // gerade sichtbarer Ausschnitt: { x, y, b, h }
 let zoomGezogen = false; // true, wenn die letzte Geste ein Ziehen war
-let feder = null;        // laufende Feder-Animation: { ziel, v (Geschwindigkeit), zeit, raf }
+let feder = null;
+let letzterFaktor = null; // zuletzt angewendeter Zoom (für weniger Arbeit beim Verschieben)
+let entzerrTimer = null;        // laufende Feder-Animation: { ziel, v (Geschwindigkeit), zeit, raf }
 
 // Wie stark ist gerade gezoomt? 1 = ganzer Plan, 2 = doppelt so groß ...
 function zoomFaktor() {
@@ -51,7 +53,10 @@ function zoomNeuerPlan() {
     zoomBasis = neu;
     zoomAnsicht = { x: neu.x, y: neu.y, b: neu.b, h: neu.h };
   }
+  letzterFaktor = null; // neu gezeichnet: Markierungen und Namen neu einrichten
   zoomAnwenden();
+  clearTimeout(entzerrTimer);
+  beschriftungenEntzerren();
 }
 
 // Gibt eine Ansicht zurück, die innerhalb des Plans liegt und erlaubt
@@ -85,15 +90,21 @@ function zoomAnwenden(frei) {
   // Markierungen und Beschriftungen gleich groß halten: Wird der Plan
   // 3x so groß, machen wir sie 1/3 so groß – auf dem Bildschirm bleibt
   // ihre Größe dadurch gleich.
-  const s = 1 / faktor;
-  zoomSvg.querySelectorAll(".fest").forEach(function (g) {
-    g.setAttribute("transform", "translate(" + g.dataset.x + " " + g.dataset.y + ") scale(" + s + ")");
-  });
-
-  // Gezoomt: Ein Finger verschiebt den Plan (statt die Seite zu scrollen)
-  zoomSvg.classList.toggle("gezoomt", faktor > 1.01);
-
-  beschriftungenEntzerren();
+  // Schneller (gegen Ruckeln am iPad): Beim reinen Verschieben ändert sich
+  // die Größe nicht – dann bleiben Markierungen und Beschriftungen, wie sie
+  // sind. Das Ausblenden überlappender Namen ist teuer und passiert erst,
+  // wenn der Finger kurz still steht.
+  if (faktor !== letzterFaktor) {
+    letzterFaktor = faktor;
+    const s = 1 / faktor;
+    zoomSvg.querySelectorAll(".fest").forEach(function (g) {
+      g.setAttribute("transform", "translate(" + g.dataset.x + " " + g.dataset.y + ") scale(" + s + ")");
+    });
+    // Gezoomt: Ein Finger verschiebt den Plan (statt die Seite zu scrollen)
+    zoomSvg.classList.toggle("gezoomt", faktor > 1.01);
+    clearTimeout(entzerrTimer);
+    entzerrTimer = setTimeout(beschriftungenEntzerren, 120);
+  }
 }
 
 // Raumnamen, die sich überdecken würden, ausblenden. Der Reihe nach:

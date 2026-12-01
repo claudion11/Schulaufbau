@@ -157,7 +157,6 @@ const GEBAEUDE = {
     { id: "034",    name: "Klassenzimmer", typ: "raum", stockwerk: 0, x: 40.0, y: 84.0 },
     { id: "035",    name: "Klassenzimmer", typ: "raum", stockwerk: 0, x: 42.8, y: 93.2 },
     { id: "036",    name: "Klassenzimmer", typ: "raum", stockwerk: 0, x: 45.2, y: 101.6 },
-    { id: "038",    name: "WC barrierefrei", kurz: "WC", typ: "raum", kategorie: "wc", barrierefrei: true, stockwerk: 0, x: 47.2, y: 105.0 },
 
     // --- Südwesten ---
     { id: "F_SW",   name: "Treppenhalle Südwest", typ: "flur", stockwerk: 0, x: 47.93, y: 114.17 },
@@ -211,7 +210,6 @@ const GEBAEUDE = {
     { id: "129", name: "Klassenzimmer", typ: "raum", stockwerk: 1, x: 40, y: 84 },
     { id: "130", name: "Klassenzimmer", typ: "raum", stockwerk: 1, x: 42.8, y: 93.2 },
     { id: "131", name: "Klassenzimmer", typ: "raum", stockwerk: 1, x: 45.2, y: 101.6 },
-    { id: "133/134", name: "WC Schülerinnen", kurz: "WC", typ: "raum", kategorie: "wc", stockwerk: 1, x: 47.2, y: 105 },
     { id: "T_SW_1", name: "Treppe Südwest (am Haupteingang)", typ: "treppe", stockwerk: 1, x: 47.2, y: 114.8 },
     { id: "A_1", name: "Aufzug (am Turm)", typ: "aufzug", stockwerk: 1, x: 46.8, y: 109 },
     { id: "T_T_1", name: "Treppenhaus Südost (meist Lehrer)", typ: "treppe", stockwerk: 1, x: 68.6, y: 139, gesperrt: true,
@@ -668,11 +666,11 @@ const GEBAEUDE = {
     { id: "N3a", name: "Wegpunkt", typ: "flur", stockwerk: 3, x: 34.5, y: 41.5 },
     { id: "N3b", name: "Wegpunkt", typ: "flur", stockwerk: 3, x: 35.0, y: 37.5 },
     { id: "N3c", name: "Wegpunkt", typ: "flur", stockwerk: 3, x: 35.0, y: 34.0 },
-    { id: "K3_T", name: "Wegpunkt", typ: "flur", stockwerk: 3, x: 51.4, y: 124.0 },
+    { id: "K3_T", name: "Wegpunkt", typ: "flur", stockwerk: 3, x: 53.4, y: 123.8 },   // Weg wie Claudios blaue Linie (1.12.)
     { id: "K3_2", name: "Wegpunkt", typ: "flur", stockwerk: 3, x: 49.6, y: 120.9 },
-    { id: "K3_3", name: "Wegpunkt", typ: "flur", stockwerk: 3, x: 51.8, y: 125.5 },
-    { id: "K3_4", name: "Wegpunkt", typ: "flur", stockwerk: 3, x: 55.0, y: 130.0 },
-    { id: "K3_5", name: "Wegpunkt", typ: "flur", stockwerk: 3, x: 58.3, y: 134.0 },
+    { id: "K3_3", name: "Wegpunkt", typ: "flur", stockwerk: 3, x: 52.0, y: 124.6 },
+    { id: "K3_4", name: "Wegpunkt", typ: "flur", stockwerk: 3, x: 56.2, y: 130.0 },
+    { id: "K3_5", name: "Wegpunkt", typ: "flur", stockwerk: 3, x: 59.4, y: 134.0 },
     // Wegpunkte um Wände herum (tests/waende.js, automatisch neu gelegt)
     { id: "r_1_1", name: "Wegpunkt", typ: "flur", stockwerk: 1, x: 38.42, y: 95.78 },
     { id: "r_1_2", name: "Wegpunkt", typ: "flur", stockwerk: 1, x: 35.12, y: 86.62 },
@@ -774,7 +772,6 @@ const GEBAEUDE = {
     { von: "w_F_W7_W6_1", nach: "036", laenge: 4 },
     { von: "F_W7", nach: "w_F_W7_WC_B_1", laenge: 4 },
     { von: "w_F_W7_WC_B_1", nach: "x_2", laenge: 2 },
-    { von: "x_2", nach: "038", laenge: 4 },
     { von: "w_F_W7_A_W_2", nach: "x_2", laenge: 1 },
     { von: "F_W7", nach: "w_F_W7_F_SW_1", laenge: 12 },
     { von: "w_F_W7_F_SW_1", nach: "F_SW", laenge: 3 },
@@ -941,7 +938,6 @@ const GEBAEUDE = {
     { von: "w_F_W7_W6_1_1", nach: "131", laenge: 4 },
     { von: "F_W7_1", nach: "w_F_W7_WC_B_1_1", laenge: 3.3 },
     { von: "w_F_W7_WC_B_1_1", nach: "x_2_1", laenge: 2 },
-    { von: "x_2_1", nach: "133/134", laenge: 4 },
     { von: "w_F_W7_A_W_2_1", nach: "x_2_1", laenge: 1 },
     { von: "F_W7_1", nach: "w_F_W7_F_SW_1_1", laenge: 12 },
     { von: "w_F_W7_F_SW_1_1", nach: "F_SW_1", laenge: 3 },
@@ -1787,15 +1783,15 @@ const GEBAEUDE = {
     { von: "N3c", nach: "316", laenge: 8 },
     { von: "N3c", nach: "317", laenge: 8 },
     { von: "F3_T", nach: "K3_2", laenge: 6 },
-    { von: "K3_2", nach: "K3_T", laenge: 4, stufen: true },  // Stufen zwischen Turm und Flur 01
+    { von: "K3_2", nach: "K3_T", laenge: 5, stufen: true },  // Stufen zwischen Turm und Flur 01
     { von: "K3_T", nach: "K3_3", laenge: 2 },
-    { von: "K3_3", nach: "K3_4", laenge: 6 },
+    { von: "K3_3", nach: "K3_4", laenge: 7 },
     { von: "K3_4", nach: "K3_5", laenge: 6 },
     { von: "K3_T", nach: "T_SW_3", laenge: 3 },
     { von: "307", nach: "T308", laenge: 4 },  // 308 (Elternbeirat): Tür zum Klassenzimmer 307
     { von: "T308", nach: "308", laenge: 3 },
     { von: "K3_3", nach: "307", laenge: 7 },
-    { von: "K3_4", nach: "306", laenge: 5 },
+    { von: "K3_5", nach: "306", laenge: 9 },   // Tür am Ende der Flurwand (Claudios Zeichnung)
     { von: "K3_5", nach: "305", laenge: 6 },
     { von: "w_F_W1_W1_1_U", nach: "w_F_W1_W1_2_U", laenge: 2.3 },
     { von: "w_F_W1_W1_2_U", nach: "U36", laenge: 3 },
