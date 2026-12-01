@@ -92,6 +92,7 @@ const GEBAEUDE = {
     { nummer: -1, name: "Untergeschoss", kurz: "UG",
       plan: "ug", planX: 18, planY: 18, planBreite: 74, planHoehe: 132, beschriften: true,
       sperrflaechen: [   // Claudios Zeichnung 1.12.: grau schraffiert = kein Zutritt
+        [[66.77,135.84],[68.57,135.84],[69.35,136.51],[69.8,136.4],[69.69,136.96],[70.47,137.91],[70.75,137.8],[70.81,139.2],[70.36,139.93],[69.41,140.21],[67.89,140.04],[68.01,139.65],[66.6,137.91]],  // Treppenhaus Südost (Claudio 1.12.: gesperrt)
         [[60.83,117.9],[61.84,117.9],[65.26,121.88],[65.26,122.95],[62.79,125.13],[65.03,127.93],[65.03,128.94],[60.89,132.53],[59.77,132.59],[53.43,125.13],[53.43,124.12],[59.71,118.85],[59.99,118.24]],
         [[58.48,114.65],[59.54,114.65],[60.83,116.44],[60.83,117.51],[60.21,118.01],[60.21,118.46],[59.32,118.74],[54.22,123.28],[53.49,123.67],[52.42,123.67],[50.18,120.42],[49.95,118.97],[52.76,117.12],[55.22,115.94],[56.4,116.05]],
         [[45.47,122.78],[47.21,122.83],[47.38,125.36],[43.23,127.82],[42.22,127.82],[41.27,126.48],[41.27,125.41]],
@@ -542,7 +543,7 @@ const GEBAEUDE = {
     { id: "TECHNIK_ERW_W", name: "Technik", kurz: "Technik", typ: "raum", stockwerk: -1, x: 65.8, y: 29.0, gesperrt: true, flaeche: [[62.43, 28.13], [67.89, 28.16], [67.87, 30.68], [62.41, 30.65]] },
     { id: "TECHNIK_ERW_O", name: "Technik", kurz: "Technik", typ: "raum", stockwerk: -1, x: 70.8, y: 29.0, gesperrt: true, flaeche: [[68.32, 28.15], [73.7, 28.15], [73.7, 30.95], [68.32, 30.95]] },
     { id: "T_SW_U", name: "Treppe Südwest (am Haupteingang)", typ: "treppe", stockwerk: -1, x: 48.0, y: 113.0 },
-    { id: "T_T_U", name: "Treppenhaus Südost (meist Lehrer)", typ: "treppe", stockwerk: -1, x: 68.0, y: 140.0 },
+    { id: "T_T_U", name: "Treppenhaus Südost (meist Lehrer)", typ: "treppe", stockwerk: -1, x: 68.0, y: 140.0, gesperrt: true },
     { id: "U03", name: "Archiv", typ: "raum", stockwerk: -1, x: 54.5, y: 119.6, gesperrt: true, flaeche: [[57.97, 119.74], [53.41, 123.94], [50.42, 120.69], [54.98, 116.49]] },
     { id: "U04", name: "Lagerraum", typ: "raum", stockwerk: -1, x: 59.7, y: 116.5, gesperrt: true, flaeche: [[62.2, 116.52], [59.5, 118.85], [58.3, 117.46], [61.0, 115.13]] },
     { id: "U05", name: "Heizungsanlage / Hebeanlage", typ: "raum", stockwerk: -1, x: 58.4, y: 123.6, gesperrt: true, flaeche: [[59.83, 132.47], [53.44, 124.23], [59.18, 119.77], [65.58, 128.0]] },
@@ -599,6 +600,7 @@ const GEBAEUDE = {
     { id: "UN_E2", name: "Wegpunkt", typ: "flur", stockwerk: -1, x: 41.0, y: 32.6 },
     { id: "UN_E3", name: "Wegpunkt", typ: "flur", stockwerk: -1, x: 47.0, y: 32.6 },
     { id: "UN_E4", name: "Wegpunkt", typ: "flur", stockwerk: -1, x: 49.8, y: 28.55 },
+    { id: "A_UN", name: "Aufzug (nur über die kleine Treppe)", typ: "aufzug", stockwerk: -1, x: 49.1, y: 30.0 },
     { id: "UN_E5", name: "Wegpunkt", typ: "flur", stockwerk: -1, x: 54.0, y: 28.8 },
     { id: "UE_1", name: "Wegpunkt", typ: "flur", stockwerk: -1, x: 57.5, y: 29.2 },
     { id: "UE_2", name: "Wegpunkt", typ: "flur", stockwerk: -1, x: 62.5, y: 31.3 },
@@ -1940,7 +1942,7 @@ const GEBAEUDE = {
     // T_T_1 <-> T_T_2 entfernt: das Treppenhaus Südost im 2. OG ist für Besucher gesperrt (Claudio, 28.11.2026)
     { von: "T_NW_U", nach: "T_NW", laenge: 12 },
     { von: "T_SW_U", nach: "T_SW", laenge: 12 },
-    { von: "T_T_U", nach: "T_T", laenge: 12 },
+    // T_T_U – T_T entfernt: Treppenhaus Südost auch im UG gesperrt (Claudio 1.12.)
     { von: "MINT_TW_U", nach: "MINT_TW", laenge: 12 },
     { von: "MINT_TO_U", nach: "MINT_TO", laenge: 12 },
     { von: "MINT_A_U", nach: "MINT_A", laenge: 35 },
@@ -1998,7 +2000,8 @@ const GEBAEUDE = {
     { von: "US_A", nach: "r_U_4", laenge: 3 },
     { von: "r_U_4", nach: "T_SW_U", laenge: 2.6 },
     { von: "UN_E3", nach: "r_U_5", laenge: 2.4 },
-    { von: "r_U_5", nach: "r_U_6", laenge: 3.3 },
+    { von: "r_U_5", nach: "A_UN", laenge: 1.8 },   // kleiner Aufzug neben der Treppe (Claudio 1.12.)
+    { von: "A_UN", nach: "r_U_6", laenge: 1.6 },
     { von: "r_U_6", nach: "UN_E4", laenge: 0.2 },
     { von: "UN_E5", nach: "r_U_7", laenge: 0.4 },
     { von: "r_U_7", nach: "r_U_8", laenge: 0.1 },
