@@ -203,6 +203,7 @@ const GEBAEUDE = {
     { id: "121", name: "Physik-Fachlehrsaal 1", typ: "raum", stockwerk: 1, x: 28, y: 29.6 },
     { id: "122", name: "Physiksammlung", typ: "raum", stockwerk: 1, x: 42, y: 29.6 },
     { id: "120", name: "Physik-Fachlehrsaal 3", typ: "raum", stockwerk: 1, x: 24.4, y: 36.8 },
+    { id: "119", name: "Raum 119", typ: "raum", stockwerk: 1, x: 24.4, y: 43.9 },   // Claudio 1.12. (Foto)
     { id: "123", name: "Physik-Fachlehrsaal 2", typ: "raum", stockwerk: 1, x: 41.6, y: 37.2 },
     { id: "124", name: "Klassenzimmer", typ: "raum", stockwerk: 1, x: 34.8, y: 50.4 },
     { id: "127", name: "Klassenzimmer", typ: "raum", stockwerk: 1, x: 35.6, y: 64 },
@@ -658,6 +659,7 @@ const GEBAEUDE = {
     { id: "318", name: "Klassenzimmer", typ: "raum", stockwerk: 3, x: 42.8, y: 37.2 },
     { id: "T_SW_3", name: "Treppe Südwest (am Haupteingang)", typ: "treppe", stockwerk: 3, x: 52.6, y: 121.8 },
     { id: "307", name: "Klassenzimmer", typ: "raum", stockwerk: 3, x: 45.7, y: 125.5 },
+    { id: "303", name: "Raum 303", typ: "raum", stockwerk: 3, x: 58.3, y: 126.0 },   // Claudio 1.12. (Foto)
     { id: "308", name: "Elternbeirat", typ: "raum", stockwerk: 3, x: 42.6, y: 120.9, gesperrt: true,
       flaeche: [[38.89, 120.2], [43.54, 117.66], [45.71, 121.51], [41.35, 124.2]] },  // Claudio 30.11.: schraffiert = nicht betretbar
     { id: "T308", name: "Wegpunkt", typ: "flur", stockwerk: 3, x: 44.3, y: 122.3 },
@@ -1788,6 +1790,8 @@ const GEBAEUDE = {
     { von: "K3_3", nach: "K3_4", laenge: 7 },
     { von: "K3_4", nach: "K3_5", laenge: 6 },
     { von: "K3_T", nach: "T_SW_3", laenge: 3 },
+    { von: "K3_T", nach: "303", laenge: 6 },
+    { von: "w_F_NW_F_W1_1_1", nach: "119", laenge: 6 },
     { von: "307", nach: "T308", laenge: 4 },  // 308 (Elternbeirat): Tür zum Klassenzimmer 307
     { von: "T308", nach: "308", laenge: 3 },
     { von: "K3_3", nach: "307", laenge: 7 },
