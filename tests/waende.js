@@ -58,7 +58,7 @@ function wandSvg(info, plan, extra) {
   const w = info.planBreite * PX_PRO_M, h = info.planHoehe * PX_PRO_M;
   return '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="' +
     info.planX + " " + info.planY + " " + info.planBreite + " " + info.planHoehe + '">' +
-    "<style>.plan-hell{fill:" + (extra ? "#eee" : "none") + "}.plan-mittel{fill:" + (extra ? "#ccc" : "none") + "}.plan-dunkel{fill:#000}</style>" +
+    "<style>svg{--plan-dunkel:#000;--plan-mittel:" + (extra ? "#ccc" : "transparent") + "}.plan-hell{fill:" + (extra ? "#eee" : "none") + "}.plan-mittel{fill:" + (extra ? "#ccc" : "none") + "}.plan-dunkel{fill:#000}</style>" +
     '<rect x="-1000" y="-1000" width="3000" height="3000" fill="#fff"/>' +
     '<g transform="translate(' + info.planX + " " + info.planY + ") scale(" + (info.planBreite / plan.breite) + " " + (info.planHoehe / plan.hoehe) + ')">' +
     plan.inhalt + "</g>" + (extra || "") + "</svg>";
