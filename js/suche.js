@@ -39,6 +39,39 @@ const SYNONYME = [
   { name: /pausenhof/, woerter: "hof draussen" }
 ];
 
+// Lehrkräfte (aus data.js, LEHRKRAEFTE) als zusätzliche Suchtreffer:
+// "Huber" oder "029" → Eintrag "Huber, Johannes – Raum 029", der zum Raum führt.
+const STOCK_NAMEN = { 0: "EG", 1: "1. OG", 2: "2. OG", 3: "3. OG" };
+let lehrerCache = null;
+function lehrerKnoten(daten) {
+  if (lehrerCache) return lehrerCache;
+  lehrerCache = [];
+  if (typeof LEHRKRAEFTE === "undefined") return lehrerCache;
+  LEHRKRAEFTE.forEach(function (e) {
+    const name = e[0], raum = e[1];
+    if (raum === "abwesend") {
+      lehrerCache.push({ typ: "lehrer", abwesend: true, name: name + " – heute abwesend", stockwerk: 0 });
+      return;
+    }
+    let zielId = raum, text = name + " – Raum " + raum;
+    if (raum === "AULA") { zielId = "007"; text = name + " – Aula / Mensa"; }
+    else if (/E$/.test(raum) && !findeKnotenOderNull(daten, raum)) {
+      zielId = "MINT_TW";
+      text = name + " – Raum " + raum + " (MINT-Gebäude, " + (STOCK_NAMEN[raum.charAt(0)] || "") + ")";
+    }
+    else if (raum === "U10.2") zielId = "U10";
+    const ziel = findeKnotenOderNull(daten, zielId);
+    if (!ziel) return; // Raum (noch) nicht im Plan
+    lehrerCache.push({ id: ziel.id, typ: "lehrer", name: text,
+      stockwerk: zielId === "MINT_TW" ? Number(raum.charAt(0)) : ziel.stockwerk,
+      gesperrt: false, suchwoerter: raum + " " + ziel.id });
+  });
+  return lehrerCache;
+}
+function findeKnotenOderNull(daten, id) {
+  return daten.knoten.find(function (k) { return k.id === id; }) || null;
+}
+
 // Text vereinfachen (siehe oben, Schritt 1)
 function vereinfache(text) {
   return String(text).toLowerCase()
@@ -60,7 +93,7 @@ function bereiteSuchtextVor(text) {
 // Alle Wörter, unter denen ein Knoten gefunden wird (vereinfacht)
 function suchText(k) {
   const name = vereinfache(k.name);
-  let text = vereinfache(k.id) + " " + name + " " + vereinfache(k.suchwoerter || "");
+  let text = vereinfache(k.id || "") + " " + name + " " + vereinfache(k.suchwoerter || "");
   SYNONYME.forEach(function (s) { if (s.name.test(name)) text += " " + s.woerter; });
   return text;
 }
@@ -114,9 +147,9 @@ function sucheKnoten(daten, text, mitKategorien) {
   const kompakt = t.replace(/ /g, "");
   const woerter = t.split(" ");
 
-  const kandidaten = (mitKategorien ? kategorieKnoten(daten) : []).concat(daten.knoten)
+  const kandidaten = (mitKategorien ? kategorieKnoten(daten) : []).concat(daten.knoten, lehrerKnoten(daten))
     .filter(function (k) { return k.typ !== "flur"; })
-    .map(function (k) { return { k: k, text: suchText(k), id: vereinfache(k.id).replace(/ /g, "") }; });
+    .map(function (k) { return { k: k, text: suchText(k), id: k.typ === "lehrer" ? "" : vereinfache(k.id).replace(/ /g, "") }; });
 
   function passtGenau(c) {
     if (c.text.replace(/ /g, "").indexOf(kompakt) !== -1) return true;
@@ -202,6 +235,15 @@ function richteSucheEin(daten, input, liste, mitKategorien, beiWahl) {
   }
 
   function waehle(knoten) {
+    if (knoten.abwesend) return; // Lehrkraft heute nicht da
+    if (knoten.typ === "lehrer") { // zum Raum der Lehrkraft
+      const raum = daten.knoten.find(function (k) { return k.id === knoten.id; });
+      setzeEingabe(input, raum);
+      input.value = knoten.name;
+      schliesse();
+      if (beiWahl) beiWahl(raum);
+      return;
+    }
     setzeEingabe(input, knoten);
     schliesse();
     if (beiWahl) beiWahl(knoten);
@@ -235,7 +277,7 @@ function richteSucheEin(daten, input, liste, mitKategorien, beiWahl) {
 
       const stock = document.createElement("span");
       stock.className = "vorschlag-stock";
-      stock.textContent = k.typ === "kategorie" ? "automatisch" :
+      stock.textContent = k.typ === "kategorie" ? "automatisch" : k.abwesend ? "" :
         findeStockwerk(daten, k.stockwerk).kurz + (k.gesperrt ? " · kein Zutritt" : "");
       li.appendChild(stock);
 
