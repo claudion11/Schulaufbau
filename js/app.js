@@ -117,9 +117,9 @@ function zoomAufRoute(nummer) {
   // Mindestens 30 x 30 m zeigen, damit man bei kurzen Wegen die Umgebung sieht
   const mx = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2;
   const my = (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2;
-  const halbB = Math.max(15, (Math.max.apply(null, xs) - Math.min.apply(null, xs)) / 2);
-  const halbH = Math.max(15, (Math.max.apply(null, ys) - Math.min.apply(null, ys)) / 2);
-  zoomAufBereich(mx - halbB, my - halbH, mx + halbB, my + halbH, 8);
+  const halbB = Math.max(10, (Math.max.apply(null, xs) - Math.min.apply(null, xs)) / 2);
+  const halbH = Math.max(10, (Math.max.apply(null, ys) - Math.min.apply(null, ys)) / 2);
+  zoomAufBereich(mx - halbB, my - halbH, mx + halbB, my + halbH, 4);
 }
 
 // Schreibt die Textanleitung. Antippen eines Schritts zeigt sein Stockwerk.
@@ -180,9 +180,9 @@ function zeigeSchritt(schritt, li) {
   const ys = b.map(function (k) { return k.y; });
   const mx = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2;
   const my = (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2;
-  const halbB = Math.max(4, (Math.max.apply(null, xs) - Math.min.apply(null, xs)) / 2);
-  const halbH = Math.max(4, (Math.max.apply(null, ys) - Math.min.apply(null, ys)) / 2);
-  zoomAufBereich(mx - halbB, my - halbH, mx + halbB, my + halbH, 2);
+  const halbB = Math.max(3, (Math.max.apply(null, xs) - Math.min.apply(null, xs)) / 2);
+  const halbH = Math.max(3, (Math.max.apply(null, ys) - Math.min.apply(null, ys)) / 2);
+  zoomAufBereich(mx - halbB, my - halbH, mx + halbB, my + halbH, 1.5);
 
   const rahmen = document.querySelector(".plan-rahmen").getBoundingClientRect();
   if (rahmen.top < 0 || rahmen.bottom > window.innerHeight) {
