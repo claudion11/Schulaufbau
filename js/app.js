@@ -615,7 +615,16 @@ else berechneRoute();
 // auch ohne Internet (z. B. bei schlechtem WLAN im Schulhaus).
 // Das geht nur über http(s), nicht beim Öffnen per Doppelklick (file://).
 if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
-  navigator.serviceWorker.register("sw.js").then(function () {
+  // Übernimmt eine neue Version (neues sw.js), Seite einmal neu laden,
+  // damit sofort die neuen Dateien zu sehen sind.
+  const hatteAlten = !!navigator.serviceWorker.controller;
+  let neuGeladen = false;
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    if (!hatteAlten || neuGeladen) return;
+    neuGeladen = true;
+    location.reload();
+  });
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function () {
     return navigator.serviceWorker.ready;
   }).then(function () {
     document.getElementById("offline-hinweis").hidden = false;

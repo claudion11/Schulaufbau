@@ -2002,6 +2002,7 @@ const GEBAEUDE = {
     { von: "UN_E3", nach: "r_U_5", laenge: 2.4 },
     { von: "r_U_5", nach: "A_UN", laenge: 1.8 },   // kleiner Aufzug neben der Treppe (Claudio 1.12.)
     { von: "A_UN", nach: "r_U_6", laenge: 1.6 },
+    { von: "r_U_5", nach: "r_U_6", laenge: 3.3, stufen: true },     // die kleine Treppe daneben (ohne Barrierefrei)
     { von: "r_U_6", nach: "UN_E4", laenge: 0.2 },
     { von: "UN_E5", nach: "r_U_7", laenge: 0.4 },
     { von: "r_U_7", nach: "r_U_8", laenge: 0.1 },

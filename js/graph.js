@@ -53,11 +53,16 @@ function luftlinie(a, b) {
 
 // Darf diese Kante benutzt werden?
 // optionen.barrierefrei = true → keine Treppen und keine Kanten mit Stufen
+// sonst (normal)            → kein Aufzug fahren (Claudio 1.12.: Aufzug nur
+//                             für die barrierefreie Route). Eine Fahrt ist eine
+//                             Kante von Aufzug zu Aufzug.
 function kanteErlaubt(daten, kante, optionen) {
-  if (!optionen || !optionen.barrierefrei) return true;
-  if (kante.stufen) return false;
   const a = findeKnoten(daten, kante.von);
   const b = findeKnoten(daten, kante.nach);
+  if (!optionen || !optionen.barrierefrei) {
+    return !(a.typ === "aufzug" && b.typ === "aufzug");
+  }
+  if (kante.stufen) return false;
   return a.typ !== "treppe" && b.typ !== "treppe";
 }
 
