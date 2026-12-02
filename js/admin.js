@@ -11,8 +11,8 @@
 //                Paare prüfen, Zahlen zu den Daten.
 //   Einstellungen  Adresse der App für die QR-Codes, Algorithmus,
 //                Vergleich Dijkstra/A*, Graph im Plan.
-// Kein Passwort: Der Admin ändert nichts für andere Geräte (nur dieser
-// Browser), deshalb ist das ungefährlich.
+// Zugang nur mit Passwort, das Gerät wird gemerkt (zugang.js). Der Admin
+// ändert ohnehin nichts für andere Geräte (nur dieser Browser).
 // =====================================================================
 
 // ----- Reiter -----

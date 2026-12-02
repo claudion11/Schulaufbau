@@ -10,7 +10,15 @@ http(s), siehe „Offline“ unten).
 
 Oben rechts schaltet man zwischen **Besucher** und **Admin** um. Die App merkt sich die
 Wahl. Wer über einen QR-Code (`?ziel=…`) kommt, landet immer bei den Besuchern.
-Ein Link mit `#admin` am Ende öffnet gleich den Admin.
+
+**Admin nur mit Passwort:** Besucher sehen den Umschalter gar nicht. Freischalten geht über
+einen Link mit `#admin` am Ende oder 5× schnell aufs Logo tippen, dann das Passwort eingeben.
+Das Gerät wird gemerkt (bis „Auf diesem Gerät abmelden“ unter Admin → Einstellungen).
+Im Code steht nur ein Fingerabdruck des Passworts (`js/zugang.js`), nicht das Passwort selbst.
+Neues Passwort: Fingerabdruck ausrechnen und in `js/zugang.js` eintragen, z. B. mit
+`python3 -c "import hashlib,sys;print(hashlib.pbkdf2_hmac('sha256',sys.argv[1].encode(),bytes.fromhex('SALZ'),200000).hex())" 'NEUES-PASSWORT'`
+(SALZ = `ADMIN_SALZ` aus der Datei). Grenze: Ohne Server ist das ein Türschloss, kein Tresor –
+wer programmieren kann, kommt trotzdem rein. Der Admin ändert aber nur etwas auf dem eigenen Gerät.
 
 ### Besucher (Handy zuerst)
 
