@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------
 // Rechnet nichts aus, sondern kümmert sich nur ums Aussehen:
 //   - Umschalter oben: Besucher <-> Admin (merkt sich die Wahl, Link mit
-//     #admin öffnet gleich den Admin)
+//     #admin öffnet gleich den Admin). Admin nur mit Passwort, siehe zugang.js
 //   - Handy: das "Blatt" unten ist klein (Zusammenfassung + Schritt-Leiste)
 //     oder groß (alle Schritte). Griff antippen oder hochziehen.
 //   - Handy: steht eine Route da, schrumpft die Suche auf eine Zeile
@@ -33,6 +33,11 @@ function aktuellerModus() {
 }
 
 function setzeModus(modus, merken) {
+  // Admin nur auf freigeschalteten Geräten (zugang.js), sonst erst Passwort
+  if (modus === "admin" && !zugangAnzeigen()) {
+    zeigeLogin(function () { setzeModus("admin", merken); });
+    return;
+  }
   document.body.dataset.modus = modus;
   document.querySelectorAll("[data-nur]").forEach(function (el) {
     el.hidden = el.dataset.nur !== modus;
@@ -159,10 +164,17 @@ vergleichAnzeigen();
 (function () {
   let modus = "besucher";
   const mitZiel = new URLSearchParams(location.search).has("ziel");
+  const frei = zugangAnzeigen();
   if (location.hash === "#admin") modus = "admin";
   else if (!mitZiel) {
     try { if (localStorage.getItem(MODUS_SCHLUESSEL) === "admin") modus = "admin"; } catch (fehler) { /* egal */ }
   }
-  setzeModus(modus, false);
+  // Nicht freigeschaltet: Besucher. Nur bei #admin gleich nach dem Passwort fragen.
+  if (modus === "admin" && !frei) {
+    setzeModus("besucher", false);
+    if (location.hash === "#admin") setzeModus("admin", true);
+  } else {
+    setzeModus(modus, false);
+  }
   oberflaecheNeu();
 })();
