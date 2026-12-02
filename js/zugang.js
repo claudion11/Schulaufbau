@@ -22,8 +22,8 @@
 // ADMIN_FINGERABDRUCK ersetzen. Dann sind alle Geräte abgemeldet.
 // =====================================================================
 
-const ADMIN_SALZ = "ee09ed5f8017b27b7f54ad1a4c5e24f6";
-const ADMIN_FINGERABDRUCK = "a7f59e108b3a8271dfcf5ef415fd375a8e095b7fb038200244690417d859d6fb";
+const ADMIN_SALZ = "895825390fddbac4e31888520897fdbc";
+const ADMIN_FINGERABDRUCK = "b9fe25d654c960578caa9e03e166544a4b3123a8f708d10b5d6a959a1cf8d559";
 const ADMIN_RUNDEN = 200000;
 const ZUGANG_SCHLUESSEL = "schulnavi-admin-geraet";
 let adminSitzung = false;   // freigeschaltet, aber Speichern ging nicht
