@@ -3,7 +3,76 @@
 Navigations-Webapp für das Schulgebäude. Reines HTML, CSS und JavaScript,
 ohne Server, ohne Datenbank, ohne Build-Schritt.
 
-**Starten:** `index.html` per Doppelklick im Browser öffnen.
+**Starten:** `index.html` per Doppelklick im Browser öffnen (offline-Speicher klappt nur über
+http(s), siehe „Offline“ unten).
+
+## Zwei Ansichten: Besucher und Admin
+
+Oben rechts schaltet man zwischen **Besucher** und **Admin** um. Die App merkt sich die
+Wahl. Wer über einen QR-Code (`?ziel=…`) kommt, landet immer bei den Besuchern.
+
+**Admin nur mit Passwort:** Besucher sehen den Umschalter gar nicht. Freischalten geht über
+einen Link mit `#admin` am Ende oder 5× schnell aufs Logo tippen, dann das Passwort eingeben.
+Das Gerät wird gemerkt (bis „Auf diesem Gerät abmelden“ unter Admin → Einstellungen).
+Im Code steht nur ein Fingerabdruck des Passworts (`js/zugang.js`), nicht das Passwort selbst.
+Neues Passwort: Fingerabdruck ausrechnen und in `js/zugang.js` eintragen, z. B. mit
+`python3 -c "import hashlib,sys;print(hashlib.pbkdf2_hmac('sha256',sys.argv[1].encode(),bytes.fromhex('SALZ'),200000).hex())" 'NEUES-PASSWORT'`
+(SALZ = `ADMIN_SALZ` aus der Datei). Grenze: Ohne Server ist das ein Türschloss, kein Tresor –
+wer programmieren kann, kommt trotzdem rein. Der Admin ändert aber nur etwas auf dem eigenen Gerät.
+
+### Besucher (Handy zuerst)
+
+1. **Start** und **Ziel** eintippen – Raumnummer oder Name. Es geht alles: „215“, „R 215“,
+   „U 29“, „Mensa“, „Kunstsaal“, „Lift“, „Direktor“. **Tippfehler sind erlaubt**
+   („mesna“, „fysik“, „teater“).
+2. Steht die Route da, schrumpft die Suche am Handy auf eine Zeile „Start → Ziel“
+   (antippen = ändern). Der Plan bekommt so den meisten Platz.
+3. Unten steht ein **Blatt**: Weg in Metern, Minuten und welche Stockwerke vorkommen.
+   **▶** führt Schritt für Schritt, der Plan zoomt auf jedes Wegstück und wechselt bei
+   Treppe oder Aufzug von selbst das Stockwerk. Griff hochziehen oder antippen = alle Schritte.
+4. **In den Plan tippen**: Der Raum wird das Ziel und die Route kommt sofort. Gibt es zu dem
+   Ort einen Text oder ein Foto (Tag der offenen Tür), erscheint erst eine Vorschau-Karte.
+5. Schnellwahl: **Nächstes WC**, **Barrierefrei** (Rollstuhl-Symbol), **Was ist wo?**, **Ziel/Start im Plan**,
+   **⇅** tauscht Start und Ziel.
+
+### Admin
+
+- **QR-Code** (Elternsprechtag): Ziel eintippen, Vorschlag antippen – schon steht ein großer
+  QR-Code auf dem Bildschirm. Besucher scannen ihn und haben Start und Ziel fertig auf dem
+  Handy. „Vollbild“ macht ihn bildschirmfüllend, „Zuletzt gezeigt“ holt frühere Ziele mit
+  einem Tipp zurück. Start ist der Haupteingang (änderbar), „Barrierefrei“ macht eine Route ohne Treppen.
+- **Orte**: Name, Plan-Beschriftung, Beschreibung, Text für den Tag der offenen Tür, Foto,
+  „kein Zutritt“ und „rollstuhlgerecht“ ändern. Das gilt sofort, aber **nur in diesem Browser**.
+  Damit es alle sehen: **Exportieren** und die Werte in `js/data.js` eintragen.
+- **Test**: Jede Route einzeln auf dem Plan ansehen – Start wählen, Ziele filtern (Stockwerk,
+  Name, nur Auffälligkeiten, barrierefrei), mit ◀ ▶ blättern oder „Abspielen“. Darunter
+  „Alle Paare prüfen“ (alle 18.090 Routen im Browser) und Zahlen zu den Daten.
+- **Einstellungen**: **Adresse der App** (die steckt im QR-Code – muss die echte
+  GitHub-Pages-Adresse sein!), Algorithmus (Auto/Dijkstra/A*), Vergleich Dijkstra/A* bei der
+  Route anzeigen, Graph im Plan.
+
+Der Admin hat kein Passwort: Er ändert nichts für andere Geräte, nur im eigenen Browser.
+
+| Handy (390 px) | Desktop |
+|---|---|
+| ![Route am Handy](docs/screenshots/handy-route.png) | ![Route am Desktop](docs/screenshots/desktop-route.png) |
+
+![Admin: QR-Code am Empfang](docs/screenshots/admin-qr.png)
+
+## Testen
+
+- `node tests/alle-routen.js` – rechnet **alle 18.090 Routen** zwischen allen Orten mit
+  Dijkstra und A* (ca. 3 Min.). Prüft: Gibt es immer einen Weg? Gleiche Länge bei beiden?
+  Klappt die Textanleitung? Zeigt außerdem, welche Ziele ohne Treppe nicht erreichbar sind.
+- `node tests/browser.js` – Gesamtcheck über die Oberfläche im echten Browser (Playwright).
+- `node tests/suche.js` – zeigt, was die Suche bei typischen Eingaben und Tippfehlern findet
+  (eigene Wörter: `node tests/suche.js mesna "R 215"`).
+- Im Browser: `python3 -m http.server`, dann `http://localhost:8000` öffnen.
+
+Stand 27.11.2026: alle Routen gefunden, Dijkstra = A* überall, keine Fehler in der Konsole,
+Handy und Desktop ohne seitliches Scrollen, offline (Flugmodus) funktioniert die Route weiter.
+Ohne Treppen nicht erreichbar sind nur die Räume 305–308 im 3. OG (Stufen am Turm); die App
+sagt das dann klar. 315–318 erreicht man mit dem Aufzug (seit 28.11.2026).
 
 ## Ordnerstruktur
 
@@ -13,15 +82,25 @@ css/style.css     Aussehen / Handy-Layout
 js/data.js        NUR Daten: Stockwerke, Knoten, Kanten (echtes EG, Entwurf)
 js/testdaten.js   Erfundene Testdaten (EG + 1. Stock) zum Ausprobieren
 plaene/           Grundrisse als Vektorgrafik in .js-Dateien (bleiben beim Zoomen scharf)
+tests/            Prüfprogramme für Routen und Suche (mit Node starten)
+docs/screenshots/ Bilder für diese Anleitung
 js/graph.js       Hilfsfunktionen: Nachbarliste, Datenprüfung
 js/dijkstra.js    Dijkstra-Algorithmus
 js/astar.js       A*-Algorithmus (Luftlinie als Heuristik)
 js/plan.js        SVG-Grundriss + Route
 js/zoom.js        Zoomen und Verschieben des Plans
-js/suche.js       Suche mit Autovervollständigung
+js/suche.js       Suche mit Autovervollständigung (verzeiht Tippfehler)
 js/anleitung.js   Textbeschreibung der Route
 js/app.js         Verbindet alles mit der Oberfläche
+js/oberflaeche.js Umschalter Besucher/Admin, Blatt unten, Kurzzeile der Suche
+js/admin.js       Admin: QR-Code, Orte, Prüfung, Einstellungen
+js/aenderungen.js Änderungen aus dem Admin (Browser-Speicher) über data.js legen
+js/qrcode.js      Fremde Bibliothek für QR-Codes (MIT-Lizenz, nicht ändern)
+tools/artefakt.js Packt alles in eine einzige HTML-Datei (zum Verschicken/Vorschau)
 ```
+
+Aussehen ändern: Alle Farben und Größen stehen oben in `css/style.css` als Variablen
+(z. B. `--akzent` für das Orange).
 
 ## Etappen
 
@@ -78,6 +157,18 @@ und `css/style.css`:
   „Mehr Kontrast“ werden sie undurchsichtig.
 - **„Bewegung reduzieren“** am Gerät: keine Animationen, sofort das Ergebnis.
 
+## Tests: alle Wege automatisch prüfen
+
+Im Ordner `tests/` (läuft mit Node, nicht im Browser der Besucher):
+
+- `node tests/wegtest.js` – alle Orte zu allen Orten (normal und barrierefrei): erreichbar?
+  Dijkstra = A*? keine „kehre um“-Anweisung? Treppen nur 1 Stockwerk, gleiche Treppe übereinander?
+- `node tests/waende.js bilder` – läuft eine Kante durch eine Wand? Malt jedes Stockwerk mit allen
+  Kanten (grün = frei, rot = durch die Wand). Braucht Playwright.
+- `node tests/browser.js bilder` – Gesamtcheck: über 2 000 Routen über die echte Oberfläche.
+
+Ergebnisse und offene Fragen: `tests/BEFUNDE.md`.
+
 ## Wegpunkte – Route in der Flurmitte
 
 Die Knoten in `data.js` (Räume, Flurpunkte) sind nur grob platziert. Damit
@@ -104,8 +195,8 @@ Die Textanleitung glättet Knicke unter 3 m (`GLAETTEN_M` in `anleitung.js`).
 
 ## Tablet und PC
 
-Ab 760 px Breite (z. B. iPad hoch und quer) stehen Bedienung und Schritte
-links, die Karte rechts daneben und bleibt beim Scrollen stehen.
+Ab 900 px Breite (z. B. iPad quer, Laptop am Empfang) stehen Suche und Schritte bzw.
+der Admin links, der Plan füllt rechts die ganze Höhe.
 
 ## Start und Ziel im Plan wählen
 
@@ -121,6 +212,9 @@ Als Wert steht die id aus `js/data.js`, für Kategorien mit `@` davor:
 - `index.html?start=E_HAUPT` – QR-Code am Haupteingang: Start ist schon richtig, man tippt nur das Ziel.
 - `index.html?start=E_HAUPT&ziel=215` – direkt die Route zum Kunstsaal.
 - `index.html?ziel=@wc` – nächstes WC.
+- `&bf=1` dazu – Route ohne Treppen.
+
+Am einfachsten macht man solche QR-Codes im **Admin → QR-Code**.
 
 Eine unbekannte id wird einfach ignoriert.
 

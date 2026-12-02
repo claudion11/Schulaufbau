@@ -97,6 +97,9 @@ function zeigeStockwerk(nummer, aufRouteZoomen) {
   Array.prototype.forEach.call(anleitungListe.children, function (li) {
     li.classList.toggle("aktiv", Number(li.dataset.stockwerk) === nummer);
   });
+
+  // Oberfläche (oberflaeche.js) nachziehen: Kurzzeile, Stockwerk-Kette ...
+  if (typeof oberflaecheNeu === "function") oberflaecheNeu();
 }
 
 // Zoomt auf den Teil der Route, der auf diesem Stockwerk liegt.
@@ -114,9 +117,9 @@ function zoomAufRoute(nummer) {
   // Mindestens 30 x 30 m zeigen, damit man bei kurzen Wegen die Umgebung sieht
   const mx = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2;
   const my = (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2;
-  const halbB = Math.max(15, (Math.max.apply(null, xs) - Math.min.apply(null, xs)) / 2);
-  const halbH = Math.max(15, (Math.max.apply(null, ys) - Math.min.apply(null, ys)) / 2);
-  zoomAufBereich(mx - halbB, my - halbH, mx + halbB, my + halbH, 8);
+  const halbB = Math.max(10, (Math.max.apply(null, xs) - Math.min.apply(null, xs)) / 2);
+  const halbH = Math.max(10, (Math.max.apply(null, ys) - Math.min.apply(null, ys)) / 2);
+  zoomAufBereich(mx - halbB, my - halbH, mx + halbB, my + halbH, 4);
 }
 
 // Schreibt die Textanleitung. Antippen eines Schritts zeigt sein Stockwerk.
@@ -128,7 +131,15 @@ function zeigeAnleitung(schritte) {
 
     const knopf = document.createElement("button");
     knopf.type = "button";
-    knopf.textContent = schritt.text;
+    const symbol = document.createElement("span");
+    symbol.className = "schritt-symbol";
+    symbol.setAttribute("aria-hidden", "true");
+    symbol.textContent = schrittSymbol(schritt.text, nr, schritte.length);
+    knopf.appendChild(symbol);
+    const text = document.createElement("span");
+    text.className = "schritt-text";
+    text.textContent = schritt.text;
+    knopf.appendChild(text);
     const stock = document.createElement("span");
     stock.className = "schritt-stock";
     stock.textContent = findeStockwerk(GEBAEUDE, schritt.stockwerk).kurz;
@@ -139,6 +150,20 @@ function zeigeAnleitung(schritte) {
     anleitungListe.appendChild(li);
   });
   naviNeu(schritte); // Leiste "Schritt für Schritt" (navi.js)
+}
+
+// Kleines Symbol vor jedem Schritt – aus dem Text der Anleitung erraten.
+// (Nur Deko: der Text sagt immer alles.)
+function schrittSymbol(text, nr, anzahl) {
+  const t = text.toLowerCase();
+  if (nr === 0) return "●";
+  if (nr === anzahl - 1 || /ziel erreicht/.test(t)) return "⚑";
+  if (/aufzug/.test(t)) return "⇅";
+  if (/treppe.*(oben|hoch|rauf)/.test(t)) return "↗";
+  if (/treppe.*(unten|runter|hinab)/.test(t)) return "↘";
+  if (/links/.test(t)) return "↰";
+  if (/rechts/.test(t)) return "↱";
+  return "↑";
 }
 
 // Ein Schritt wurde angetippt: Stockwerk zeigen und auf genau dieses
@@ -155,9 +180,9 @@ function zeigeSchritt(schritt, li) {
   const ys = b.map(function (k) { return k.y; });
   const mx = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2;
   const my = (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2;
-  const halbB = Math.max(4, (Math.max.apply(null, xs) - Math.min.apply(null, xs)) / 2);
-  const halbH = Math.max(4, (Math.max.apply(null, ys) - Math.min.apply(null, ys)) / 2);
-  zoomAufBereich(mx - halbB, my - halbH, mx + halbB, my + halbH, 2);
+  const halbB = Math.max(3, (Math.max.apply(null, xs) - Math.min.apply(null, xs)) / 2);
+  const halbH = Math.max(3, (Math.max.apply(null, ys) - Math.min.apply(null, ys)) / 2);
+  zoomAufBereich(mx - halbB, my - halbH, mx + halbB, my + halbH, 1.5);
 
   const rahmen = document.querySelector(".plan-rahmen").getBoundingClientRect();
   if (rahmen.top < 0 || rahmen.bottom > window.innerHeight) {
@@ -243,7 +268,7 @@ function berechneRoute() {
   aktuellerWeg = ergebnis.weg;
   // ca. 70 m pro Minute zu Fuß
   const minuten = Math.max(1, Math.round(ergebnis.laenge / 70));
-  zeigeMeldung(ergebnis.laenge + " m · ca. " + minuten + " Min. zu Fuß", "ok");
+  zeigeMeldung(Math.round(ergebnis.laenge) + " m · ca. " + minuten + " Min. zu Fuß", "ok");
   zeigeAnleitung(erstelleAnleitung(GEBAEUDE, ergebnis.weg));
   zeigeStockwerk(start.stockwerk, true); // Plan vom Start zeigen, auf Route zoomen
 
@@ -281,7 +306,7 @@ function berechneNaechstes(start, kategorie, optionen) {
   const ziel = findeKnoten(GEBAEUDE, ergebnis.weg[ergebnis.weg.length - 1]);
   aktuellerWeg = ergebnis.weg;
   const minuten = Math.max(1, Math.round(ergebnis.laenge / 70));
-  zeigeMeldung(kategorie.name + ": " + anzeigeName(ziel) + " · " + ergebnis.laenge +
+  zeigeMeldung(kategorie.name + ": " + anzeigeName(ziel) + " · " + Math.round(ergebnis.laenge) +
     " m · ca. " + minuten + " Min. zu Fuß", "ok");
 
   // Vergleich: Dijkstra braucht 1 Suche, A* eine pro passendem Ort
@@ -326,10 +351,12 @@ function zeigeVergleich(startId, zielId, optionen, algo) {
     vergleich.appendChild(info);
   }
 
-  if (d.laenge !== a.laenge) {
+  // Kanten haben auch Längen wie 2.3 m: beim Zusammenzählen entstehen
+  // winzige Rundungsfehler, deshalb mit etwas Spielraum vergleichen.
+  if (Math.abs(d.laenge - a.laenge) > 0.01) {
     const warnung = document.createElement("span");
     warnung.className = "warnung";
-    warnung.textContent = "Achtung: unterschiedliche Längen (" + d.laenge + " m / " + a.laenge +
+    warnung.textContent = "Achtung: unterschiedliche Längen (" + Math.round(d.laenge) + " m / " + Math.round(a.laenge) +
       " m). Prüfe in data.js, ob eine Kante kürzer als die Luftlinie ist.";
     vergleich.appendChild(warnung);
   }
@@ -415,18 +442,18 @@ function planWahlModus(modus) {
   startKnopf.setAttribute("aria-pressed", modus === "start" ? "true" : "false");
   zielKnopf.setAttribute("aria-pressed", modus === "ziel" ? "true" : "false");
   planSvg.classList.toggle("standort-modus", modus !== null);
+  const hinweis = document.getElementById("plan-hinweis");
+  hinweis.hidden = modus === null;
   if (modus === "start") {
-    zeigeMeldung("Tippe im Plan auf die Stelle, an der du gerade bist. " +
-      "Wähle vorher oben das richtige Stockwerk.", "ok");
+    hinweis.textContent = "Tippe auf die Stelle, an der du gerade bist. Stockwerk vorher oben wählen.";
   } else if (modus === "ziel") {
-    zeigeMeldung("Tippe im Plan auf den Raum, zu dem du willst. " +
-      "Wähle vorher oben das richtige Stockwerk.", "ok");
+    hinweis.textContent = "Tippe auf den Raum, zu dem du willst. Stockwerk vorher oben wählen.";
   }
 }
 function planWahlKnopf(knopf, modus) {
   knopf.addEventListener("click", function () {
     planWahlModus(planWahl === modus ? null : modus); // nochmal drücken = aus
-    if (planWahl) planSvg.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (planWahl && typeof blattKlein === "function") blattKlein(); // Plan frei machen
   });
 }
 planWahlKnopf(startKnopf, "start");
@@ -442,6 +469,15 @@ let vorschauOrt = null;
 const TYP_NAMEN = { raum: "Raum", treppe: "Treppe", aufzug: "Aufzug", eingang: "Eingang" };
 
 function zeigeZielInfo(ort) {
+  // Nichts über den Ort bekannt (kein Foto, keine Beschreibung, kein Stand)?
+  // Dann gibt es nichts zu zeigen – gleich die Route dorthin.
+  if (!(ort.foto || ort.info || ort.stand || ort.gesperrt)) {
+    schliesseZielInfo();
+    rundgangBeenden();
+    setzeEingabe(zielFeld, ort);
+    berechneRoute();
+    return;
+  }
   vorschauOrt = ort;
   const foto = document.getElementById("ziel-foto");
   if (ort.foto) {
@@ -475,6 +511,7 @@ function zeigeZielInfo(ort) {
   meldung.textContent = "";
   meldung.className = "meldung";
   zeigeStockwerk(ort.stockwerk, true);
+  if (typeof blattGross === "function") blattGross();
   zielInfo.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
@@ -537,6 +574,7 @@ richteSucheEin(GEBAEUDE, zielFeld, document.getElementById("ziel-liste"), true, 
 kategorieKnoten(GEBAEUDE).forEach(function (kategorie) {
   const knopf = document.createElement("button");
   knopf.type = "button";
+  knopf.className = "chip chip-ziel";
   knopf.textContent = kategorie.name;
   knopf.addEventListener("click", function () {
     setzeEingabe(zielFeld, kategorie);
@@ -544,7 +582,9 @@ kategorieKnoten(GEBAEUDE).forEach(function (kategorie) {
     rundgangBeenden();
     berechneRoute();
   });
-  document.getElementById("schnellziele").appendChild(knopf);
+  // ganz vorne in die Schnellwahl (vor "Barrierefrei")
+  const schnellziele = document.getElementById("schnellziele");
+  schnellziele.insertBefore(knopf, schnellziele.firstChild);
 });
 // Start: der zuletzt benutzte Standort – sonst der erste Eingang.
 // Ziel (Beispiel): der letzte Raum aus data.js.
@@ -559,6 +599,8 @@ function ausAdresse(name) {
     kategorieKnoten(GEBAEUDE).find(function (k) { return k.id === id; }) || null) : null;
 }
 const startAusLink = ausAdresse("start");
+// ?bf=1: barrierefreie Route (ohne Treppen)
+if (adresse.get("bf") === "1") barrierefreiFeld.checked = true;
 setzeEingabe(startFeld, startAusLink || gemerkterStandort() || ersterEingang || GEBAEUDE.knoten[0]);
 setzeEingabe(zielFeld, ausAdresse("ziel") || raeume[raeume.length - 1] || GEBAEUDE.knoten[1]);
 // ?rundgang=<id> startet gleich einen Rundgang, sonst Beispielroute
@@ -573,7 +615,16 @@ else berechneRoute();
 // auch ohne Internet (z. B. bei schlechtem WLAN im Schulhaus).
 // Das geht nur über http(s), nicht beim Öffnen per Doppelklick (file://).
 if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
-  navigator.serviceWorker.register("sw.js").then(function () {
+  // Übernimmt eine neue Version (neues sw.js), Seite einmal neu laden,
+  // damit sofort die neuen Dateien zu sehen sind.
+  const hatteAlten = !!navigator.serviceWorker.controller;
+  let neuGeladen = false;
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    if (!hatteAlten || neuGeladen) return;
+    neuGeladen = true;
+    location.reload();
+  });
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function () {
     return navigator.serviceWorker.ready;
   }).then(function () {
     document.getElementById("offline-hinweis").hidden = false;

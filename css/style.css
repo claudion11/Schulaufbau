@@ -1,82 +1,118 @@
 /* =====================================================================
    style.css – Aussehen der Webapp (zuerst fürs Handy gedacht)
-   Alle Farben stehen als Variablen oben. Hell- und Dunkelmodus.
+   ---------------------------------------------------------------------
+   1. Farben und Größen (Variablen) – hier ändert man das Aussehen
+   2. Grundlagen
+   3. Aufteilung: Handy / ab 900 px Breite (Tablet quer, PC)
+   4. Kopfleiste mit Umschalter Besucher / Admin
+   5. Besucher: Suche, Schnellwahl, Blatt mit Route und Schritten
+   6. Plan (Karte) und alles, was darin gezeichnet wird
+   7. Admin
+   8. Rücksicht auf Einstellungen am Gerät
    ===================================================================== */
 
-/* Layout: eine Spalte, oben Eingabe, darunter der Plan in voller Breite */
+/* ---------- 1. Farben und Größen ---------- */
 :root {
-  --hintergrund: #f6f7f9;
+  --hintergrund: #f2f3f5;
   --flaeche: #ffffff;
-  --text: #1b2330;
-  --text-leise: #5b6676;
-  --linie: #d5dae2;
-  --gang: #e3e7ee;
+  --flaeche-2: #f6f7f9;        /* leicht abgesetzte Fläche (Felder, Chips) */
+  --text: #15181e;
+  --text-leise: #5f6877;
+  --linie: #e3e6eb;
+  --linie-stark: #c9ced6;
+  --gang: #e9ecf0;
   --raum: #ffffff;
-  --akzent: #e8590c;          /* Routenfarbe (Signal-Orange) */
-  --akzent-hell: #fff0e6;
+  --akzent: #e8590c;           /* Routenfarbe (Signal-Orange) */
+  --akzent-dunkel: #c24a08;
+  --akzent-hell: #fff1e8;
   --start: #2b8a3e;
-  --ziel: #c92a2a;
+  --ziel: #d6336c;
+  --fehler: #c92a2a;
   --fehler-bg: #fff0f0;
+  --gut: #2b8a3e;
+  --gut-bg: #ebfbee;
   --auf-akzent: #ffffff;
-  --schatten: rgba(27, 35, 48, 0.12);
-  --glas: rgba(255, 255, 255, 0.72);        /* durchscheinende Knöpfe über dem Plan */
-  --glas-rand: rgba(27, 35, 48, 0.12);
-  --plan-hell: #e2e2e2;       /* Grundriss: Raumflächen */
-  --plan-mittel: #b4b4b4;     /* Grundriss: Möbel, dünne Linien */
-  --plan-dunkel: #3a3a3a;     /* Grundriss: Wände, Schrift */
+  --schatten: 0 1px 2px rgba(16, 24, 40, 0.06), 0 4px 16px rgba(16, 24, 40, 0.08);
+  --schatten-hoch: 0 -6px 24px rgba(16, 24, 40, 0.12);
+  --glas: rgba(255, 255, 255, 0.82);   /* durchscheinende Knöpfe über dem Plan */
+  --glas-rand: rgba(16, 24, 40, 0.1);
+  --plan-grund: #fbfbfc;
+  --plan-hell: #e6e7ea;        /* Grundriss: Raumflächen */
+  --plan-mittel: #b9bcc2;      /* Grundriss: Möbel, dünne Linien */
+  --plan-dunkel: #3d4250;      /* Grundriss: Wände, Schrift */
   --graph: #1c6fd1;
   --gesperrt-grund: rgba(90, 100, 115, 0.28);
   --gesperrt-strich: rgba(60, 68, 80, 0.55);
-  --schrift: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --rund: 14px;
+  --rund-klein: 10px;
+  --schrift: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --schrift-nr: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --spalte: clamp(320px, 30vw, 420px); /* Breite der linken Spalte (iPad schmaler, damit der Plan größer ist) */
+  color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --hintergrund: #12161c;
-    --flaeche: #1b2129;
-    --text: #e6eaf0;
-    --text-leise: #9aa5b4;
-    --linie: #333c48;
-    --gang: #2a323d;
+    --hintergrund: #0f1217;
+    --flaeche: #181c23;
+    --flaeche-2: #20252e;
+    --text: #e8ebf0;
+    --text-leise: #9aa4b2;
+    --linie: #2b313b;
+    --linie-stark: #3c4450;
+    --gang: #262c35;
     --raum: #1f2630;
     --akzent: #ff8a3d;
-    --akzent-hell: #3a2618;
+    --akzent-dunkel: #ff9f5e;
+    --akzent-hell: #35231a;
     --start: #51cf66;
-    --ziel: #ff6b6b;
+    --ziel: #f06595;
+    --fehler: #ff6b6b;
     --fehler-bg: #3a1c1c;
-  --auf-akzent: #1b1208;
-  --schatten: rgba(0, 0, 0, 0.5);
-  --glas: rgba(27, 33, 41, 0.72);
-  --glas-rand: rgba(255, 255, 255, 0.1);
-  --plan-hell: #262d36;
-  --plan-mittel: #4c5562;
-  --plan-dunkel: #c3cbd6;
-  --graph: #6aa8ff;
-  --gesperrt-grund: rgba(150, 160, 175, 0.22);
-  --gesperrt-strich: rgba(200, 208, 220, 0.45);
+    --gut: #69db7c;
+    --gut-bg: #1b3022;
+    --auf-akzent: #1b1208;
+    --schatten: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.4);
+    --schatten-hoch: 0 -6px 24px rgba(0, 0, 0, 0.5);
+    --glas: rgba(24, 28, 35, 0.82);
+    --glas-rand: rgba(255, 255, 255, 0.1);
+    --plan-grund: #14181e;
+    --plan-hell: #232932;
+    --plan-mittel: #4a5361;
+    --plan-dunkel: #c3cbd6;
+    --graph: #6aa8ff;
+    --gesperrt-grund: rgba(150, 160, 175, 0.22);
+    --gesperrt-strich: rgba(200, 208, 220, 0.45);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --hintergrund: #12161c;
-  --flaeche: #1b2129;
-  --text: #e6eaf0;
-  --text-leise: #9aa5b4;
-  --linie: #333c48;
-  --gang: #2a323d;
+  --hintergrund: #0f1217;
+  --flaeche: #181c23;
+  --flaeche-2: #20252e;
+  --text: #e8ebf0;
+  --text-leise: #9aa4b2;
+  --linie: #2b313b;
+  --linie-stark: #3c4450;
+  --gang: #262c35;
   --raum: #1f2630;
   --akzent: #ff8a3d;
-  --akzent-hell: #3a2618;
+  --akzent-dunkel: #ff9f5e;
+  --akzent-hell: #35231a;
   --start: #51cf66;
-  --ziel: #ff6b6b;
+  --ziel: #f06595;
+  --fehler: #ff6b6b;
   --fehler-bg: #3a1c1c;
+  --gut: #69db7c;
+  --gut-bg: #1b3022;
   --auf-akzent: #1b1208;
-  --schatten: rgba(0, 0, 0, 0.5);
-  --glas: rgba(27, 33, 41, 0.72);
+  --schatten: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.4);
+  --schatten-hoch: 0 -6px 24px rgba(0, 0, 0, 0.5);
+  --glas: rgba(24, 28, 35, 0.82);
   --glas-rand: rgba(255, 255, 255, 0.1);
-  --plan-hell: #262d36;
-  --plan-mittel: #4c5562;
+  --plan-grund: #14181e;
+  --plan-hell: #232932;
+  --plan-mittel: #4a5361;
   --plan-dunkel: #c3cbd6;
   --graph: #6aa8ff;
   --gesperrt-grund: rgba(150, 160, 175, 0.22);
@@ -84,258 +120,616 @@
   color-scheme: dark;
 }
 
-* { box-sizing: border-box; }
 
+/* ---------- 2. Grundlagen ---------- */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body { height: 100%; }
 body {
-  margin: 0 auto;
-  max-width: 1400px;
-  padding-block: 16px 32px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  margin: 0;
   font-family: var(--schrift);
+  font-size: 16px;
   line-height: 1.45;
   background: var(--hintergrund);
   color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, h3 { letter-spacing: -0.01em; line-height: 1.2; }
+
+/* Nur für Vorleseprogramme sichtbar */
+.unsichtbar {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
-/* Große Schrift etwas enger setzen, kleine etwas weiter (wie bei Apple) */
-h1 { margin: 0; font-size: 1.6rem; line-height: 1.1; letter-spacing: -0.02em; }
-.untertitel, .hilfe, .legende, .vorschlag-stock, .schritt-stock { letter-spacing: 0.01em; }
-
-/* Sofortiges Feedback: Knöpfe geben schon beim DRÜCKEN nach, nicht erst
-   beim Loslassen. touch-action: manipulation schaltet die Verzögerung aus,
-   mit der Handys auf ein mögliches Doppeltippen warten. */
-button, input, label, .vorschlaege li { touch-action: manipulation; }
-button { transition: transform 100ms ease-out, background-color 150ms ease-out; }
+/* Sofortiges Feedback: Knöpfe geben schon beim DRÜCKEN nach.
+   touch-action: manipulation schaltet die Doppeltipp-Verzögerung aus. */
+button, input, label, select, textarea, .vorschlaege li { touch-action: manipulation; }
+button { font: inherit; color: inherit; cursor: pointer; transition: transform 100ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out; }
 button:active { transform: scale(0.97); }
-.vorschlaege li:active { background: var(--akzent-hell); }
-.untertitel, .hilfe { margin: 0; color: var(--text-leise); font-size: 0.9rem; }
-header { margin-bottom: 16px; }
-
-/* --- Eingabe: Raster mit Beschriftung | Feld | Tausch-Knopf --- */
-#suche {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: 8px 12px;
-  align-items: center;
-}
-#suche label { font-weight: 600; }
-.feld { position: relative; min-width: 0; }
-.feld input {
-  width: 100%;
-  font: inherit;
-  font-size: 16px;           /* verhindert Auto-Zoom auf dem iPhone */
-  padding: 10px 12px;
-  border: 1px solid var(--linie);
-  border-radius: 6px;
-  background: var(--flaeche);
-  color: var(--text);
-}
-#tauschen {
-  grid-row: span 2;          /* steht rechts neben beiden Feldern */
-  font-size: 1.3rem;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--linie);
-  border-radius: 6px;
-  background: var(--flaeche);
-  color: var(--text);
-  cursor: pointer;
-}
-#los {
-  grid-column: 1 / -1;
-  font: inherit;
-  font-weight: 600;
-  padding: 12px;
-  border: 0;
-  border-radius: 6px;
-  background: var(--akzent);
-  color: var(--auf-akzent);
-  cursor: pointer;
-}
-button:focus-visible, .feld input:focus-visible, .schalter input:focus-visible {
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline: 3px solid var(--akzent);
   outline-offset: 2px;
 }
-.hilfe { margin-top: 8px; }
 
-/* --- Schnellziele ("Nächstes WC") --- */
-.schnellziele { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.schnellziele .standort { border-color: var(--linie); font-weight: 400; }
-.schnellziele .standort[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--hintergrund); }
-#plan.standort-modus { cursor: crosshair; outline: 3px solid var(--akzent); outline-offset: -3px; }
-.schnellziele button {
-  font: inherit;
-  font-weight: 600;
-  padding: 8px 14px;
-  border: 1px solid var(--akzent);
-  border-radius: 999px;
-  background: var(--flaeche);
-  color: var(--text);
-  cursor: pointer;
+/* ---------- 3. Aufteilung ---------- */
+/* Handy: Kopf – Suche – Plan – Blatt. Die Seite selbst scrollt nicht. */
+.app {
+  display: grid;
+  height: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas: "kopf" "suche" "karte" "blatt";
+}
+.kopf        { grid-area: kopf; }
+.suchbereich { grid-area: suche; }
+.karte       { grid-area: karte; }
+.blatt       { grid-area: blatt; }
+.admin       { grid-area: admin; }
+
+/* Admin am Handy: oben der Admin (scrollt), unten ein Stück Plan */
+body[data-modus="admin"] .app {
+  grid-template-rows: auto minmax(0, 1fr) 34dvh;
+  grid-template-areas: "kopf" "admin" "karte";
 }
 
-/* --- Optionen: Algorithmus und Barrierefrei --- */
-.optionen {
-  grid-column: 1 / -1;
+/* Ab 900 px: links eine Spalte, rechts der Plan in voller Höhe */
+@media (min-width: 900px) {
+  .app,
+  body[data-modus="admin"] .app {
+    grid-template-columns: var(--spalte) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas: "kopf karte" "suche karte" "blatt karte";
+  }
+  body[data-modus="admin"] .app { grid-template-areas: "kopf karte" "admin karte" "admin karte"; }
+  .kopf, .suchbereich, .blatt, .admin {
+    background: var(--flaeche);
+    border-right: 1px solid var(--linie);
+  }
+}
+
+/* ---------- 4. Kopfleiste ---------- */
+.kopf {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 16px;
-}
-.algo {
-  display: inline-flex;
-  border: 1px solid var(--linie);
-  border-radius: 6px;
-  overflow: hidden;
-}
-.algo label { position: relative; cursor: pointer; }
-/* Das echte Radio-Feld unsichtbar machen, der Text ist der Knopf */
-.algo input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.algo label {
-  padding: 8px 14px;
-  font-weight: 600;
+  gap: 12px;
+  padding: 10px 16px;
+  padding-top: max(10px, env(safe-area-inset-top, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
   background: var(--flaeche);
+  border-bottom: 1px solid var(--linie);
+  position: relative;
+  z-index: 6;
 }
-.algo label:has(input:checked) { background: var(--text); color: var(--hintergrund); }
-.algo label:has(input:focus-visible) { outline: 3px solid var(--akzent); outline-offset: -3px; }
-.schalter, #suche .schalter { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 400; }
-.schalter input { width: 20px; height: 20px; accent-color: var(--akzent); }
+.logo { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.logo img { flex-shrink: 0; border-radius: 9px; }
+.logo div { display: grid; min-width: 0; }
+.logo strong { font-size: 1.05rem; letter-spacing: -0.01em; }
+.logo span { font-size: 0.75rem; color: var(--text-leise); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* --- Vorschlagsliste der Suche --- */
+.modus-schalter {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--flaeche-2);
+  border: 1px solid var(--linie);
+}
+.modus-schalter button {
+  border: 0;
+  background: transparent;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-leise);
+}
+.modus-schalter button[aria-pressed="true"] { background: var(--text); color: var(--flaeche); }
+
+/* ---------- 5. Besucher ---------- */
+.suchbereich {
+  padding: 10px 16px 8px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: var(--flaeche);
+  position: relative;
+  z-index: 5;                 /* Vorschlagsliste liegt über dem Plan */
+  box-shadow: 0 1px 0 var(--linie);
+}
+
+/* Suchkarte: zwei Felder mit Punkt davor, Tauschen rechts */
+.suchkarte { margin: 0; }
+.such-felder {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  gap: 6px 8px;
+  align-items: center;
+}
+.such-zeile {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding-left: 12px;
+  border-radius: var(--rund-klein);
+  background: var(--flaeche-2);
+  border: 1px solid var(--linie);
+}
+.such-zeile:focus-within { border-color: var(--akzent); background: var(--flaeche); }
+.such-punkt { flex-shrink: 0; width: 10px; height: 10px; border-radius: 50%; }
+.such-punkt.start { border: 3px solid var(--start); }
+.such-punkt.ziel { background: var(--ziel); }
+.feld { position: relative; flex: 1; min-width: 0; }
+.such-zeile .feld input {
+  width: 100%;
+  font: inherit;
+  font-size: 16px;             /* verhindert Auto-Zoom auf dem iPhone */
+  padding: 11px 12px 11px 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  outline: none;
+  text-overflow: ellipsis;
+}
+.such-zeile .feld input:focus-visible { outline: none; }
+#tauschen {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--linie);
+  border-radius: 50%;
+  background: var(--flaeche);
+  color: var(--text-leise);
+}
+#los {
+  grid-column: 1 / -1;
+  margin-top: 2px;
+  padding: 12px;
+  border: 0;
+  border-radius: var(--rund-klein);
+  background: var(--akzent);
+  color: var(--auf-akzent);
+  font-weight: 650;
+}
+#los:hover { background: var(--akzent-dunkel); }
+
+/* Kurzzeile "Start → Ziel" (nur Handy, wenn eine Route da ist) */
+.such-kurz { display: none; }
+@media (max-width: 899.98px) {
+  .suchkarte.kompakt .such-felder { display: none; }
+  .suchkarte.kompakt .such-kurz {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--linie);
+    border-radius: var(--rund-klein);
+    background: var(--flaeche-2);
+    text-align: left;
+  }
+}
+.such-kurz-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#such-kurz-start { color: var(--text-leise); }
+.such-kurz-pfeil { color: var(--text-leise); margin: 0 4px; }
+.such-kurz-aendern { flex-shrink: 0; font-size: 0.85rem; font-weight: 600; color: var(--akzent); }
+
+/* Vorschlagsliste der Suche */
 .vorschlaege {
   position: absolute;
-  z-index: 5;
-  top: calc(100% + 4px);
-  left: 0;
-  right: 0;
+  z-index: 20;
+  top: calc(100% + 8px);
+  left: -34px;                 /* bündig mit dem Feldrahmen inkl. Punkt */
+  right: -54px;
+  max-height: min(55vh, 420px);
+  overflow-y: auto;
   margin: 0;
-  padding: 4px 0;
+  padding: 6px;
   list-style: none;
   background: var(--flaeche);
   border: 1px solid var(--linie);
-  border-radius: 6px;
-  box-shadow: 0 6px 18px var(--schatten);
+  border-radius: var(--rund);
+  box-shadow: var(--schatten);
 }
+.admin .vorschlaege { left: 0; right: 0; }
 .vorschlaege li {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
   gap: 8px;
-  padding: 10px 12px;        /* groß genug zum Antippen */
+  padding: 11px 12px;          /* groß genug zum Antippen */
+  border-radius: 8px;
   cursor: pointer;
 }
-.vorschlaege li.markiert, .vorschlaege li:hover { background: var(--akzent-hell); }
-.vorschlag-stock, .schritt-stock {
+.vorschlaege li.markiert, .vorschlaege li:hover, .vorschlaege li:active { background: var(--akzent-hell); }
+.vorschlaege li.leer, .vorschlaege li.leer:hover { color: var(--text-leise); background: none; cursor: default; }
+.vorschlag-stock { flex-shrink: 0; font-size: 0.8rem; color: var(--text-leise); }
+
+/* Schnellwahl: Chips, am Handy waagrecht wischbar */
+.chips {
+  display: flex;
+  gap: 8px;
+  margin: 8px -16px 0;
+  padding: 0 16px 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.chips::-webkit-scrollbar { display: none; }
+.chip {
   flex-shrink: 0;
-  font-size: 0.8rem;
-  color: var(--text-leise);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border: 1px solid var(--linie);
+  border-radius: 999px;
+  background: var(--flaeche);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 550;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.chip:hover { border-color: var(--linie-stark); }
+.chip[aria-pressed="true"], .chip[aria-expanded="true"] { background: var(--text); border-color: var(--text); color: var(--flaeche); }
+.chip-ziel { border-color: var(--akzent); color: var(--akzent-dunkel); }
+.chip-schalter input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.chip-schalter:has(input:checked) { background: var(--akzent); border-color: var(--akzent); color: var(--auf-akzent); }
+.chip-schalter:has(input:focus-visible) { outline: 3px solid var(--akzent); outline-offset: 2px; }
+@media (min-width: 900px) {
+  .chips { flex-wrap: wrap; overflow: visible; margin: 10px 0 0; padding: 0; }
 }
 
-/* --- Meldung über dem Plan --- */
-.meldung { margin: 16px 0 12px; padding: 10px 12px; border-radius: 6px; min-height: 1.45em; }
-.meldung:empty { display: none; }
-.meldung.ok { background: var(--akzent-hell); }
-.meldung.fehler { background: var(--fehler-bg); color: var(--ziel); }
-
-/* --- Vergleich Dijkstra / A* --- */
-.vergleich {
+/* ----- Blatt: Route und Schritte ----- */
+.blatt {
+  position: relative;
+  z-index: 4;
   display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--flaeche);
+  border-radius: 20px 20px 0 0;
+  box-shadow: var(--schatten-hoch);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.blatt-griff {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 22px;
+  border: 0;
+  background: transparent;
+  touch-action: none;
+}
+.blatt-griff:active { transform: none; }
+.griff-strich { width: 40px; height: 5px; border-radius: 3px; background: var(--linie-stark); }
+.blatt-inhalt {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 16px 12px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* Handy, Blatt klein: nur Zusammenfassung und Schritt-Leiste */
+@media (max-width: 899.98px) {
+  .blatt[data-gross="false"] .blatt-mehr { display: none; }
+  .blatt[data-gross="true"] {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: 16vh;
+    top: 16dvh;
+    z-index: 30;
+    animation: blatt-hoch 260ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  .blatt[data-gross="true"] .blatt-inhalt { flex: 1; }
+}
+@keyframes blatt-hoch { from { transform: translateY(40%); opacity: 0.6; } }
+
+@media (min-width: 900px) {
+  .blatt { border-radius: 0; box-shadow: none; }
+  .blatt-griff { display: none; }
+  .blatt-inhalt { flex: 1; padding: 4px 20px 20px; }
+  .suchbereich { padding: 14px 20px 14px; box-shadow: none; border-bottom: 1px solid var(--linie); }
+  .kopf { padding: 14px 20px; }
+}
+
+/* Zusammenfassung: "84 m · ca. 1 Min. zu Fuß" + Stockwerk-Kette */
+.zusammenfassung { display: grid; gap: 6px; padding: 2px 0 10px; }
+.zusammenfassung:has(.meldung:empty):has(.route-kette[hidden]) { display: none; }
+.meldung { margin: 0; }
+.meldung:empty { display: none; }
+.meldung.ok { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+.meldung.fehler {
+  padding: 10px 12px;
+  border-radius: var(--rund-klein);
+  background: var(--fehler-bg);
+  color: var(--fehler);
+  font-size: 0.95rem;
+}
+.route-kette { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; color: var(--text-leise); font-size: 0.85rem; }
+.route-kette button {
+  padding: 3px 9px;
+  border: 1px solid var(--linie);
+  border-radius: 999px;
+  background: var(--flaeche-2);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+.route-kette button.aktiv { background: var(--akzent); border-color: var(--akzent); color: var(--auf-akzent); }
+
+/* Vergleich Dijkstra / A* (nur, wenn im Admin eingeschaltet) */
+.vergleich {
+  display: none;
   flex-wrap: wrap;
-  gap: 4px 16px;
-  margin: -4px 0 12px;
-  font-size: 0.85rem;
+  gap: 2px 14px;
+  margin: 0 0 10px;
+  font-size: 0.82rem;
   color: var(--text-leise);
   font-variant-numeric: tabular-nums;
 }
-.vergleich:empty { display: none; }
+body.mit-vergleich .vergleich:not(:empty) { display: flex; }
 .vergleich .gewaehlt { color: var(--text); font-weight: 600; }
-.vergleich .warnung { color: var(--ziel); }
+.vergleich .warnung { color: var(--fehler); }
 
-/* --- Stockwerk-Knöpfe und Legende --- */
-.plan-kopf {
-  display: flex;
-  flex-wrap: wrap;
+/* Schritt für Schritt: ◀  Text  ▶ */
+.navi {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  margin-bottom: 8px;
-}
-.stockwerke { display: flex; gap: 6px; }
-.stockwerke button {
-  position: relative;
-  font: inherit;
-  font-weight: 600;
-  min-width: 56px;
-  padding: 8px 12px;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 6px;
+  border-radius: var(--rund);
+  background: var(--flaeche-2);
   border: 1px solid var(--linie);
-  border-radius: 6px;
-  background: var(--flaeche);
-  color: var(--text);
-  cursor: pointer;
 }
-.stockwerke button[aria-pressed="true"] {
-  background: var(--text);
-  border-color: var(--text);
-  color: var(--hintergrund);
-}
-/* Punkt oben rechts: Route führt durch dieses Stockwerk */
-.stockwerke button.mit-route::after {
-  content: "";
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
+.navi p { margin: 0; font-size: 0.95rem; line-height: 1.3; }
+.navi p strong { color: var(--akzent); margin-right: 6px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.navi button {
+  height: 48px;                /* groß genug zum Tippen im Gehen */
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+  font-weight: 700;
+  border: 0;
+  border-radius: 12px;
   background: var(--akzent);
-  border: 2px solid var(--hintergrund);
+  color: var(--auf-akzent);
+}
+#navi-zurueck { background: var(--flaeche); color: var(--text); border: 1px solid var(--linie); }
+.navi button:disabled, #navi-zurueck:disabled { background: transparent; border-color: transparent; color: var(--linie-stark); cursor: default; }
+.navi:has(button.station) { grid-template-columns: 48px minmax(0, 1fr) auto; }
+.navi button.station { padding: 0 14px; font-size: 0.85rem; }
+
+/* Rundgang-Leiste */
+.rundgang-leiste { margin-bottom: 10px; padding: 12px 14px; border-radius: var(--rund); background: var(--akzent-hell); }
+.rundgang-leiste p { margin: 0; }
+.rundgang-stand { display: block; color: var(--text-leise); font-size: 0.9rem; }
+.rundgang-knoepfe { display: flex; gap: 8px; margin-top: 10px; }
+.rundgang-knoepfe button, .rundgang-karte button, .ziel-knoepfe button {
+  padding: 10px 14px;
+  border-radius: var(--rund-klein);
+  border: 0;
+  background: var(--akzent);
+  color: var(--auf-akzent);
+  font-weight: 650;
+}
+.rundgang-knoepfe button.leise, .ziel-knoepfe button.leise {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--linie);
+  font-weight: 500;
 }
 
-/* --- Plan --- */
-.plan-rahmen {
-  position: relative;        /* für die Zoom-Knöpfe in der Ecke */
-  background: var(--flaeche);
+/* Textanleitung: Liste mit Symbol, Text und Stockwerk */
+.anleitung { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.anleitung button {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 10px;
+  border: 0;
+  border-radius: var(--rund-klein);
+  background: transparent;
+  color: var(--text-leise);
+}
+.anleitung button:hover { background: var(--flaeche-2); }
+.schritt-symbol {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--gang);
+  color: var(--text-leise);
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+.schritt-text { flex: 1; padding-top: 4px; }
+.schritt-stock {
+  flex-shrink: 0;
+  margin-top: 5px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--flaeche-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-leise);
+}
+.anleitung li:first-child .schritt-symbol { background: var(--start); color: #fff; }
+.anleitung li:last-child .schritt-symbol { background: var(--ziel); color: #fff; }
+/* Schritte auf dem gerade gezeigten Stockwerk sind kräftiger */
+.anleitung li.aktiv button { color: var(--text); }
+/* Der angetippte Schritt */
+.anleitung li.gewaehlt button { background: var(--akzent-hell); color: var(--text); }
+.anleitung li.gewaehlt .schritt-symbol { background: var(--akzent); color: var(--auf-akzent); }
+
+.fusszeile { margin: 14px 0 0; font-size: 0.8rem; color: var(--text-leise); }
+#offline-hinweis { color: var(--gut); }
+
+/* "Was ist wo?" */
+.staende { margin: 0 0 12px; animation: karte-rein 220ms cubic-bezier(0.2, 0.9, 0.3, 1); }
+.staende h2 { margin: 4px 0 10px; font-size: 1.2rem; }
+.staende h3 { margin: 16px 0 6px; font-size: 0.75rem; color: var(--text-leise); text-transform: uppercase; letter-spacing: 0.06em; }
+.staende ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.staende li button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  padding: 11px 13px;
   border: 1px solid var(--linie);
-  border-radius: 8px;
+  border-radius: var(--rund-klein);
+  background: var(--flaeche);
+}
+.staende li button span { color: var(--text-leise); font-size: 0.92rem; }
+.rundgang-karte { display: grid; gap: 4px; padding: 12px 14px; border-radius: var(--rund); background: var(--akzent-hell); }
+.rundgang-karte span { color: var(--text-leise); font-size: 0.92rem; }
+.rundgang-karte button { justify-self: start; margin-top: 6px; }
+.ziel-leer { color: var(--text-leise); font-size: 0.92rem; }
+
+/* Vorschau-Karte: Was ist am Ziel? */
+.ziel-info {
+  margin: 0 0 12px;
+  border: 1px solid var(--linie);
+  border-radius: var(--rund);
+  background: var(--flaeche);
+  overflow: hidden;
+  box-shadow: var(--schatten);
+  animation: karte-rein 220ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes karte-rein { from { opacity: 0; transform: translateY(6px); } }
+.ziel-foto { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--gang); }
+.ziel-text { padding: 14px 16px 16px; }
+.ziel-text h2 { margin: 2px 0 0; font-size: 1.3rem; }
+.ziel-text p { margin: 8px 0 0; }
+.ziel-ort { margin: 0 !important; color: var(--text-leise); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+.ziel-gesperrt { padding: 8px 10px; border-radius: 8px; background: var(--gang); font-weight: 600; }
+.ziel-stand { padding: 10px 12px; border-radius: var(--rund-klein); background: var(--akzent-hell); }
+.ziel-knoepfe { display: flex; gap: 8px; margin-top: 14px; }
+.ziel-knoepfe button { flex: 1; }
+.ziel-knoepfe button.leise { flex: 0 0 auto; }
+
+/* ---------- 6. Plan ---------- */
+.karte { position: relative; min-height: 0; min-width: 0; }
+.plan-rahmen {
+  position: absolute;
+  inset: 0;
+  background: var(--plan-grund);
   overflow: hidden;
 }
 #plan {
   display: block;
   width: 100%;
-  height: auto;
-  max-height: 78vh;          /* auf dem Handy bleibt Platz zum Scrollen */
-  touch-action: pan-y;       /* ungezoomt: ein Finger scrollt die Seite */
-  cursor: zoom-in;
+  height: 100%;
+  touch-action: none;          /* Finger bedienen nur den Plan, nicht die Seite */
+  cursor: grab;
   -webkit-user-select: none;
   user-select: none;
 }
-#plan.gezoomt {
-  touch-action: none;        /* gezoomt: ein Finger verschiebt den Plan */
-  cursor: grab;
+#plan.standort-modus { cursor: crosshair; box-shadow: inset 0 0 0 3px var(--akzent); }
+
+/* Stockwerk-Knöpfe oben links im Plan (Glas) */
+.stockwerke {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 60px;
+  display: flex;
+  gap: 4px;
+  width: max-content;
+  max-width: calc(100% - 20px);
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--glas);
+  border: 1px solid var(--glas-rand);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  box-shadow: var(--schatten);
+}
+.stockwerke button {
+  position: relative;
+  min-width: 48px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font-size: 0.88rem;
+  font-weight: 650;
+  color: var(--text);
+  white-space: nowrap;
+}
+.stockwerke button[aria-pressed="true"] { background: var(--text); color: var(--flaeche); }
+/* Punkt oben rechts: Route führt durch dieses Stockwerk */
+.stockwerke button.mit-route::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--akzent);
 }
 
 /* Zoom-Knöpfe unten rechts im Plan */
 .zoom-knoepfe {
   position: absolute;
-  right: 8px;
-  bottom: 8px;
+  right: 10px;
+  bottom: 10px;
   display: grid;
-  gap: 6px;
-}
-.zoom-knoepfe button {
-  width: 40px;
-  height: 40px;
-  font: 600 1.3rem/1 var(--schrift);
-  border: 1px solid var(--glas-rand);
-  border-radius: 10px;
-  /* Glas: der Plan scheint verschwommen durch, die Knöpfe verdecken ihn nicht */
+  border-radius: 14px;
+  overflow: hidden;
   background: var(--glas);
+  border: 1px solid var(--glas-rand);
   -webkit-backdrop-filter: blur(16px) saturate(180%);
   backdrop-filter: blur(16px) saturate(180%);
+  box-shadow: var(--schatten);
+}
+.zoom-knoepfe button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  font: 500 1.4rem/1 var(--schrift);
+  border: 0;
+  background: transparent;
   color: var(--text);
-  box-shadow: 0 2px 8px var(--schatten);
-  cursor: pointer;
+}
+.zoom-knoepfe button + button { border-top: 1px solid var(--glas-rand); }
+
+/* Hinweis "Tippe auf den Raum ..." im Plan */
+.plan-hinweis {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 90px);
+  margin: 0;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: var(--text);
+  color: var(--flaeche);
+  font-size: 0.9rem;
+  box-shadow: var(--schatten);
+  pointer-events: none;
 }
 
 /* SVG-Teile (Größen in Metern) */
@@ -346,23 +740,19 @@ button:focus-visible, .feld input:focus-visible, .schalter input:focus-visible {
 .raum-name  { font: 2.3px var(--schrift); fill: var(--text-leise); text-anchor: middle; }
 .symbol     { fill: var(--flaeche); stroke: var(--text); stroke-width: 0.3; }
 .symbol-text { font: 700 3px var(--schrift); fill: var(--text); text-anchor: middle; }
-/* Start grün, Ziel rot umrandet (gilt für Räume und Symbole) */
 .start      { stroke: var(--start); stroke-width: 0.9; }
 .ziel       { stroke: var(--ziel); stroke-width: 0.9; }
-/* Hinweis "↑ 1. OG": mit Rand in Hintergrundfarbe, damit er auch über Linien lesbar ist */
-/* Plan mit Hintergrundbild */
 .plan-hell   { fill: var(--plan-hell); }
 .plan-mittel { fill: var(--plan-mittel); }
 .plan-dunkel { fill: var(--plan-dunkel); }
 .raum-label { font: 700 3px var(--schrift-nr); fill: var(--text); text-anchor: middle;
-              stroke: var(--flaeche); stroke-width: 0.8; paint-order: stroke; }
-.route-bild { stroke-width: 6px; vector-effect: non-scaling-stroke; }
-/* Kein Zutritt: grau schraffierte Fläche, Beschriftung blasser */
+              stroke: var(--plan-grund); stroke-width: 0.8; paint-order: stroke; }
+.route-bild { stroke-width: 7px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .gesperrt-flaeche { fill: url(#schraffur); stroke: var(--text-leise); stroke-width: 0.25; }
 .schraffur-grund  { fill: var(--gesperrt-grund); }
 .schraffur-strich { stroke: var(--gesperrt-strich); stroke-width: 0.35; }
 .raum-label.gesperrt { fill: var(--text-leise); }
-.marke      { stroke: var(--flaeche); stroke-width: 0.6; }
+.marke      { stroke: #fff; stroke-width: 0.7; filter: drop-shadow(0 0.2px 0.4px rgba(0, 0, 0, 0.35)); }
 .marke.start { fill: var(--start); }
 .marke.ziel  { fill: var(--ziel); }
 .kante      { stroke: var(--graph); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
@@ -372,183 +762,173 @@ button:focus-visible, .feld input:focus-visible, .schalter input:focus-visible {
 .knoten-id  { font: 700 1.6px var(--schrift-nr); fill: var(--text); stroke: var(--flaeche); stroke-width: 0.4; paint-order: stroke; }
 .wechsel    { font: 700 2.6px var(--schrift); fill: var(--akzent); stroke: var(--flaeche); stroke-width: 0.8; paint-order: stroke; }
 
-/* --- Legende unter der Meldung --- */
-.legende { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; font-size: 0.85rem; color: var(--text-leise); }
-.punkt { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 2px solid; margin-right: 4px; vertical-align: -1px; }
-.punkt.gruen { border-color: var(--start); }
-.punkt.rot { border-color: var(--ziel); }
-.strich { display: inline-block; width: 18px; height: 4px; border-radius: 2px; background: var(--akzent); margin-right: 4px; vertical-align: 2px; }
-
-/* --- Textanleitung --- */
-.anleitung {
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: schritt;
-  display: grid;
-  gap: 6px;
+/* ---------- 7. Admin ---------- */
+.admin {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 16px 24px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-.anleitung li { counter-increment: schritt; }
-.anleitung button {
+@media (min-width: 900px) { .admin { padding: 14px 20px 28px; } }
+
+.admin-reiter {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
-  width: 100%;
-  text-align: left;
-  font: inherit;
-  padding: 10px 12px;
-  border: 1px solid var(--linie);
-  border-radius: 6px;
-  background: var(--flaeche);
-  color: var(--text-leise);
-  cursor: pointer;
-}
-.anleitung button::before {
-  content: counter(schritt);
-  flex-shrink: 0;
-  width: 1.6em;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-leise);
-}
-.anleitung .schritt-stock { margin-left: auto; }
-/* Schritte auf dem gerade gezeigten Stockwerk sind kräftiger */
-.anleitung li.aktiv button { color: var(--text); border-color: var(--text-leise); }
-.anleitung li.aktiv button::before { color: var(--akzent); }
-/* Der angetippte Schritt: orange umrandet */
-.anleitung li.gewaehlt button { border-color: var(--akzent); box-shadow: 0 0 0 1px var(--akzent); color: var(--text); }
-
-/* --- Werkzeug unter dem Plan: Graph zeigen + Koordinaten --- */
-.werkzeug { display: grid; gap: 6px; margin-top: 10px; font-size: 0.9rem; color: var(--text-leise); }
-.koordinaten { margin: 0; font-family: var(--schrift-nr); font-size: 0.85rem; color: var(--text); }
-
-/* --- Rücksicht auf Einstellungen am Gerät --- */
-/* "Bewegung reduzieren": keine Übergänge (zoom.js springt dann auch direkt) */
-/* --- Schritt für Schritt: Leiste über dem Plan --- */
-.navi {
-  display: grid;
-  grid-template-columns: 48px 1fr 48px;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-  padding: 6px;
-  border: 1px solid var(--linie);
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 12px;
   border-radius: 12px;
-  background: var(--flaeche);
+  background: var(--flaeche-2);
+  border: 1px solid var(--linie);
+  overflow-x: auto;
+  scrollbar-width: none;
 }
-.navi[hidden] { display: none; }
-.navi p { margin: 0; font-size: 0.95rem; line-height: 1.3; min-height: 2.6em; display: flex; align-items: center; }
-.navi p strong { color: var(--akzent); margin-right: 6px; font-variant-numeric: tabular-nums; }
-.navi button {
-  height: 48px;                /* groß genug zum Tippen im Gehen */
-  font: 600 1.1rem/1 var(--schrift);
+.admin-reiter button {
+  flex: 1 0 auto;
+  padding: 8px 10px;
   border: 0;
-  border-radius: 10px;
-  background: var(--akzent);
-  color: var(--auf-akzent);
-  cursor: pointer;
-}
-.navi button:disabled { background: var(--gang); color: var(--text-leise); cursor: default; }
-.navi button.station { font-size: 0.85rem; }
-.navi:has(button.station) { grid-template-columns: 48px 1fr auto; }
-.navi button.station { padding: 0 12px; }
-
-/* --- Rundgang-Leiste --- */
-.rundgang-leiste {
-  margin-bottom: 8px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: var(--akzent-hell);
-}
-.rundgang-leiste[hidden] { display: none; }
-.rundgang-leiste p { margin: 0; }
-.rundgang-stand { display: block; color: var(--text-leise); font-size: 0.9rem; }
-.rundgang-knoepfe { display: flex; gap: 8px; margin-top: 8px; }
-.rundgang-knoepfe button, .rundgang-karte button {
-  font: inherit;
+  border-radius: 9px;
+  background: transparent;
+  font-size: 0.88rem;
   font-weight: 600;
-  padding: 8px 14px;
-  border-radius: 8px;
-  border: 0;
-  background: var(--akzent);
-  color: var(--auf-akzent);
-  cursor: pointer;
+  color: var(--text-leise);
+  white-space: nowrap;
 }
-.rundgang-knoepfe button.leise { background: transparent; color: var(--text); border: 1px solid var(--linie); font-weight: 400; }
-.rundgang-knoepfe button[hidden] { display: none; }
+.admin-reiter button[aria-selected="true"] { background: var(--flaeche); color: var(--text); box-shadow: 0 1px 3px rgba(16, 24, 40, 0.12); }
 
-/* --- "Was ist wo?" --- */
-.staende {
-  margin-top: 12px;
-  padding: 12px 14px;
-  border: 1px solid var(--linie);
-  border-radius: 12px;
-  background: var(--flaeche);
-  animation: karte-rein 220ms cubic-bezier(0.2, 0.9, 0.3, 1);
-}
-.staende h2 { margin: 0 0 8px; font-size: 1.15rem; }
-.staende h3 { margin: 14px 0 6px; font-size: 0.85rem; color: var(--text-leise); text-transform: uppercase; letter-spacing: 0.04em; }
-.staende ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.staende li button {
+.admin-seite { display: grid; gap: 12px; }
+.admin-karte {
   display: grid;
-  gap: 2px;
-  width: 100%;
-  text-align: left;
-  font: inherit;
-  padding: 10px 12px;
+  gap: 8px;
+  margin: 0;
+  padding: 16px;
   border: 1px solid var(--linie);
-  border-radius: 8px;
+  border-radius: var(--rund);
+  background: var(--flaeche);
+}
+.admin-karte h2 { margin: 0; font-size: 1.15rem; }
+.admin-karte h3 { margin: 8px 0 0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-leise); }
+.admin-karte > label:not(.schalter) { margin-top: 4px; font-size: 0.85rem; font-weight: 600; }
+.leise-text { margin: 0; font-size: 0.88rem; color: var(--text-leise); }
+.leise-text code { font-size: 0.85em; }
+.admin input:not([type="checkbox"]):not([type="radio"]), .admin select, .admin textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--linie-stark);
+  border-radius: var(--rund-klein);
   background: var(--flaeche);
   color: var(--text);
-  cursor: pointer;
 }
-.staende li button span { color: var(--text-leise); font-size: 0.92rem; }
-.rundgang-karte { display: grid; gap: 4px; padding: 10px 12px; border-radius: 8px; background: var(--akzent-hell); }
-.rundgang-karte span { color: var(--text-leise); font-size: 0.92rem; }
-.rundgang-karte button { justify-self: start; margin-top: 4px; }
-
-.offline-hinweis { margin: 2px 0 0; font-size: 0.8rem; color: var(--start); }
-
-/* --- Vorschau-Karte: Was ist am Ziel? --- */
-.ziel-info {
-  margin-top: 12px;
-  border: 1px solid var(--linie);
-  border-radius: 12px;
-  background: var(--flaeche);
-  overflow: hidden;
-  box-shadow: 0 2px 10px var(--schatten);
-  animation: karte-rein 220ms cubic-bezier(0.2, 0.9, 0.3, 1);
-}
-@keyframes karte-rein { from { opacity: 0; transform: translateY(6px); } }
-.ziel-info [hidden] { display: none; }
-.ziel-foto { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--gang); }
-.ziel-text { padding: 12px 14px 14px; }
-.ziel-text h2 { margin: 0; font-size: 1.15rem; line-height: 1.25; }
-.ziel-text p { margin: 6px 0 0; }
-.ziel-gesperrt { padding: 8px 10px; border-radius: 8px; background: var(--gang); font-weight: 600; }
-.ziel-ort, .ziel-leer { color: var(--text-leise); font-size: 0.92rem; }
-.ziel-stand { padding: 8px 10px; border-radius: 8px; background: var(--akzent-hell); }
-.ziel-knoepfe { display: flex; gap: 8px; margin-top: 12px; }
-.ziel-knoepfe button {
-  font: inherit;
-  font-weight: 600;
+.admin textarea { resize: vertical; }
+.admin .feld { flex: none; }
+.schalter { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.95rem; }
+.schalter input { width: 20px; height: 20px; margin: 0; accent-color: var(--akzent); }
+.knopf-reihe { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.knopf-reihe button, .admin-karte > button {
   padding: 10px 14px;
-  border-radius: 8px;
+  border-radius: var(--rund-klein);
+  border: 1px solid var(--linie-stark);
+  background: var(--flaeche);
+  font-weight: 600;
+}
+.admin .haupt-knopf, .knopf-reihe .haupt-knopf, #qr-vollbild {
   border: 0;
   background: var(--akzent);
   color: var(--auf-akzent);
-  cursor: pointer;
-  flex: 1;
+  font-weight: 650;
+  padding: 12px 16px;
 }
-.ziel-knoepfe button.leise { flex: 0 0 auto; background: transparent; color: var(--text); border: 1px solid var(--linie); font-weight: 400; }
+.knopf-reihe button.leise { font-weight: 500; }
+.admin-meldung { margin: 0; padding: 10px 12px; border-radius: var(--rund-klein); background: var(--akzent-hell); font-size: 0.92rem; }
+.verlauf { display: flex; flex-wrap: wrap; gap: 6px; }
 
+/* Algorithmus: drei Knöpfe nebeneinander */
+.algo { display: inline-flex; justify-self: start; padding: 3px; border-radius: 10px; background: var(--flaeche-2); border: 1px solid var(--linie); }
+.algo label { position: relative; padding: 7px 14px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; cursor: pointer; }
+.algo input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.algo label:has(input:checked) { background: var(--text); color: var(--flaeche); }
+.algo label:has(input:focus-visible) { outline: 3px solid var(--akzent); outline-offset: -3px; }
+.koordinaten { margin: 0; font-family: var(--schrift-nr); font-size: 0.85rem; }
+
+/* Orte */
+.orte-filter { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.orte-filter select { width: auto !important; }
+.orte-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-height: 46vh; overflow-y: auto; }
+.orte-liste button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+}
+.orte-liste button:hover { background: var(--flaeche-2); }
+.orte-liste button.gewaehlt { background: var(--akzent-hell); }
+.orte-liste strong { font-weight: 550; font-size: 0.95rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.marken { display: flex; gap: 4px; flex-shrink: 0; }
+.marke-text { padding: 1px 7px; border-radius: 999px; background: var(--flaeche-2); font-size: 0.72rem; font-weight: 600; color: var(--text-leise); }
+.marke-text.gut { background: var(--gut-bg); color: var(--gut); }
+.marke-text.grau { background: var(--gang); }
+.marke-text.neu { background: var(--akzent-hell); color: var(--akzent-dunkel); }
+.export-text { min-height: 160px; font-family: var(--schrift-nr) !important; font-size: 0.8rem !important; }
+
+/* Prüfung */
+.zahlen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.zahl { display: grid; padding: 10px 12px; border-radius: var(--rund-klein); background: var(--flaeche-2); }
+.zahl strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.zahl span { font-size: 0.78rem; color: var(--text-leise); }
+.pruefung-ergebnis { display: grid; gap: 6px; }
+.pruefung-zeile { display: grid; gap: 2px; padding: 10px 12px; border-radius: var(--rund-klein); font-size: 0.9rem; }
+.pruefung-zeile.gut { background: var(--gut-bg); }
+.pruefung-zeile.gut strong { color: var(--gut); }
+.pruefung-zeile.achtung { background: var(--akzent-hell); }
+.pruefung-zeile span { color: var(--text-leise); font-size: 0.85rem; word-break: break-word; }
+
+/* Große QR-Code-Anzeige: liegt über dem Plan (am Handy über allem) */
+.qr-buehne {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 24px;
+  overflow-y: auto;
+  background: var(--flaeche);
+  text-align: center;
+  animation: karte-rein 220ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@media (max-width: 899.98px) {
+  .qr-buehne { position: fixed; z-index: 40; padding-top: max(24px, env(safe-area-inset-top, 0px)); }
+}
+.qr-ueber { margin: 0; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--akzent); }
+.qr-buehne h2 { margin: 0; font-size: clamp(1.6rem, 4vw, 3rem); letter-spacing: -0.02em; }
+.qr-unter { margin: 0; color: var(--text-leise); font-size: clamp(0.95rem, 1.6vw, 1.2rem); }
+.qr-bild { width: min(68vh, 82vw, 560px); margin: 12px 0 4px; }
+.qr-bild svg { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--linie); }
+.qr-link { margin: 0; max-width: 100%; font-family: var(--schrift-nr); font-size: 0.78rem; color: var(--text-leise); word-break: break-all; }
+.qr-buehne .knopf-reihe { justify-content: center; margin-top: 10px; }
+.qr-buehne:fullscreen { padding: 4vh; }
+.qr-buehne:fullscreen .knopf-reihe button:not(#qr-vollbild) { display: none; }
+.qr-buehne:fullscreen .qr-bild { width: min(70vh, 80vw); }
+
+/* ---------- 8. Rücksicht auf Einstellungen am Gerät ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .ziel-info, .staende { animation: none; }
+  .ziel-info, .staende, .qr-buehne, .blatt { animation: none !important; }
   button { transition: none; }
 }
 /* "Transparenz reduzieren" oder "Mehr Kontrast": Knöpfe nicht durchscheinend */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .zoom-knoepfe button {
+  .zoom-knoepfe, .stockwerke {
     background: var(--flaeche);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -556,43 +936,133 @@ button:focus-visible, .feld input:focus-visible, .schalter input:focus-visible {
   }
 }
 
-/* --- Aufteilung: Handy untereinander, Tablet/PC nebeneinander --- */
-.layout {
+/* ---------- Admin, Reiter "Test" ---------- */
+.rollstuhl { flex-shrink: 0; }
+.test-blaettern {
   display: grid;
-  grid-template-areas: "bedienung" "karte" "schritte";
-  max-width: 760px;
-  margin: 0 auto;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 6px;
+  border-radius: var(--rund);
+  background: var(--flaeche-2);
+  border: 1px solid var(--linie);
 }
-.bedienung { grid-area: bedienung; min-width: 0; }
-.karte     { grid-area: karte; min-width: 0; }
-.schritte  { grid-area: schritte; min-width: 0; }
+.test-blaettern button {
+  height: 44px;
+  border: 0;
+  border-radius: var(--rund-klein);
+  background: var(--akzent);
+  color: var(--auf-akzent);
+  font-weight: 700;
+}
+.test-blaettern button:disabled { background: transparent; color: var(--linie-stark); cursor: default; }
+.test-blaettern p { margin: 0; font-size: 0.9rem; line-height: 1.3; min-width: 0; }
+.test-blaettern p strong { color: var(--akzent); margin-right: 4px; font-variant-numeric: tabular-nums; }
+.test-meldung { display: block; color: var(--text-leise); font-size: 0.82rem; }
+.test-meldung.fehler { color: var(--fehler); }
+.test-schritte { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.test-schritte:empty { display: none; }
+.test-schritte button {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 0.88rem;
+}
+.test-schritte button:hover { background: var(--flaeche-2); }
+.test-schritte li.gewaehlt button { background: var(--akzent-hell); }
+/* Die Liste scrollt NICHT selbst (keine Liste in der Liste) – nur der Admin-Bereich
+   scrollt. Zwei verschachtelte Scrollbereiche haken am Handy beim Wischen. */
+.test-liste { max-height: none; overflow: visible; padding-top: 2px; }
+.test-kopf {
+  position: sticky;
+  top: -12px;                  /* = oberer Abstand des Admin-Bereichs */
+  z-index: 3;
+  display: grid;
+  gap: 8px;
+  margin: 0 -16px;
+  padding: 10px 16px;
+  background: var(--flaeche);
+  border-bottom: 1px solid var(--linie);
+}
+@media (min-width: 900px) { .test-kopf { top: -14px; } }
+.test-kopf .test-blaettern { margin-top: 0; }
+.test-kopf-reihe { display: flex; align-items: flex-start; gap: 8px; }
+#test-abspielen {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: var(--rund-klein);
+  border: 1px solid var(--linie-stark);
+  background: var(--flaeche);
+  font-weight: 600;
+}
+.test-schritte-knopf {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--rund-klein);
+  background: var(--flaeche-2);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-align: left;
+}
+.test-schritte-knopf::after { content: " ▾"; color: var(--text-leise); }
+.test-schritte-knopf[aria-expanded="true"]::after { content: " ▴"; }
+.test-kopf .test-schritte { max-height: 30vh; overflow-y: auto; overscroll-behavior: contain; }
+.balken { height: 8px; border-radius: 4px; background: var(--gang); overflow: hidden; }
+.balken span { display: block; height: 100%; width: 0; background: var(--akzent); transition: width 150ms linear; }
+.paar-knopf {
+  text-align: left;
+  padding: 8px 10px;
+  border: 1px solid var(--linie);
+  border-radius: 8px;
+  background: var(--flaeche);
+  font-size: 0.85rem;
+}
+.test-schritte button { align-items: flex-start; }
+.test-schritte .schritt-stock { margin-top: 0; align-self: flex-start; }
+.test-liste button { flex-wrap: wrap; row-gap: 4px; }
+.test-liste strong { flex: 1 1 11em; white-space: normal; }
+.test-liste .marken { margin-left: auto; }
+.test-liste .marke-text { white-space: nowrap; }
 
-/* Ab Tablet-Breite (iPad hoch und quer): links Bedienung + Schritte,
-   rechts die Karte. Die Karte bleibt beim Scrollen stehen und füllt die
-   Höhe des Bildschirms. */
-@media (min-width: 760px) {
-  .layout {
-    max-width: none;
-    grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    grid-template-areas: "bedienung karte" "schritte karte";
-    gap: 0 24px;
-    align-items: start;
-  }
-  /* Die Karte ist genau so hoch wie der Bildschirm. Der Plan nimmt sich
-     den Platz, den Leisten (Rundgang, Schritte) und Text übrig lassen. */
-  .karte {
-    position: sticky;
-    top: max(16px, env(safe-area-inset-top, 0px));
-    display: flex;
-    flex-direction: column;
-    height: calc(100vh - 32px);
-    height: calc(100dvh - 32px);    /* dvh: ohne die Leiste von Safari */
-  }
-  .plan-rahmen {
-    flex: 1 1 auto;
-    min-height: 300px;
-  }
-  #plan { width: 100%; height: 100%; max-height: none; }
-  .anleitung { margin-top: 4px; }
+/* ---------- Admin-Zugang (Passwort-Fenster, zugang.js) ---------- */
+.login {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(16, 24, 40, 0.45);
 }
+.login-karte {
+  display: grid;
+  gap: 10px;
+  width: min(100%, 360px);
+  margin: 0;
+  padding: 20px;
+  border-radius: var(--rund);
+  background: var(--flaeche);
+  box-shadow: var(--schatten);
+}
+.login-karte h2 { margin: 0; font-size: 1.15rem; }
+.login-karte input {
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--linie-stark);
+  border-radius: var(--rund-klein);
+  background: var(--flaeche);
+  color: var(--text);
+}
+.login-meldung { margin: 0; padding: 8px 12px; border-radius: var(--rund-klein); background: var(--fehler-bg); color: var(--fehler); font-size: 0.92rem; }

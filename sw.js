@@ -4,14 +4,14 @@
 // Beim ersten Besuch speichert er alle Dateien der App im Browser
 // (Cache). Danach kommt jede Datei sofort aus dem Cache – auch ohne
 // Internet. Im Hintergrund holt er trotzdem die neueste Version aus dem
-// Netz und legt sie für den nächsten Besuch ab ("stale-while-revalidate").
-// Neue Daten in data.js sind also spätestens beim ZWEITEN Öffnen da.
+// Seit v9 gilt "erst Netz, dann Cache": mit Internet kommt immer die
+// neueste Version, nur ohne Internet die gespeicherte.
 //
 // Kommt eine neue JS-Datei dazu: unten in DATEIEN eintragen und VERSION
 // erhöhen. Grundrisse und Fotos liest er selbst aus data.js.
 // =====================================================================
 
-const VERSION = "schulnavi-v4";
+const VERSION = "schulnavi-v10";
 
 const DATEIEN = [
   "./",
@@ -23,6 +23,7 @@ const DATEIEN = [
   "icons/icon-192.png",
   "icons/icon-512.png",
   "js/data.js",
+  "js/aenderungen.js",
   "js/graph.js",
   "js/dijkstra.js",
   "js/astar.js",
@@ -32,7 +33,12 @@ const DATEIEN = [
   "js/anleitung.js",
   "js/navi.js",
   "js/rundgang.js",
-  "js/app.js"
+  "js/app.js",
+  "js/zugang.js",
+  "js/oberflaeche.js",
+  "js/qrcode.js",
+  "js/admin.js",
+  "js/test.js"
 ];
 
 // data.js lesen, um Grundrisse und Fotos zu finden
@@ -48,7 +54,10 @@ const FOTOS = GEBAEUDE.knoten
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(VERSION).then(function (cache) {
     // App-Dateien müssen alle klappen, Fotos dürfen einzeln fehlen
-    return cache.addAll(DATEIEN.concat(GRUNDRISSE)).then(function () {
+    // cache: "reload" = am Browser-Cache vorbei, sonst landen alte Dateien im neuen Cache
+    return cache.addAll(DATEIEN.concat(GRUNDRISSE).map(function (d) {
+      return new Request(d, { cache: "reload" });
+    })).then(function () {
       return Promise.all(FOTOS.map(function (f) { return cache.add(f).catch(function () {}); }));
     });
   }).then(function () { return self.skipWaiting(); }));
@@ -67,17 +76,20 @@ self.addEventListener("fetch", function (e) {
   if (anfrage.method !== "GET" || new URL(anfrage.url).origin !== location.origin) return;
 
   e.respondWith(caches.open(VERSION).then(function (cache) {
-    // ?start=…&ziel=… gehört zur selben Seite → ohne Parameter im Cache suchen
-    return cache.match(anfrage, { ignoreSearch: true }).then(function (gespeichert) {
-      const ausDemNetz = fetch(anfrage).then(function (antwort) {
-        if (antwort.ok) cache.put(anfrage.url.split("?")[0], antwort.clone());
-        return antwort;
-      });
-      if (gespeichert) {
-        ausDemNetz.catch(function () {}); // offline: egal, wir haben ja die alte
-        return gespeichert;
-      }
-      return ausDemNetz;
+    // Erst aus dem Netz (am Browser-Cache vorbei), damit Änderungen sofort da sind.
+    // Ohne Internet: gespeicherte Version (?start=…&ziel=… gehört zur selben Seite).
+    // Bei sehr langsamem WLAN nach 5 Sekunden die gespeicherte Version nehmen.
+    const ausDemCache = function () {
+      return cache.match(anfrage, { ignoreSearch: true });
+    };
+    const ausDemNetz = fetch(anfrage, { cache: "no-store" }).then(function (antwort) {
+      if (antwort.ok) cache.put(anfrage.url.split("?")[0], antwort.clone());
+      return antwort;
+    });
+    const langsam = new Promise(function (fertig) { setTimeout(fertig, 5000); })
+      .then(ausDemCache).then(function (g) { return g || ausDemNetz; });
+    return Promise.race([ausDemNetz, langsam]).catch(function () {
+      return ausDemCache().then(function (g) { return g || Response.error(); });
     });
   }));
 });
